@@ -90,8 +90,8 @@ Each member has its own site, and an `llms.txt` there for agents.
 | `raddr` | IP address parsing and classification | yes | [site](https://bart-turczynski.gitlab.io/raddr/) | [llms.txt](https://bart-turczynski.gitlab.io/raddr/llms.txt) |
 | `sitemapr` | XML sitemap parsing | no | [site](https://bart-turczynski.gitlab.io/sitemapr/) | [llms.txt](https://bart-turczynski.gitlab.io/sitemapr/llms.txt) |
 | `pagerankr` | PageRank estimation | yes | [site](https://bart-turczynski.gitlab.io/pagerankr/) | [llms.txt](https://bart-turczynski.gitlab.io/pagerankr/llms.txt) |
-| `robotstxtr` | `robots.txt` parsing | no | [site](https://bart-turczynski.gitlab.io/robotstxtr/) | [llms.txt](https://bart-turczynski.gitlab.io/robotstxtr/llms.txt) |
-| `ssrfr` | Server-side request forgery guard for fetches | no | [site](https://bart-turczynski.gitlab.io/ssrfr/) | [llms.txt](https://bart-turczynski.gitlab.io/ssrfr/llms.txt) |
+| `robotstxtr` | `robots.txt` parsing | yes | [site](https://bart-turczynski.gitlab.io/robotstxtr/) | [llms.txt](https://bart-turczynski.gitlab.io/robotstxtr/llms.txt) |
+| `ssrfr` | Server-side request forgery guard for fetches | yes | [site](https://bart-turczynski.gitlab.io/ssrfr/) | [llms.txt](https://bart-turczynski.gitlab.io/ssrfr/llms.txt) |
 
 ## Learn more
 
