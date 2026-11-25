@@ -1,8 +1,10 @@
 ## Submission note
 
-Not yet submittable to CRAN: the member packages `sitemapr`, `robotstxtr` and
-`ssrfr` are not yet on CRAN, and a metapackage's hard dependencies must all be
-on CRAN. Remove the `Remotes:` field before the first CRAN submission.
+Not yet submittable to CRAN: the member package `sitemapr` is not yet on CRAN,
+and a metapackage's hard dependencies must all be on CRAN. `seor` also keeps
+`Remotes:` entries for `robotstxtr` and `ssrfr` while `ssrfr` 1.1.0 and
+`robotstxtr` 0.4.0 are pending. Remove the `Remotes:` field before the first
+CRAN submission.
 
 ## Name reuse
 
