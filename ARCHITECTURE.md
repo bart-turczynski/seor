@@ -19,10 +19,11 @@ functions of its own. Its job is to (1) install the member packages as
 dependencies and (2) attach them all on `library(seor)`.
 
 - `Imports:` in `DESCRIPTION` is what makes the member packages get *installed*
-  with `seor`. `Remotes:` supplies a GitLab source for exactly those members
-  that are not on CRAN yet — no more and no fewer. A missing entry breaks the
-  direct-from-GitLab install; a stale entry for a member that has since been
-  published silently overrides CRAN and hands every user a development build.
+  with `seor`. `Remotes:` supplies a GitLab source for members not on CRAN yet
+  and any deliberate dev-branch or pinned-member exceptions (see "Membership and
+  CRAN status" below). A missing entry breaks the direct-from-GitLab install; an
+  unintended leftover entry for a published member silently overrides CRAN and
+  hands every user a development build.
 - `.onAttach()` in `R/attach.R` is what makes them get *attached* (put on the
   search path). It calls `library()` on each member and prints a banner.
 

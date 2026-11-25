@@ -54,7 +54,8 @@ install.packages(
 ```
 
 Or the development version from GitLab. `pak` reads the `Remotes:` field
-in `DESCRIPTION`, so the members not yet on CRAN are fetched too:
+in `DESCRIPTION`, so members tracked from GitLab (including those not
+yet on CRAN) are fetched too:
 
 ``` r
 # install.packages("pak")
