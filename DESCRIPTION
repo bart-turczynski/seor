@@ -35,8 +35,9 @@ Imports:
     ssrfr,
     utils
 Suggests:
+    curl,
+    jsonlite,
     knitr,
-    oysteR,
     rmarkdown,
     rosv,
     testthat (>= 3.0.0)

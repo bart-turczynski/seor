@@ -88,7 +88,7 @@ repository:
           pipeline. It no longer has a schedule of its own; the
           dependency-audit schedule starts no pipeline. The local pre-push
           gate leaves test-osv.R out (.fleet-ci.yml, exclude_tests).
-      - name: oysteR (Sonatype OSS Index)
+      - name: Sonatype Guide (OSS Index API)
         type: SCA
         rulesets:
           - default
@@ -99,8 +99,11 @@ repository:
         results: {}
         comment: |
           The security-audit job (fleet-ci's template, included by
-          .gitlab-ci.yml) audits declared dependencies against the Sonatype
-          OSS Index through tests/testthat/test-security.R.
+          .gitlab-ci.yml) audits declared dependencies against Sonatype
+          Guide's OSS Index compatibility endpoint through
+          tests/testthat/test-security.R, with the small client in
+          tests/testthat/helper-guide.R (SEOR-xrxmvpnd: oysteR 0.1.4 calls
+          the OSS Index endpoint Sonatype retires on 2026-12-31).
 
           It runs where osv-audit runs, in T2 and T3. It additionally needs
           the OSSINDEX_USER (the literal `x`, not the account email) and
