@@ -56,7 +56,7 @@ oss_index_allowlist <- list(
     id = "CVE-2026-18924",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-18924.",
       "seor reaches curl only through robotstxtr 0.3.1 -> httr2 -> curl;",
@@ -69,7 +69,7 @@ oss_index_allowlist <- list(
     id = "CVE-2026-3783",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-3783.",
       "seor's one route to curl is robotstxtr 0.3.1, whose",
@@ -83,7 +83,7 @@ oss_index_allowlist <- list(
     id = "CVE-2026-86410",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86410.",
       "The flaw is in the curl command-line tool. seor's one route to curl,",
@@ -96,7 +96,7 @@ oss_index_allowlist <- list(
     id = "CVE-2026-86414",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86414.",
       "seor's one route to curl is robotstxtr 0.3.1. It sets no auth",
@@ -105,16 +105,18 @@ oss_index_allowlist <- list(
       "turns on when the caller sets options(netrc = <path>); it also honors",
       "environment proxies. So in 0.3.1 the path needs a caller who sets",
       "options(netrc) with a matching entry AND routes through a hostile",
-      "proxy. robotstxtr main sets netrc = 0 (62a3a09), shipping in its next",
-      "release. Re-check robotstxtr's request builder, and drop the netrc",
-      "caveat once its next release is on CRAN, before renewing this row."
+      "proxy. robotstxtr main no longer builds its own request: it fetches",
+      "through ssrfr (>= 1.0.0.9001), whose fixed transport options set",
+      "netrc = 0; that release is not yet on CRAN. Re-check robotstxtr's",
+      "request builder before renewing this row, and re-argue it from",
+      "ssrfr's transport once robotstxtr's next release is on CRAN."
     )
   ),
   list(
     id = "CVE-2026-87864",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87864.",
       "seor's one route to curl, robotstxtr 0.3.1, neither uploads nor sets",
@@ -127,7 +129,7 @@ oss_index_allowlist <- list(
     id = "CVE-2026-87865",
     package = "curl",
     version_seen = "8.1.0",
-    review = as.Date("2026-12-01"),
+    review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87865.",
       "The SSH key callback cannot be set from R. Independently, seor's one",
