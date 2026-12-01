@@ -24,17 +24,23 @@ each repository's rows only where its own callers changed.
 ## What every section shares
 
 - OSS Index matches the R package's version number against libcurl's affected
-  ranges. Every range below covers CRAN's current curl 8.1.0 (2026-10-14), so
-  no available version clears it, and a newer system libcurl would not clear
-  it either: only a new CRAN curl can.
-- libcurl itself fixes all six by 8.23.0 (curl.se/docs/CVE-<id>.json, read
-  2026-10-31: fixed in 8.19.0, 8.22.0 or 8.23.0). The per-CVE fixed-in version
-  was not recorded.
+  ranges. The first six ranges below cover curl 8.1.0 (CRAN, 2026-10-14) and
+  curl 8.2.0 (CRAN, 2026-11-23, its current release): Sonatype Guide reports
+  all six on both (measured 2026-12-01, SEOR-evkkeznp). So no available
+  version clears them, and a newer system libcurl would not clear them
+  either: only a new CRAN curl can. Moving from 8.1.0 to 8.2.0 also adds
+  CVE-2026-87863, whose range starts at 8.2.0.
+- libcurl itself fixes the first six by 8.23.0 (curl.se/docs/CVE-<id>.json,
+  read 2026-10-31: fixed in 8.19.0, 8.22.0 or 8.23.0), and CVE-2026-87863 in
+  8.23.0. The per-CVE fixed-in version of the first six was not recorded.
 - What actually runs is the libcurl the package links: the Windows and macOS
-  CRAN binaries bundle one with CVE backports (curl 8.1.0's NEWS); on Linux it
-  is the system's. So a row is OSS Index's attribution, and each row argues
-  reachability.
-- `version_seen` for every row is 8.1.0.
+  CRAN binaries bundle one with CVE backports (curl 8.1.0's NEWS: "update to
+  libcurl 8.14.20261014 (mainly CVE backports)"; 8.2.0's NEWS names no libcurl
+  update); on Linux, and in a build from source, it is the system's. So a row
+  is OSS Index's attribution, and each row argues reachability.
+- `version_seen` for every row is 8.1.0. An audit that resolves curl 8.2.0
+  warns on each row under rule C until the row moves to 8.2.0, and fails rule
+  A on CVE-2026-87863 until the repository adds its row.
 
 ## CVE-2026-18924
 
@@ -122,6 +128,52 @@ each repository's rows only where its own callers changed.
 - **Prerequisites:** an SFTP or SCP transfer and an SSH key callback.
 - **Why R's curl cannot reach it:** the callback cannot be installed from R:
   curl 8.1.0's `handle_setopt()` rejects `ssh_keyfunction` as an unsupported
-  option type, so no caller, nor a hook a caller supplies, can set it.
+  option type (8.2.0's too, checked 2026-12-01), so no caller, nor a hook a
+  caller supplies, can set it.
 - **Re-check:** that rejection, against the installed curl.
 - **Review:** 2026-12-01.
+
+## CVE-2026-87863
+
+- **Weakness:** "HSTS response erases persisted entries". An HTTPS origin
+  sends an HSTS `max-age` the parser accepts but whose absolute expiry, on a
+  64-bit system, overflows the calendar time structure when the cache is
+  saved. The save truncates the HSTS cache file before writing its temporary
+  replacement, then deletes the replacement when serialization fails, leaving
+  the file empty or partial; the error is ignored, so the transfer still
+  succeeds. The loss is of earlier HSTS entries (so a later plain `http://`
+  request to a host they listed is no longer upgraded); the advisory
+  describes nothing sent or disclosed (this file's reading), though curl.se
+  labels it CWE-201. Severity Low; curl.se gives no
+  CVSS score. Published 2026-10-14 (curl.se/docs/CVE-2026-87863.html and
+  .json, read 2026-12-01).
+- **Affected:** libcurl and the curl tool from 8.2.0 through 8.22.0, fixed in
+  8.23.0; the 8.14, 8.16 and 8.20 branches are fixed in 8.14.3, 8.16.2 and
+  8.20.2 (the .json's ranges). Sonatype Guide reports it on the R package's
+  8.2.0 but not on 8.1.0 (SEOR-evkkeznp): read as a version-number match,
+  the R package's 8.2.0 is the first number inside libcurl's range, though
+  8.2.0 changed no libcurl relative to 8.1.0 (curl 8.2.0's NEWS names no
+  libcurl update), so the report difference is a version-number match only.
+  Whether the 8.14.20261014 libcurl the Windows and macOS binaries bundle
+  carries the 8.14.3 fix is not confirmed. The libcurl actually linked
+  differs by build: on this machine (2026-12-01) R curl 8.2.0, built from
+  source on macOS, reports `curl_version()$version` "8.14.1-DEV", which is
+  inside the affected range; a row must not read the linked libcurl as
+  patched without checking that string. Sonatype's own report text was not
+  read for this section.
+- **Prerequisites:** HSTS persisted to a file, which libcurl does only when
+  `CURLOPT_HSTS` names one; the default is no file, and the cache is written
+  when the easy handle is closed (curl.se/libcurl/c/CURLOPT_HSTS.html). A
+  hostile or compromised HTTPS origin the handle fetches from.
+- **Why R's curl cannot reach it:** it can. R's curl exposes `hsts` (the file
+  name) and `hsts_ctrl`, and `handle_setopt(h, hsts = <file>)` is accepted
+  (curl 8.2.0, checked 2026-12-01). The callback route is closed:
+  `hstswritefunction` is rejected as an unsupported option type. Each row
+  argues from its callers: whether they set `hsts`, or pass caller-supplied
+  handle options through to libcurl. httr2 sets no HSTS option (no `hsts` in
+  its R sources, checked 2026-12-01); ssrfr lists `hsts` and `hsts_ctrl` among
+  the options it never sets (`R/transport.R`).
+- **Re-check:** that `hstswritefunction` stays unsupported, and each caller
+  for `hsts` options and hooks that let its own callers set them.
+- **Review:** set by the first row that cites it. No row does yet: a
+  repository adds one when its own audit reports the advisory (rule B).
