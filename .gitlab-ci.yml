@@ -72,9 +72,10 @@ variables:
 #   dependency builds from source, igraph among them (libglpk-dev, libgmp-dev,
 #   libxml2-dev), and punycoder's configure looks for libidn2 with pkg-config.
 # - Only what the check needs is installed: the members, the test Suggests and
-#   rcmdcheck. oysteR and rosv serve the audits, whose tests skip without
-#   them, so _R_CHECK_FORCE_SUGGESTS_=false lets --as-cran report them as a
-#   NOTE instead of stopping.
+#   rcmdcheck. rosv serves the OSV audit, whose test skips without it, so
+#   _R_CHECK_FORCE_SUGGESTS_=false lets --as-cran report it as a NOTE
+#   instead of stopping. The OSS Index audit's client needs curl (a hard
+#   dependency through ssrfr) and jsonlite (through rmarkdown).
 # - Vignettes are neither built nor checked, and there is no manual, as in
 #   punycoder: the vignette attaches the same members the tests do.
 # - The check is --as-cran with CRAN incoming off (ADR 0004; and on a v* tag

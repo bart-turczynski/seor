@@ -10,9 +10,10 @@
 # advisories, so the list started empty.
 #
 # That clean result was an artifact of who is on CRAN, not of seor being
-# unexposed. `oysteR::audit_description()` expands the dependency closure from
-# CRAN metadata, so a member that is not on CRAN is reported as a single leaf
-# component with its own subtree invisible. robotstxtr reached CRAN on
+# unexposed. The audit (then oysteR::audit_description(), now
+# guide_audit_description() in helper-guide.R) expands the dependency closure
+# from CRAN metadata, so a member that is not on CRAN is reported as a single
+# leaf component with its own subtree invisible. robotstxtr reached CRAN on
 # 2026-10-24 (0.3.1), and the audit now expands `robotstxtr -> httr2 -> curl`:
 # seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0, the rows
 # below (SEOR-dtsibbuo). In CRAN's dependency metadata httr2 is the only
@@ -356,9 +357,10 @@ oss_index_warn_drift <- function(found, rows, today = Sys.Date()) {
   invisible(NULL)
 }
 
-# Flatten an oysteR::audit_description() result to one row per reported
-# advisory. The `vulnerabilities` column is a list of per-package lists, empty
-# for a clean package, so the zero-advisory case has to survive unlist().
+# Flatten a guide_audit_description() result (helper-guide.R; the shape
+# oysteR::audit_description() returned) to one row per reported advisory.
+# The `vulnerabilities` column is a list of per-package lists, empty for a
+# clean package, so the zero-advisory case has to survive unlist().
 oss_index_reported <- function(audit) {
   ids <- lapply(audit$vulnerabilities, function(v) {
     if (length(v) == 0) {

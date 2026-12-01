@@ -142,10 +142,10 @@ would inherit it.
   `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `t2-locale` and
   `t3-manual` it finds `OSSINDEX_USER` and `OSSINDEX_TOKEN` (project
   variables reach every job they are not scoped away from) and calls OSS
-  Index, and `test-osv.R` calls osv.dev. An OSS Index outage, an HTTP 429,
-  a new advisory, or the shutdown of the endpoint oysteR 0.1.4 calls
-  (2026-12-31) turns all of them red, and on a `v*` tag that blocks
-  `pages`. Scoping the credentials to the audit job is a fleet follow-up
+  Index (Sonatype Guide's compatibility endpoint, through
+  `helper-guide.R`'s client since SEOR-xrxmvpnd), and `test-osv.R` calls
+  osv.dev. A Guide outage, an HTTP 429 or a new advisory turns all of them
+  red, and on a `v*` tag that blocks `pages`. Scoping the credentials to the audit job is a fleet follow-up
   (SEOR-yrsmlrvp).
 - **T1 drops `test-security.R`'s two offline tests.** `exclude_tests` drops
   the whole file, so the allow-list well-formedness test and the validator's
