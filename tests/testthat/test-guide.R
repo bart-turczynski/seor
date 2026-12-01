@@ -249,6 +249,55 @@ test_that("a report that misses or adds a component fails loudly", {
   )
 })
 
+test_that("a component reported twice fails loudly, whatever the case", {
+  skip_if_not_installed("jsonlite")
+  components <- guide_fixture_components()
+  report <- jsonlite::fromJSON(guide_fixture(), simplifyVector = FALSE)
+
+  # A clean second entry must not hide, or be hidden by, the first.
+  twice <- c(report, report[1])
+  twice[[4]]$vulnerabilities <- list()
+  expect_error(
+    guide_parse_report(jsonlite::toJSON(twice, auto_unbox = TRUE), components),
+    "more than once on: pkg:cran/curl@8.1.0",
+    fixed = TRUE
+  )
+
+  twice[[4]]$coordinates <- "pkg:cran/CURL@8.1.0"
+  expect_error(
+    guide_parse_report(jsonlite::toJSON(twice, auto_unbox = TRUE), components),
+    "more than once on: pkg:cran/CURL@8.1.0",
+    fixed = TRUE
+  )
+})
+
+test_that("an entry without a vulnerabilities array fails loudly", {
+  skip_if_not_installed("jsonlite")
+  components <- guide_fixture_components()
+  report <- jsonlite::fromJSON(guide_fixture(), simplifyVector = FALSE)
+  parse <- function(report) {
+    guide_parse_report(jsonlite::toJSON(report, auto_unbox = TRUE), components)
+  }
+  message <- "report for pkg:cran/curl@8.1.0 has no `vulnerabilities` array"
+
+  absent <- report
+  absent[[1]]$vulnerabilities <- NULL
+  expect_error(parse(absent), message, fixed = TRUE)
+
+  # `$` would partial-match this field; `[[` does not.
+  count <- absent
+  count[[1]]$vulnerabilitiesCount <- 2L
+  expect_error(parse(count), message, fixed = TRUE)
+
+  scalar <- report
+  scalar[[1]]$vulnerabilities <- "none"
+  expect_error(parse(scalar), message, fixed = TRUE)
+
+  object <- report
+  object[[1]]$vulnerabilities <- list(id = "CVE-2026-18924")
+  expect_error(parse(object), message, fixed = TRUE)
+})
+
 test_that("no components parse to an empty report", {
   skip_if_not_installed("jsonlite")
   none <- data.frame(

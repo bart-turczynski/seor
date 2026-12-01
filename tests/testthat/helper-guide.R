@@ -10,8 +10,7 @@
 # token). Source: help.sonatype.com, "Using Guide Personal Access Tokens with
 # OSS Index API Integrations" (SEOR-xrxmvpnd, route B).
 #
-# The audited set is the one oysteR::audit_description() built, so the move
-# neither shrinks nor changes it:
+# The audited packages are the ones oysteR::audit_description() chose:
 #
 # - the package names in the DESCRIPTION's Depends and Imports (`R` drops out
 #   below, as it is not an installed package);
@@ -20,6 +19,13 @@
 # - kept only if installed, and audited at the INSTALLED version, as
 #   `pkg:cran/<name>@<version>`. Base and recommended packages are not
 #   dropped: oysteR 0.1.4 kept them, and so does this client.
+#
+# One difference: where a package is installed in more than one library,
+# oysteR audited every installed copy, and this client audits one, the copy
+# library() would load (guide_installed_version()). A second copy at another
+# version, which nothing loads, is no longer audited. Measured 2026-12-01 on
+# this machine, the two duplicated copies carried the same versions, so the
+# audited purls were identical (36).
 #
 # The request building, the dependency closure and the response parsing are
 # pure functions, tested offline in test-guide.R; only guide_post() touches
@@ -136,32 +142,51 @@ guide_check_status <- function(status, body = "") {
   )
 }
 
-# `x`, or `default` when `x` is NULL: base R's `%||%` arrived only in R 4.4.
-guide_or <- function(x, default) {
-  if (is.null(x)) default else x
-}
-
 # Purls compared ignoring ASCII case: the API may normalize a name's case.
+# Versions need nothing more: measured 2026-12-01, Guide echoed hyphenated
+# versions (Matrix 1.7-6, lattice 0.23-1) verbatim.
 guide_purl_key <- function(purl) {
   chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", purl)
+}
+
+# A report entry's `coordinates`, or NA when it has none. Fields are read with
+# `[[`, which never partial-matches, so `vulnerabilitiesCount` cannot stand in
+# for `vulnerabilities`.
+guide_entry_coordinates <- function(entry) {
+  coordinates <- if (is.list(entry)) entry[["coordinates"]]
+  if (is.character(coordinates) && length(coordinates) == 1L) {
+    coordinates
+  } else {
+    NA_character_
+  }
+}
+
+# A report entry's advisories. An entry without a `vulnerabilities` array
+# stops rather than reading as clean.
+guide_entry_vulnerabilities <- function(entry) {
+  vulnerabilities <- entry[["vulnerabilities"]]
+  if (!is.list(vulnerabilities) || !is.null(names(vulnerabilities))) {
+    stop(
+      "Sonatype Guide's report for ",
+      guide_entry_coordinates(entry),
+      " has no `vulnerabilities` array."
+    )
+  }
+  vulnerabilities
 }
 
 # One response body parsed against the components it was asked about: a data
 # frame with `package`, `version`, `purl` and a `vulnerabilities` list column
 # (each element a list of advisories, each with an `id`), one row per
 # component, in the order of `components`. A component the response leaves
-# out, or one it reports that was not asked about, stops: either way the
-# audit would not cover what it claims to.
+# out, reports twice, or reports without being asked about stops: each way
+# the audit would not cover what it claims to.
 guide_parse_report <- function(text, components) {
   report <- jsonlite::fromJSON(text, simplifyVector = FALSE)
   if (!is.list(report) || !is.null(names(report))) {
     stop("Sonatype Guide returned something other than a JSON array.")
   }
-  answered <- vapply(
-    report,
-    \(entry) guide_or(entry$coordinates, NA_character_),
-    character(1)
-  )
+  answered <- vapply(report, guide_entry_coordinates, character(1))
   asked <- guide_purl_key(components$purl)
   unasked <- answered[is.na(answered) | !guide_purl_key(answered) %in% asked]
   if (length(unasked) > 0L) {
@@ -170,17 +195,21 @@ guide_parse_report <- function(text, components) {
       toString(unasked)
     )
   }
-  where <- match(asked, guide_purl_key(answered))
+  keys <- guide_purl_key(answered)
+  if (anyDuplicated(keys) > 0L) {
+    stop(
+      "Sonatype Guide reported more than once on: ",
+      toString(unique(answered[duplicated(keys)]))
+    )
+  }
+  where <- match(asked, keys)
   if (anyNA(where)) {
     stop(
       "Sonatype Guide returned no report for: ",
       toString(components$purl[is.na(where)])
     )
   }
-  vulnerabilities <- lapply(
-    report[where],
-    \(entry) guide_or(entry$vulnerabilities, list())
-  )
+  vulnerabilities <- lapply(report[where], guide_entry_vulnerabilities)
   data.frame(
     package = components$package,
     version = components$version,
@@ -208,10 +237,9 @@ guide_post <- function(body, user, token, url = guide_component_report_url) {
     "Accept" = "application/json"
   )
   response <- curl::curl_fetch_memory(url, handle = handle)
-  list(
-    status = response$status_code,
-    body = rawToChar(response$content)
-  )
+  body <- rawToChar(response$content)
+  Encoding(body) <- "UTF-8"
+  list(status = response$status_code, body = body)
 }
 
 # Audit the hard dependencies of the package whose DESCRIPTION is in `dir`
