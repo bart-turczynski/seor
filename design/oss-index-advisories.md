@@ -152,10 +152,15 @@ each repository's rows only where its own callers changed.
   8.20.2 (the .json's ranges). Sonatype Guide reports it on the R package's
   8.2.0 but not on 8.1.0 (SEOR-evkkeznp): read as a version-number match,
   the R package's 8.2.0 is the first number inside libcurl's range, though
-  neither R release changed which libcurl it links for this (curl 8.2.0's
-  NEWS names no libcurl update). Whether the 8.14.20261014 libcurl the
-  Windows and macOS binaries bundle carries the 8.14.3 fix is not confirmed.
-  Sonatype's own report text was not read for this section.
+  8.2.0 changed no libcurl relative to 8.1.0 (curl 8.2.0's NEWS names no
+  libcurl update), so the report difference is a version-number match only.
+  Whether the 8.14.20261014 libcurl the Windows and macOS binaries bundle
+  carries the 8.14.3 fix is not confirmed. The libcurl actually linked
+  differs by build: on this machine (2026-12-01) R curl 8.2.0, built from
+  source on macOS, reports `curl_version()$version` "8.14.1-DEV", which is
+  inside the affected range; a row must not read the linked libcurl as
+  patched without checking that string. Sonatype's own report text was not
+  read for this section.
 - **Prerequisites:** HSTS persisted to a file, which libcurl does only when
   `CURLOPT_HSTS` names one; the default is no file, and the cache is written
   when the easy handle is closed (curl.se/libcurl/c/CURLOPT_HSTS.html). A
