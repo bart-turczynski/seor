@@ -32,8 +32,9 @@
 # That absence ended on 2026-10-22 (SEOR-qhpzspww): `ssrfr` imports `curl`,
 # and `robotstxtr` reaches it through `httr2`. robotstxtr reached CRAN on
 # 2026-10-24 (0.3.1), so the audit now expands `robotstxtr -> httr2 -> curl`
-# and reports six curl advisories; their disposition rows are in
-# helper-security.R (SEOR-dtsibbuo). ssrfr is still a leaf.
+# and reports six curl advisories, seven from curl 8.2.0; their disposition
+# rows are in helper-security.R (SEOR-dtsibbuo, SEOR-evkkeznp). ssrfr is
+# still a leaf.
 #
 # A package's security posture is what it makes users install, so the audit
 # passes the narrower `fields`, and names the CRAN mirror whose metadata
