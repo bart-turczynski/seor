@@ -18,8 +18,11 @@ in each helper fails a row nobody reports; `fleet-standard.md`, "The audits,
 in `deep-check`"). So row sets may differ between repositories, and a section
 here may have no citing row in some of them.
 
-The shared review date is 2026-12-01. The review re-reads this file once, then
-each repository's rows only where its own callers changed.
+The shared review date is 2027-03-01: seor renewed its rows to it on
+2026-12-01 (SEOR-tlbsijdr), and ssrfr, sitemapr and robotstxtr on 2026-12-02
+(SEOR-evkkeznp). The review re-reads
+this file once, then each repository's rows only where its own callers
+changed.
 
 ## What every section shares
 
@@ -38,11 +41,11 @@ each repository's rows only where its own callers changed.
   libcurl 8.14.20261014 (mainly CVE backports)"; 8.2.0's NEWS names no libcurl
   update); on Linux, and in a build from source, it is the system's. So a row
   is OSS Index's attribution, and each row argues reachability.
-- `version_seen` is 8.1.0 on every row until its repository's audit resolves
-  curl 8.2.0. Such an audit warns on each 8.1.0 row under rule C until the row
-  moves to 8.2.0, and fails rule A on CVE-2026-87863 until the repository adds
-  its row. seor's rows moved to 8.2.0 on 2026-12-02, after a host audit
-  reported CVE-2026-87863 (SEOR-evkkeznp).
+- `version_seen` is 8.2.0 on every row. On 2026-12-02 a host audit with
+  curl 8.2.0 reported CVE-2026-87863 in seor, ssrfr, sitemapr and robotstxtr,
+  and each moved its rows to 8.2.0 and added a row for it (SEOR-evkkeznp).
+  Sonatype does not report CVE-2026-87863 on 8.1.0, so a credentialed audit
+  of a library still on curl 8.1.0 fails rule B on that row.
 
 ## CVE-2026-18924
 
@@ -56,7 +59,7 @@ each repository's rows only where its own callers changed.
   `host_con`, `max_streams`, `multiplex` and `pool`. `CURLMOPT_PUSHFUNCTION`
   is not settable, so no R caller can enable server push.
 - **Re-check:** those two calls against the installed curl.
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-3783
 
@@ -69,7 +72,7 @@ each repository's rows only where its own callers changed.
   redirect following, so each row argues from its callers: whether they turn
   off `followlocation`, send a bearer token, or turn off `netrc`.
 - **Re-check:** each caller's request builder.
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-86410
 
@@ -84,7 +87,7 @@ each repository's rows only where its own callers changed.
   the flaw only by shelling out to a curl binary.
 - **Re-check:** that curl.se still places the flaw in the tool alone, and that
   no caller runs the curl tool (`system2()` or processx calls to curl).
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-86414
 
@@ -103,7 +106,7 @@ each repository's rows only where its own callers changed.
   settings.
 - **Re-check:** that httr2 still applies basic auth as a header, and each
   caller's auth, `netrc` and proxy options.
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-87864
 
@@ -118,7 +121,7 @@ each repository's rows only where its own callers changed.
   `imap://` URL at all.
 - **Re-check:** each caller for upload and `crlf` options, hooks that let its
   own callers set them, and the schemes it admits.
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-87865
 
@@ -133,7 +136,7 @@ each repository's rows only where its own callers changed.
   option type (8.2.0's too, checked 2026-12-01), so no caller, nor a hook a
   caller supplies, can set it.
 - **Re-check:** that rejection, against the installed curl.
-- **Review:** 2026-12-01.
+- **Review:** 2027-03-01.
 
 ## CVE-2026-87863
 
@@ -177,6 +180,8 @@ each repository's rows only where its own callers changed.
   the options it never sets (`R/transport.R`).
 - **Re-check:** that `hstswritefunction` stays unsupported, and each caller
   for `hsts` options and hooks that let its own callers set them.
-- **Review:** 2027-03-01, set by seor's row (2026-12-02), the first to cite
-  this section. Other repositories add theirs when their own audits report
-  the advisory (rule B).
+- **Review:** 2027-03-01. seor, ssrfr, sitemapr and robotstxtr each cite
+  this section (2026-12-02). sitemapr is the one caller that lets its own
+  callers set `hsts`: a `request_policy()` `tls` list and a prepare hook
+  reach `handle_setopt()` with only credential options filtered, on
+  cross-origin hops, so its row argues the narrower case.
