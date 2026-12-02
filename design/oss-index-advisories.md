@@ -18,8 +18,9 @@ in each helper fails a row nobody reports; `fleet-standard.md`, "The audits,
 in `deep-check`"). So row sets may differ between repositories, and a section
 here may have no citing row in some of them.
 
-The shared review date is 2027-03-01: seor, ssrfr, sitemapr and robotstxtr
-renewed their rows to it on 2026-12-02 (SEOR-evkkeznp). The review re-reads
+The shared review date is 2027-03-01: seor renewed its rows to it on
+2026-12-01 (SEOR-tlbsijdr), and ssrfr, sitemapr and robotstxtr on 2026-12-02
+(SEOR-evkkeznp). The review re-reads
 this file once, then each repository's rows only where its own callers
 changed.
 
@@ -182,4 +183,5 @@ changed.
 - **Review:** 2027-03-01. seor, ssrfr, sitemapr and robotstxtr each cite
   this section (2026-12-02). sitemapr is the one caller that lets its own
   callers set `hsts`: a `request_policy()` `tls` list and a prepare hook
-  reach `handle_setopt()` unfiltered, so its row argues the narrower case.
+  reach `handle_setopt()` with only credential options filtered, on
+  cross-origin hops, so its row argues the narrower case.
