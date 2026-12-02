@@ -239,8 +239,13 @@ REQUIRED_FILES = (
     "NEWS.md",
 )
 REQUIRED_DIRS = (".gitlab/issue_templates", ".gitlab/merge_request_templates")
+# The audit tests every member carries: the disposition-row shape, and the
+# Sonatype Guide client that replaced oysteR (SEOR-xrxmvpnd).
 AUDIT_TEST_FILES = (
+    "tests/testthat/fixtures/guide-component-report.json",
+    "tests/testthat/helper-guide.R",
     "tests/testthat/helper-security.R",
+    "tests/testthat/test-guide.R",
     "tests/testthat/test-osv.R",
     "tests/testthat/test-security.R",
 )
