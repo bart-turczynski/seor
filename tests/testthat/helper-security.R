@@ -17,9 +17,12 @@
 # 2026-10-24 (0.3.1), and the audit now expands `robotstxtr -> httr2 -> curl`:
 # seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0, the first
 # six rows below (SEOR-dtsibbuo). curl 8.2.0 adds CVE-2026-87863 (reported by
-# a host audit on 2026-12-02, SEOR-evkkeznp), the seventh. In CRAN's dependency metadata httr2 is the only
-# package in seor's hard tree that imports curl, and robotstxtr the only one
-# that imports httr2, so robotstxtr is the caller each row argues from.
+# a host audit on 2026-12-02, SEOR-evkkeznp), the seventh. Sonatype does not
+# report it on 8.1.0, so a credentialed audit of a library still on curl 8.1.0
+# fails rule B on that row; T2 installs current CRAN curl. In CRAN's
+# dependency metadata httr2 is the only package in seor's hard tree that
+# imports curl, and robotstxtr the only one that imports httr2, so robotstxtr
+# is the caller each row argues from.
 # sitemapr and ssrfr also drive curl but are still leaves here; their own
 # helper-security.R rows argue their own callers.
 #
@@ -102,7 +105,7 @@ oss_index_allowlist <- list(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86414.",
       "seor's one route to curl is robotstxtr 0.3.1. It sets no auth",
       "option and its per-hop request carries no userinfo (robots_origin()",
-      "drops it), but it leaves netrc at curl's default, which curl 8.1.0",
+      "drops it), but it leaves netrc at curl's default, which curl 8.2.0",
       "turns on when the caller sets options(netrc = <path>); it also honors",
       "environment proxies. So in 0.3.1 the path needs a caller who sets",
       "options(netrc) with a matching entry AND routes through a hostile",
@@ -149,10 +152,10 @@ oss_index_allowlist <- list(
       "The flaw needs an HSTS cache file (CURLOPT_HSTS), which libcurl",
       "never writes by default. seor's one route to curl, robotstxtr 0.3.1,",
       "builds its request in build_fetch_request() (R/fetch-policy.R),",
-      "sets only followlocation and passes no caller options through;",
-      "httr2 1.3.0 and R curl 8.2.0 set no HSTS option (no hsts in their",
-      "R code; curl's handle.c sets none). Re-check those callers for",
-      "hsts/hsts_ctrl before renewing this row."
+      "sets a user agent, a timeout and followlocation and no HSTS option,",
+      "and gives its caller no way to add one; httr2 and R curl 8.2.0 set",
+      "none either (no hsts in their R code; curl's handle.c sets none).",
+      "Re-check those callers for hsts/hsts_ctrl before renewing this row."
     )
   )
 )
