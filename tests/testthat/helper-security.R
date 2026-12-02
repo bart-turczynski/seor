@@ -15,8 +15,9 @@
 # from CRAN metadata, so a member that is not on CRAN is reported as a single
 # leaf component with its own subtree invisible. robotstxtr reached CRAN on
 # 2026-10-24 (0.3.1), and the audit now expands `robotstxtr -> httr2 -> curl`:
-# seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0, the rows
-# below (SEOR-dtsibbuo). In CRAN's dependency metadata httr2 is the only
+# seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0, the first
+# six rows below (SEOR-dtsibbuo). curl 8.2.0 adds CVE-2026-87863 (reported by
+# a host audit on 2026-12-02, SEOR-evkkeznp), the seventh. In CRAN's dependency metadata httr2 is the only
 # package in seor's hard tree that imports curl, and robotstxtr the only one
 # that imports httr2, so robotstxtr is the caller each row argues from.
 # sitemapr and ssrfr also drive curl but are still leaves here; their own
@@ -55,7 +56,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-18924",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-18924.",
@@ -68,7 +69,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-3783",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-3783.",
@@ -82,7 +83,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-86410",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86410.",
@@ -95,7 +96,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-86414",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86414.",
@@ -115,7 +116,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-87864",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87864.",
@@ -128,7 +129,7 @@ oss_index_allowlist <- list(
   list(
     id = "CVE-2026-87865",
     package = "curl",
-    version_seen = "8.1.0",
+    version_seen = "8.2.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87865.",
@@ -136,6 +137,22 @@ oss_index_allowlist <- list(
       "route to curl, robotstxtr 0.3.1, sets no SSH option and requests",
       "http(s) robots URLs only. Re-check the record's handle_setopt()",
       "rejection before renewing this row."
+    )
+  ),
+  list(
+    id = "CVE-2026-87863",
+    package = "curl",
+    version_seen = "8.2.0",
+    review = as.Date("2027-03-01"),
+    reason = paste(
+      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87863.",
+      "The flaw needs an HSTS cache file (CURLOPT_HSTS), which libcurl",
+      "never writes by default. seor's one route to curl, robotstxtr 0.3.1,",
+      "builds its request in build_fetch_request() (R/fetch-policy.R),",
+      "sets only followlocation and passes no caller options through;",
+      "httr2 1.3.0 and R curl 8.2.0 set no HSTS option (no hsts in their",
+      "R code; curl's handle.c sets none). Re-check those callers for",
+      "hsts/hsts_ctrl before renewing this row."
     )
   )
 )

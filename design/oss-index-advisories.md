@@ -38,9 +38,11 @@ each repository's rows only where its own callers changed.
   libcurl 8.14.20261014 (mainly CVE backports)"; 8.2.0's NEWS names no libcurl
   update); on Linux, and in a build from source, it is the system's. So a row
   is OSS Index's attribution, and each row argues reachability.
-- `version_seen` for every row is 8.1.0. An audit that resolves curl 8.2.0
-  warns on each row under rule C until the row moves to 8.2.0, and fails rule
-  A on CVE-2026-87863 until the repository adds its row.
+- `version_seen` is 8.1.0 on every row until its repository's audit resolves
+  curl 8.2.0. Such an audit warns on each 8.1.0 row under rule C until the row
+  moves to 8.2.0, and fails rule A on CVE-2026-87863 until the repository adds
+  its row. seor's rows moved to 8.2.0 on 2026-12-02, after a host audit
+  reported CVE-2026-87863 (SEOR-evkkeznp).
 
 ## CVE-2026-18924
 
@@ -175,5 +177,6 @@ each repository's rows only where its own callers changed.
   the options it never sets (`R/transport.R`).
 - **Re-check:** that `hstswritefunction` stays unsupported, and each caller
   for `hsts` options and hooks that let its own callers set them.
-- **Review:** set by the first row that cites it. No row does yet: a
-  repository adds one when its own audit reports the advisory (rule B).
+- **Review:** 2027-03-01, set by seor's row (2026-12-02), the first to cite
+  this section. Other repositories add theirs when their own audits report
+  the advisory (rule B).
