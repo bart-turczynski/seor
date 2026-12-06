@@ -420,8 +420,10 @@ The robotstxtr 0.3.0 run (ROBO-smfnomib, 2026-09-28) added §5.1 to §5.3.
 **Which repos get Zenodo.** The integration is ON for the fleet's packages
 and tools. It is OFF for `bart-turczynski.github.io` (a site),
 `bart-turczynski.r-universe.dev` (a registry configuration) and
-`robotstxt-cpp` (mostly Google's code). It is also OFF for cc-cream until its
-metadata lands; the owner switched it off on 2026-09-28 (ROBO-smfnomib). An
+`robotstxt-cpp` (mostly Google's code). cc-cream was OFF from 2026-09-28
+(ROBO-smfnomib) until its metadata landed; it went ON on 2026-12-04, and
+v0.6.0 is its first record (concept DOI `10.5281/zenodo.24837520`,
+CREAM-dicwaimh). An
 ON repo commits `.zenodo.json` **before** its first GitHub Release, in the
 commit that release's tag points at, because Zenodo reads it from the tagged
 archive (next bullet).
