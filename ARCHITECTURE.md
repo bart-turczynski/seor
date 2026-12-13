@@ -168,7 +168,9 @@ meets seor's `robotstxtr`.
 `robotstxtr` comes from CRAN (0.3.1), not its `main` (owner, 2026-12-13,
 SEOR-ejvmuhnz). Its `main` imports `ssrfr` at a different pin from
 `sitemapr`'s, 357ea98, and seor can't name both. Don't add a `Remotes:` entry
-for it while the two members' `ssrfr` pins differ. The weekly `x-floor` job
+for it while the two members' `ssrfr` pins differ. The cost until 0.4.0: 0.3.1
+fetches through httr2, not `ssrfr`, so `options(netrc = )` still reaches its
+requests (CVE-2026-86414, `design/oss-index-advisories.md`). The weekly `x-floor` job
 installs `ssrfr` and `robotstxtr` from r-universe, which builds their default
 branches, so it checks newer code of both than the local gate.
 
