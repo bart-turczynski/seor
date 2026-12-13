@@ -46,8 +46,9 @@ changed.
   | 8.2.0 (CRAN, 2026-11-23) | reported | reported | not reported |
   | 8.3.0 (CRAN, 2026-12-11, its current release) | reported | reported | reported |
 
-  So no available version clears them, and a newer system libcurl would not
-  clear them either: only a new CRAN curl can.
+  So no available version clears the first six or CVE-2026-111482, and CRAN's
+  current release clears none of the nine. A newer system libcurl would not
+  clear any either: only a new CRAN curl can.
 - The curl an audit reads differs by place. CI's `security-audit` job installs
   from the CRAN snapshot its fleet-ci image froze (2026-10-28, which serves
   curl 8.1.0), and moves only with the fleet-ci pin; a developer's library may
