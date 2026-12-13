@@ -158,15 +158,19 @@ member's `Remotes:` pins a package it takes through `Imports`, `Depends` or
 ref, and the change that moves the member's pin moves seor's in the same sweep
 (release checklist, step 13). Two refs for one package make pak stop at
 dependency resolution ("dependency conflict"), and seor's gate with it, whatever
-version either ref carries. Today `robotstxtr` (0.3.1 on CRAN; `seor` tracks its
-`main` heading to 0.4.0) imports `ssrfr (>= 1.0.0.9001)` and pins
-`ssrfr@357ea98`, so seor keeps that pin even though `ssrfr` 1.0.0 is on CRAN
-(published 2026-11-23), until `ssrfr` 1.1.0 is published and `robotstxtr` drops
-its pin. A pin on a `Suggests` dependency is not copied: pak does not follow a
-dependency's `Suggests`, so `sitemapr`'s `robotstxtr@v0.3.0` never meets seor's
-entry. The weekly `x-floor` job installs `ssrfr` from r-universe, which builds
-its default branch, so it checks newer `ssrfr` code than the local gate until
-the pin moves.
+version either ref carries. Today `sitemapr` imports `ssrfr (>= 1.0.0.9001)`
+and pins `ssrfr@cb99c5d`, so seor keeps that pin even though `ssrfr` 1.0.0 is
+on CRAN (published 2026-11-23), until `ssrfr` 1.1.0 is published and `sitemapr`
+drops its pin. A pin on a `Suggests` dependency is not copied: pak does not
+follow a dependency's `Suggests`, so `sitemapr`'s `robotstxtr@v0.3.0` never
+meets seor's `robotstxtr`.
+
+`robotstxtr` comes from CRAN (0.3.1), not its `main` (owner, 2026-12-13,
+SEOR-ejvmuhnz). Its `main` imports `ssrfr` at a different pin from
+`sitemapr`'s, 357ea98, and seor can't name both. Don't add a `Remotes:` entry
+for it while the two members' `ssrfr` pins differ. The weekly `x-floor` job
+installs `ssrfr` and `robotstxtr` from r-universe, which builds their default
+branches, so it checks newer code of both than the local gate.
 
 | Package      | Role | On CRAN | Declared in       |
 |--------------|------|:-------:|-------------------|
@@ -176,12 +180,12 @@ the pin moves.
 | `raddr`      | core |   yes   | Imports           |
 | `sitemapr`   | core |   no    | Imports + Remotes |
 | `pagerankr`  | core |   yes   | Imports           |
-| `robotstxtr` | core |   yes   | Imports + Remotes |
+| `robotstxtr` | core |   yes   | Imports           |
 | `ssrfr`      | core |   yes   | Imports + Remotes |
 
 **Key constraint:** a metapackage cannot be submitted to CRAN while any hard
-dependency is off CRAN. Until `sitemapr` is published (and `ssrfr` 1.1.0 and
-`robotstxtr` 0.4.0 allow dropping the remaining pins), `seor` stays forge-only.
+dependency is off CRAN. Until `sitemapr` is published (and `ssrfr` 1.1.0
+allows dropping the remaining pin), `seor` stays forge-only.
 `Remotes:` must be absent from a CRAN tarball, so the last entries go at the
 first submission.
 
