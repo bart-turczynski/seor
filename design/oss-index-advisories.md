@@ -61,8 +61,9 @@ changed.
   CRAN binaries bundle one with CVE backports (curl 8.1.0's NEWS: "update to
   libcurl 8.14.20261014 (mainly CVE backports)"; 8.2.0's NEWS names no libcurl
   update; 8.3.0's: "update to libcurl 8.14.20261209 (2 new CVE backports)",
-  without naming the two); on Linux, and in a build from source, it is the system's. So a row
-  is OSS Index's attribution, and each row argues reachability.
+  without naming the two); on Linux, and in a build from source, it is the
+  system's. So a row is OSS Index's attribution, and each row argues
+  reachability.
 - `version_seen` is 8.3.0 on every row in ssrfr, sitemapr and seor
   (2026-12-13), after a re-read against curl 8.3.0. robotstxtr's rows are
   tracked in its own repository.

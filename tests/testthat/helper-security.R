@@ -129,11 +129,11 @@ oss_index_allowlist <- list(
       "on when the caller sets options(netrc = <path>); it also honors",
       "environment proxies. So in 0.3.1 exposing a caller's credentials",
       "needs a caller who sets options(netrc) with a matching entry AND",
-      "routes through a hostile proxy. robotstxtr main no longer builds its own request: it fetches",
-      "through ssrfr (>= 1.0.0.9001), with the same fixed options; that",
-      "release is not yet on CRAN. Re-check robotstxtr's request builder",
-      "before renewing this row, and drop its half once robotstxtr's next",
-      "release is on CRAN."
+      "routes through a hostile proxy. robotstxtr main no longer builds its",
+      "own request: it fetches through ssrfr (>= 1.0.0.9001), with the same",
+      "fixed options; that release is not yet on CRAN. Re-check",
+      "robotstxtr's request builder before renewing this row, and drop its",
+      "half once robotstxtr's next release is on CRAN."
     )
   ),
   list(
