@@ -14,17 +14,32 @@
 # guide_audit_description() in helper-guide.R) expands the dependency closure
 # from CRAN metadata, so a member that is not on CRAN is reported as a single
 # leaf component with its own subtree invisible. robotstxtr reached CRAN on
-# 2026-10-24 (0.3.1), and the audit now expands `robotstxtr -> httr2 -> curl`:
-# seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0, the first
-# six rows below (SEOR-dtsibbuo). curl 8.2.0 adds CVE-2026-87863 (reported by
-# a host audit on 2026-12-02, SEOR-evkkeznp), the seventh. Sonatype does not
-# report it on 8.1.0, so a credentialed audit of a library still on curl 8.1.0
-# fails rule B on that row; T2 installs current CRAN curl. In CRAN's
-# dependency metadata httr2 is the only package in seor's hard tree that
-# imports curl, and robotstxtr the only one that imports httr2, so robotstxtr
-# is the caller each row argues from.
-# sitemapr and ssrfr also drive curl but are still leaves here; their own
-# helper-security.R rows argue their own callers.
+# 2026-10-24 (0.3.1), and the audit expanded `robotstxtr -> httr2 -> curl`:
+# seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0
+# (SEOR-dtsibbuo). ssrfr reached CRAN on 2026-11-23 (1.0.0), so the audit now
+# expands `ssrfr -> curl` as well. In CRAN's dependency metadata of 2026-12-13
+# ssrfr and httr2 are the only packages in seor's hard tree that import curl,
+# and robotstxtr the only one that imports httr2, so ssrfr and robotstxtr are
+# the two callers each row argues from. sitemapr is not on CRAN and is still a
+# leaf here; it fetches only through ssrfr, and its own helper-security.R
+# argues that route.
+#
+# WHICH curl. The audit reads the installed curl, and that differs by place:
+# CI's `security-audit` job installs from the dated CRAN snapshot its image
+# froze (fleet-ci's pin), which lags CRAN, and a developer's library may hold
+# CRAN's current release. Sonatype reports by version, so the two can get
+# different advisories. Measured 2026-12-13 (SEOR-oeegnaak):
+#
+#     curl 8.1.0 (CI's snapshot, 2026-10-28)   7 advisories
+#     curl 8.2.0                               those and CVE-2026-87863
+#     curl 8.3.0 (CRAN's current release)      those and CVE-2026-125700
+#
+# A row for an advisory that starts at a later curl carries `reported_from`,
+# the first version of its package Sonatype reports it on. Below that version
+# the row does not apply: oss_index_rows_at() leaves it out before rules A and
+# B run, so it is not stale there, and it excuses nothing there either. From
+# that version on it is an ordinary row, and stale once it is not reported.
+# Set it only from a measurement on both sides of the boundary.
 #
 # Rows are added only once reported (SEOR-sxvcbuia): rule B below fails a row
 # that is not currently reported, so an anticipatory row is stale on arrival.
@@ -51,111 +66,152 @@
 # Each row's reason cites its CVE's section in seor's
 # design/oss-index-advisories.md, which holds the libcurl facts shared across
 # the fleet (weakness, affected range, prerequisites, why R's curl can or cannot
-# reach it), and argues only seor's own route to curl. robotstxtr facts are
-# read from its CRAN release, v0.3.1, because the audit resolves CRAN
-# metadata, not the `Remotes:` entry that points at its main.
+# reach it), and argues only seor's own routes to curl. robotstxtr and ssrfr
+# facts are read from their CRAN releases, v0.3.1 and v1.0.0, because the audit
+# resolves CRAN metadata, not the `Remotes:` entries that point past them.
 
 oss_index_allowlist <- list(
   list(
     id = "CVE-2026-18924",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-18924.",
-      "seor reaches curl only through robotstxtr 0.3.1 -> httr2 -> curl;",
-      "like any R caller that route cannot set CURLMOPT_PUSHFUNCTION, so",
-      "server push stays off. Re-check the record's two curl calls before",
-      "renewing this row."
+      "seor reaches curl only through ssrfr 1.0.0 and through robotstxtr",
+      "0.3.1 -> httr2. Like any R caller, neither can set",
+      "CURLMOPT_PUSHFUNCTION, so server push stays off. Re-check the",
+      "record's two curl calls before renewing this row."
     )
   ),
   list(
     id = "CVE-2026-3783",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-3783.",
-      "seor's one route to curl is robotstxtr 0.3.1, whose",
-      "build_fetch_request() (R/fetch-policy.R) sets followlocation = FALSE",
-      "and follows redirects manually, one fresh request per hop, and sends",
-      "no bearer token. Re-check that request builder before renewing this",
-      "row."
+      "The leak is in libcurl's own redirect following, which neither of",
+      "seor's routes to curl uses. robotstxtr 0.3.1's build_fetch_request()",
+      "(R/fetch-policy.R) sets followlocation = FALSE and follows redirects",
+      "manually, one fresh request per hop, and sends no bearer token. ssrfr",
+      "1.0.0 sets followlocation = 0 and netrc = 0 on every transfer",
+      "(fixed_transport_options, R/transport.R). Re-check both before",
+      "renewing this row."
     )
   ),
   list(
     id = "CVE-2026-86410",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86410.",
-      "The flaw is in the curl command-line tool. seor's one route to curl,",
-      "robotstxtr 0.3.1, drives libcurl through httr2 and never runs the",
-      "tool. Re-check with a search for system2()/processx calls to curl",
-      "before renewing this row."
+      "The flaw is in the curl command-line tool. seor's two routes to curl,",
+      "ssrfr 1.0.0 and robotstxtr 0.3.1 through httr2, drive libcurl and",
+      "never run the tool. Re-check both with a search for system2()/processx",
+      "calls to curl before renewing this row."
     )
   ),
   list(
     id = "CVE-2026-86414",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86414.",
-      "seor's one route to curl is robotstxtr 0.3.1. It sets no auth",
+      "Of seor's two routes to curl, ssrfr 1.0.0 is closed: it sets",
+      "proxy = \"\" and netrc = 0 on every transfer (fixed_transport_options,",
+      "R/transport.R). robotstxtr 0.3.1 sets no auth",
       "option and its per-hop request carries no userinfo (robots_origin()",
-      "drops it), but it leaves netrc at curl's default, which curl 8.2.0",
+      "drops it), but it leaves netrc at curl's default, which curl 8.3.0",
       "turns on when the caller sets options(netrc = <path>); it also honors",
       "environment proxies. So in 0.3.1 the path needs a caller who sets",
       "options(netrc) with a matching entry AND routes through a hostile",
       "proxy. robotstxtr main no longer builds its own request: it fetches",
-      "through ssrfr (>= 1.0.0.9001), whose fixed transport options set",
-      "netrc = 0; that release is not yet on CRAN. Re-check robotstxtr's",
-      "request builder before renewing this row, and re-argue it from",
-      "ssrfr's transport once robotstxtr's next release is on CRAN."
+      "through ssrfr (>= 1.0.0.9001), with the same fixed options; that",
+      "release is not yet on CRAN. Re-check robotstxtr's request builder",
+      "before renewing this row, and drop its half once robotstxtr's next",
+      "release is on CRAN."
     )
   ),
   list(
     id = "CVE-2026-87864",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87864.",
-      "seor's one route to curl, robotstxtr 0.3.1, neither uploads nor sets",
-      "crlf, builds only http(s) robots URLs (robots_origin()) and refuses",
-      "non-http(s) redirect targets, so it makes no IMAP request. Re-check",
-      "for upload/crlf options before renewing this row."
+      "Neither of seor's routes to curl uploads, sets crlf or makes an IMAP",
+      "request. robotstxtr 0.3.1 builds only http(s) robots URLs",
+      "(robots_origin()) and refuses non-http(s) redirect targets; ssrfr",
+      "1.0.0 limits protocols and redir_protocols to http,https",
+      "(R/transport.R). Re-check both for upload/crlf options before",
+      "renewing this row."
     )
   ),
   list(
     id = "CVE-2026-87865",
     package = "curl",
-    version_seen = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87865.",
-      "The SSH key callback cannot be set from R. Independently, seor's one",
-      "route to curl, robotstxtr 0.3.1, sets no SSH option and requests",
-      "http(s) robots URLs only. Re-check the record's handle_setopt()",
-      "rejection before renewing this row."
+      "The SSH key callback cannot be set from R. Independently, neither of",
+      "seor's routes to curl sets an SSH option or opens an SSH transfer:",
+      "robotstxtr 0.3.1 requests http(s) robots URLs only, and ssrfr 1.0.0",
+      "limits protocols to http,https (R/transport.R). Re-check the record's",
+      "handle_setopt() rejection before renewing this row."
     )
   ),
   list(
     id = "CVE-2026-87863",
     package = "curl",
-    version_seen = "8.2.0",
+    reported_from = "8.2.0",
+    version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87863.",
       "The flaw needs an HSTS cache file (CURLOPT_HSTS), which libcurl",
-      "never writes by default. seor's one route to curl, robotstxtr 0.3.1,",
-      "builds its request in build_fetch_request() (R/fetch-policy.R),",
-      "sets a user agent, a timeout and followlocation and no HSTS option,",
-      "and gives its caller no way to add one; httr2 and R curl 8.2.0 set",
-      "none either (no hsts in their R code; curl's handle.c sets none).",
+      "never writes by default. Neither of seor's routes to curl sets one or",
+      "lets its caller add one. robotstxtr 0.3.1's build_fetch_request()",
+      "(R/fetch-policy.R) sets a user agent, a timeout and followlocation",
+      "only; ssrfr 1.0.0 lists hsts and hsts_ctrl among the options it never",
+      "sets (never_set_options, R/transport.R). httr2 1.3.0 and R curl 8.3.0",
+      "set none either (no hsts in httr2's R code or curl's handle.c).",
       "Re-check those callers for hsts/hsts_ctrl before renewing this row."
+    )
+  ),
+  list(
+    id = "CVE-2026-111482",
+    package = "curl",
+    version_seen = "8.3.0",
+    review = as.Date("2027-03-01"),
+    reason = paste(
+      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-111482.",
+      "The flaw needs an SFTP or SCP transfer, and neither of seor's routes",
+      "to curl opens one. robotstxtr 0.3.1 builds only http(s) robots URLs",
+      "(robots_origin()) and refuses non-http(s) redirect targets",
+      "(R/fetch-policy.R); ssrfr 1.0.0 limits protocols and redir_protocols",
+      "to http,https (R/transport.R). Re-check both for the schemes they",
+      "admit before renewing this row."
+    )
+  ),
+  list(
+    id = "CVE-2026-125700",
+    package = "curl",
+    reported_from = "8.3.0",
+    version_seen = "8.3.0",
+    review = as.Date("2027-03-01"),
+    reason = paste(
+      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-125700.",
+      "The flaw needs a mail sent over SMTP or IMAP and then a duplicated",
+      "handle. Neither of seor's routes to curl sends mail: robotstxtr 0.3.1",
+      "makes only GET requests for http(s) robots URLs (R/fetch-policy.R),",
+      "and ssrfr 1.0.0 limits protocols to http,https (R/transport.R). Nor",
+      "can either duplicate a handle: R curl 8.3.0 never calls",
+      "curl_easy_duphandle(). Re-check the schemes both admit, and curl's",
+      "src/ for duphandle, before renewing this row."
     )
   )
 )
@@ -168,6 +224,10 @@ oss_index_allowlist_fields <- c(
   "review",
   "reason"
 )
+
+# The field a row may also carry: the first version of `package` the advisory
+# is reported on (the header, "WHICH curl").
+oss_index_allowlist_optional <- "reported_from"
 
 # A well-formed allow-list row for the offline tests, which must not depend on
 # what the live list happens to hold.
@@ -184,15 +244,12 @@ oss_index_fixture_row <- function(id, package = "curl") {
   )
 }
 
-# Problems with a set of allow-list rows, as a character vector; empty when the
-# set is well formed. Written as a function returning findings rather than as a
-# block of expectations so that it can be exercised against fixtures -- with no
-# live rows, a loop of expectations over `oss_index_allowlist` would assert
-# nothing at all and still report as a passing test.
-oss_index_allowlist_violations <- function(rows) {
-  out <- character()
-
-  parses_as_version <- function(x) {
+# Whether `x` is one version string. package_version(NA) parses, so NA is
+# refused before it is tried.
+oss_index_is_version <- function(x) {
+  is.character(x) &&
+    length(x) == 1L &&
+    !is.na(x) &&
     tryCatch(
       {
         package_version(x)
@@ -201,14 +258,25 @@ oss_index_allowlist_violations <- function(rows) {
       error = function(e) FALSE,
       warning = function(w) FALSE
     )
-  }
+}
+
+# Problems with a set of allow-list rows, as a character vector; empty when the
+# set is well formed. Written as a function returning findings rather than as a
+# block of expectations so that it can be exercised against fixtures -- with no
+# live rows, a loop of expectations over `oss_index_allowlist` would assert
+# nothing at all and still report as a passing test.
+oss_index_allowlist_violations <- function(rows) {
+  out <- character()
 
   for (i in seq_along(rows)) {
     row <- rows[[i]]
     label <- sprintf("row %d", i)
 
     absent <- setdiff(oss_index_allowlist_fields, names(row))
-    unknown <- setdiff(names(row), oss_index_allowlist_fields)
+    unknown <- setdiff(
+      names(row),
+      c(oss_index_allowlist_fields, oss_index_allowlist_optional)
+    )
     if (length(absent) > 0) {
       out <- c(
         out,
@@ -239,17 +307,28 @@ oss_index_allowlist_violations <- function(rows) {
         sprintf("%s: `package` is not a single package name", label)
       )
     }
-    # package_version(NA) parses, so NA is refused before it is tried.
-    if (
-      !is.character(row$version_seen) ||
-        length(row$version_seen) != 1L ||
-        is.na(row$version_seen) ||
-        !parses_as_version(row$version_seen)
-    ) {
+    if (!oss_index_is_version(row$version_seen)) {
       out <- c(
         out,
         sprintf("%s: `version_seen` is not a parseable version", label)
       )
+    }
+    if ("reported_from" %in% names(row)) {
+      if (!oss_index_is_version(row$reported_from)) {
+        out <- c(
+          out,
+          sprintf("%s: `reported_from` is not a parseable version", label)
+        )
+      } else if (
+        oss_index_is_version(row$version_seen) &&
+          package_version(row$reported_from) > package_version(row$version_seen)
+      ) {
+        # The row would claim a start nobody has measured.
+        out <- c(
+          out,
+          sprintf("%s: `reported_from` is later than `version_seen`", label)
+        )
+      }
     }
     if (
       !inherits(row$review, "Date") ||
@@ -313,6 +392,24 @@ oss_index_row_key <- function(row) {
 oss_index_allowlist_duplicates <- function(rows) {
   keys <- vapply(rows, oss_index_row_key, character(1))
   unique(keys[duplicated(keys) & !is.na(keys)])
+}
+
+# The rows of `rows` that apply to the versions in `audit`, a data frame with
+# `package` and `version` such as guide_audit_description() returns: all but
+# those whose `reported_from` is later than the audited version of their
+# package. A package the audit does not cover, or covers with no version,
+# leaves its rows in, where rule B reports them.
+oss_index_rows_at <- function(rows, audit) {
+  applies <- function(row) {
+    if (is.null(row$reported_from)) {
+      return(TRUE)
+    }
+    version <- audit$version[which(audit$package == row$package)]
+    version <- version[!is.na(version)]
+    length(version) == 0L ||
+      any(package_version(version) >= package_version(row$reported_from))
+  }
+  Filter(applies, rows)
 }
 
 # Rules A and B of the header, as findings rather than expectations, so that

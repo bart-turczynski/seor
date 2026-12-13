@@ -16,7 +16,17 @@ What stays in the row:
 A repository adds a row only once its own audit reports the advisory (rule B
 in each helper fails a row nobody reports; `fleet-standard.md`, "The audits,
 in `deep-check`"). So row sets may differ between repositories, and a section
-here may have no citing row in some of them.
+here may have no citing row in some of them. On 2026-12-13 ssrfr's and
+sitemapr's rows for the two newest advisories cite curl.se instead of the
+sections here, which were written after them.
+
+A row for an advisory that Sonatype reports only from some curl version on
+carries an optional field, `reported_from`: the first version of the package it
+is reported on. Below that version the row is left out before rules A and B
+run, so it is neither stale nor an excuse there; from it on it is an ordinary
+row. Set it only from a measurement on both sides of the boundary. ssrfr has
+had it since 2026-12-13 (SSRF-oovzvmsz), and sitemapr and seor take it from
+there (SITE-ttfaegim, SEOR-oeegnaak).
 
 The shared review date is 2027-03-01: seor renewed its rows to it on
 2026-12-01 (SEOR-tlbsijdr), and ssrfr, sitemapr and robotstxtr on 2026-12-02
@@ -27,25 +37,34 @@ changed.
 ## What every section shares
 
 - OSS Index matches the R package's version number against libcurl's affected
-  ranges. The first six ranges below cover curl 8.1.0 (CRAN, 2026-10-14) and
-  curl 8.2.0 (CRAN, 2026-11-23, its current release): Sonatype Guide reports
-  all six on both (measured 2026-12-01, SEOR-evkkeznp). So no available
-  version clears them, and a newer system libcurl would not clear them
-  either: only a new CRAN curl can. Moving from 8.1.0 to 8.2.0 also adds
-  CVE-2026-87863, whose range starts at 8.2.0.
+  ranges. Sonatype Guide reports, by installed curl (measured 2026-12-13,
+  SSRF-oovzvmsz, SITE-ttfaegim and SEOR-oeegnaak):
+
+  | Installed curl | First six and CVE-2026-111482 | CVE-2026-87863 | CVE-2026-125700 |
+  |---|---|---|---|
+  | 8.1.0 (CRAN, 2026-10-14) | reported | not reported | not reported |
+  | 8.2.0 (CRAN, 2026-11-23) | reported | reported | not reported |
+  | 8.3.0 (CRAN, 2026-12-11, its current release) | reported | reported | reported |
+
+  So no available version clears them, and a newer system libcurl would not
+  clear them either: only a new CRAN curl can.
+- The curl an audit reads differs by place. CI's `security-audit` job installs
+  from the CRAN snapshot its fleet-ci image froze (2026-10-28, which serves
+  curl 8.1.0), and moves only with the fleet-ci pin; a developer's library may
+  hold CRAN's current release.
 - libcurl itself fixes the first six by 8.23.0 (curl.se/docs/CVE-<id>.json,
   read 2026-10-31: fixed in 8.19.0, 8.22.0 or 8.23.0), and CVE-2026-87863 in
   8.23.0. The per-CVE fixed-in version of the first six was not recorded.
+  CVE-2026-111482 and CVE-2026-125700 are fixed in 8.24.0.
 - What actually runs is the libcurl the package links: the Windows and macOS
   CRAN binaries bundle one with CVE backports (curl 8.1.0's NEWS: "update to
   libcurl 8.14.20261014 (mainly CVE backports)"; 8.2.0's NEWS names no libcurl
-  update); on Linux, and in a build from source, it is the system's. So a row
+  update; 8.3.0's: "update to libcurl 8.14.20261209 (2 new CVE backports)",
+  without naming the two); on Linux, and in a build from source, it is the system's. So a row
   is OSS Index's attribution, and each row argues reachability.
-- `version_seen` is 8.2.0 on every row. On 2026-12-02 a host audit with
-  curl 8.2.0 reported CVE-2026-87863 in seor, ssrfr, sitemapr and robotstxtr,
-  and each moved its rows to 8.2.0 and added a row for it (SEOR-evkkeznp).
-  Sonatype does not report CVE-2026-87863 on 8.1.0, so a credentialed audit
-  of a library still on curl 8.1.0 fails rule B on that row.
+- `version_seen` is 8.3.0 on every row in ssrfr, sitemapr and seor
+  (2026-12-13), after a re-read against curl 8.3.0. robotstxtr's rows are
+  tracked in its own repository.
 
 ## CVE-2026-18924
 
@@ -133,7 +152,7 @@ changed.
 - **Prerequisites:** an SFTP or SCP transfer and an SSH key callback.
 - **Why R's curl cannot reach it:** the callback cannot be installed from R:
   curl 8.1.0's `handle_setopt()` rejects `ssh_keyfunction` as an unsupported
-  option type (8.2.0's too, checked 2026-12-01), so no caller, nor a hook a
+  option type (8.2.0's and 8.3.0's too, checked 2026-12-13), so no caller, nor a hook a
   caller supplies, can set it.
 - **Re-check:** that rejection, against the installed curl.
 - **Review:** 2027-03-01.
@@ -173,7 +192,8 @@ changed.
 - **Why R's curl cannot reach it:** it can. R's curl exposes `hsts` (the file
   name) and `hsts_ctrl`, and `handle_setopt(h, hsts = <file>)` is accepted
   (curl 8.2.0, checked 2026-12-01). The callback route is closed:
-  `hstswritefunction` is rejected as an unsupported option type. Each row
+  `hstswritefunction` is rejected as an unsupported option type (8.3.0's too,
+  checked 2026-12-13). Each row
   argues from its callers: whether they set `hsts`, or pass caller-supplied
   handle options through to libcurl. httr2 sets no HSTS option (no `hsts` in
   its R sources, checked 2026-12-01); ssrfr lists `hsts` and `hsts_ctrl` among
@@ -181,7 +201,46 @@ changed.
 - **Re-check:** that `hstswritefunction` stays unsupported, and each caller
   for `hsts` options and hooks that let its own callers set them.
 - **Review:** 2027-03-01. seor, ssrfr, sitemapr and robotstxtr each cite
-  this section (2026-12-02). sitemapr is the one caller that lets its own
-  callers set `hsts`: a `request_policy()` `tls` list and a prepare hook
-  reach `handle_setopt()` with only credential options filtered, on
-  cross-origin hops, so its row argues the narrower case.
+  this section (2026-12-02). No caller lets its own callers set `hsts`.
+  sitemapr once did, through a `request_policy()` `tls` list and a prepare
+  hook; it now fetches only through ssrfr, and `request_policy()` takes no
+  curl option (checked 2026-12-13).
+
+## CVE-2026-111482
+
+- **Weakness:** CWE-187: libcurl built on libssh2 can match a `[host]:port`
+  entry in the known hosts file against a longer URL hostname with the same
+  prefix and port, and so pick the wrong host-key algorithm. The connection
+  can then fail; the later host-key verification still checks the requested
+  hostname, port and key. Severity Low; curl.se gives no CVSS score.
+  Published 2026-12-09 (curl.se/docs/CVE-2026-111482.html and .json, read
+  2026-12-13).
+- **Affected:** libcurl and the curl tool from 7.69.0 through 8.23.0, fixed in
+  8.24.0; the 8.14, 8.16 and 8.20 branches are fixed in 8.14.4, 8.16.3 and
+  8.20.3. Sonatype Guide reports it on R curl 8.1.0, 8.2.0 and 8.3.0.
+- **Prerequisites:** an SFTP or SCP transfer, with libcurl built on libssh2.
+- **Why R's curl cannot reach it:** it can, where the linked libcurl has
+  libssh2 and a caller opens an `sftp://` or `scp://` URL. Each row argues
+  from its callers: the schemes they admit, on the first request and on a
+  redirect.
+- **Re-check:** the schemes each caller admits.
+- **Review:** 2027-03-01.
+
+## CVE-2026-125700
+
+- **Weakness:** CWE-416, use-after-free: after a handle has sent a mail over
+  SMTP or IMAP and its header list is cleared, duplicating the handle uses
+  the freed list. Severity Low; curl.se gives no CVSS score. Published
+  2026-12-09 (curl.se/docs/CVE-2026-125700.html and .json, read 2026-12-13).
+- **Affected:** libcurl, not the curl tool, from 8.3.0 through 8.23.0, fixed
+  in 8.24.0; the 8.14, 8.16 and 8.20 branches are fixed in 8.14.4, 8.16.3 and
+  8.20.3. Sonatype Guide reports it on R curl 8.3.0 but not on 8.1.0 or 8.2.0:
+  a version-number match, as for CVE-2026-87863, so its rows carry
+  `reported_from = "8.3.0"`.
+- **Prerequisites:** a mail sent over SMTP or IMAP with `CURLOPT_MIMEPOST`,
+  then `curl_easy_duphandle()` on that handle.
+- **Why R's curl cannot reach it:** the sources of R curl 8.1.0, 8.2.0 and
+  8.3.0 call neither `curl_easy_duphandle()` nor the MIME API (checked
+  2026-12-13), so no caller of it can duplicate a handle.
+- **Re-check:** curl's `src/` for `duphandle` and `curl_mime`.
+- **Review:** 2027-03-01.
