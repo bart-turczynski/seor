@@ -68,7 +68,8 @@
 # the fleet (weakness, affected range, prerequisites, why R's curl can or cannot
 # reach it), and argues only seor's own routes to curl. robotstxtr and ssrfr
 # facts are read from their CRAN releases, v0.3.1 and v1.0.0, because the audit
-# resolves CRAN metadata, not the `Remotes:` entries that point past them.
+# resolves CRAN metadata, not the development version that a `Remotes:` entry
+# may install.
 
 oss_index_allowlist <- list(
   list(
