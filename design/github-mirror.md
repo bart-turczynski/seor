@@ -266,6 +266,12 @@ glab api projects/OWNER%2FREPO/remote_mirrors | grep -o 'https://[^"]*@github.co
 
 — **before** forcing a sync, every time.
 
+The stored URL cannot be edited afterward. `PUT .../remote_mirrors/<id>` has no
+`url` attribute: it answers 200 and silently ignores one, so the read-back
+above passes on the old credential. A second mirror for the same URL is
+refused (`url has already been taken`). Changing the token means deleting and
+recreating the mirror (§3).
+
 ### 2.11 Force a sync and verify
 
 ```sh
@@ -360,9 +366,24 @@ were previously dispositioned only in the old GitHub-era dashboard state
   mirror to prove it still authenticates. A stale credential otherwise sits
   silent until the next real release push. Regenerating the token
   invalidates every mirror using it simultaneously, so a regeneration has to
-  be followed by re-pasting the new value into every mirror's config, not
-  just the one that prompted it (SEOR-ggkpweeg, 2026-09-20 18:08 #3 and
-  2026-09-21 comment).
+  be followed by giving the new value to every mirror, not just the one that
+  prompted it (SEOR-ggkpweeg, 2026-09-20 18:08 #3 and 2026-09-21 comment).
+- **A mirror's token cannot be edited in place: delete and recreate the
+  mirror.** GitLab's update call ignores `url`, and a duplicate URL is
+  refused, so the order is delete, create with the same settings
+  (`only_protected_branches`, `keep_divergent_refs`, `auth_method: password`),
+  force a sync, and check that it finishes. Success is a finished sync, not
+  the stored URL: the masked URL looks the same before and after. The mirror
+  id changes. `scripts/refresh-mirror-token.py` does this for every
+  github.com push mirror: a dry run unless `--apply` is given, a token read
+  from `$MIRROR_GITHUB_TOKEN` (from `op read`, never printed), a check that it
+  can push to each repo before touching anything, and the settings printed if
+  a recreate fails. Disable Actions on the GitHub side first (§2.2), and check
+  that no repo has a live workflow: the sync pushes whatever commits GitHub
+  was behind on. Measured 2026-12-14: mirrors began failing with `Invalid
+  username or token` on 2026-12-10; all 25 mirrors were replaced on
+  2026-12-14 in three batches, each finishing its sync, with no workflow run
+  started.
 - **Rotation date: none is set.** The pilot's token ("gitlab-mirror") was
   created with expiry **Never**, an explicit owner choice that deviates from
   the original plan's "written-down expiry" rule (SEOR-zfpaxrxk, 2026-09-19
@@ -370,7 +391,8 @@ were previously dispositioned only in the old GitHub-era dashboard state
   rotation is manual, on demand (leak, audit, policy change), via
   `github.com/settings/personal-access-tokens`. If this playbook is used to
   set a real rotation date going forward, record it here when that decision
-  is made; as of 2026-09-23 there isn't one.
+  is made; as of 2026-09-23 there isn't one. The token in the mirrors was
+  replaced on 2026-12-14 (above).
 - **Also treat any GitHub-App webhook URL as a live credential.** Zenodo's
   GitHub-integration webhook embeds its `access_token` in the callback URL's
   query string, readable by anyone with repo admin via `gh api
