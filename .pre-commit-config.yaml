@@ -130,6 +130,16 @@ repos:
         pass_filenames: false
         files: ^scripts/bestpractices-url\.py$
         stages: [pre-push]
+      # refresh-mirror-token.py replaces the fleet's GitHub push mirrors
+      # (design/github-mirror.md §3), so the hook runs only its offline
+      # self-test, and only when the script changes.
+      - id: refresh-mirror-token-self-test
+        name: refresh-mirror-token self-test
+        entry: python3 scripts/refresh-mirror-token.py --self-test
+        language: system
+        pass_filenames: false
+        files: ^scripts/refresh-mirror-token\.py$
+        stages: [pre-push]
       # check-citation-nonr.py is the citation gate for the non-R repositories
       # (package.json or git-tag version sources), vendored from here into
       # them (ADR 0006). seor is an R package and keeps check-citation.py, so

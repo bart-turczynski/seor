@@ -374,16 +374,26 @@ were previously dispositioned only in the old GitHub-era dashboard state
   (`only_protected_branches`, `keep_divergent_refs`, `auth_method: password`),
   force a sync, and check that it finishes. Success is a finished sync, not
   the stored URL: the masked URL looks the same before and after. The mirror
-  id changes. `scripts/refresh-mirror-token.py` does this for every
-  github.com push mirror: a dry run unless `--apply` is given, a token read
-  from `$MIRROR_GITHUB_TOKEN` (from `op read`, never printed), a check that it
-  can push to each repo before touching anything, and the settings printed if
-  a recreate fails. Disable Actions on the GitHub side first (§2.2), and check
-  that no repo has a live workflow: the sync pushes whatever commits GitHub
-  was behind on. Measured 2026-12-14: mirrors began failing with `Invalid
-  username or token` on 2026-12-10; all 25 mirrors were replaced on
-  2026-12-14 in three batches, each finishing its sync, with no workflow run
-  started.
+  id changes.
+  1. Check that Actions are off on the GitHub side of every mirrored repo
+     (§2.2) and that none has a live workflow: the sync pushes whatever
+     commits GitHub was behind on. The script below does not check this.
+  2. Dry-run `scripts/refresh-mirror-token.py`, with the token in
+     `$MIRROR_GITHUB_TOKEN` (from `op read`, never printed). It covers every
+     enabled github.com push mirror in the user's own namespace, names the
+     disabled ones it leaves out, and asks GitHub whether the token may push
+     to each repo.
+  3. Run it with `--apply`. It repeats those checks for all the mirrors and
+     changes nothing if one fails, then replaces them one at a time and stops
+     at the first failure.
+  4. **After a stop, read the output before rerunning.** A mirror that was
+     deleted and not recreated is invisible to a full rerun and to
+     `check-mirrors.py`, and sends no failure email. Recreate it by hand
+     (§2.10) from the settings printed before its delete.
+
+  Measured 2026-12-14: mirrors began failing with `Invalid username or
+  token` on 2026-12-10; all 25 mirrors were replaced on 2026-12-14 in three
+  batches, each finishing its sync, with no workflow run started.
 - **Rotation date: none is set.** The pilot's token ("gitlab-mirror") was
   created with expiry **Never**, an explicit owner choice that deviates from
   the original plan's "written-down expiry" rule (SEOR-zfpaxrxk, 2026-09-19
