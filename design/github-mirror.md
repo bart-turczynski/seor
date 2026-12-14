@@ -241,10 +241,17 @@ comment; SEOR-wscogmzh policy addition #2).
 ### 2.10 Create the mirror — and check the stored URL, not just the response
 
 ```sh
-glab api -X POST projects/OWNER%2FREPO/remote_mirrors \
-  -f url="https://<PAT>@github.com/OWNER/REPO.git" \
-  -f enabled=true -f only_protected_branches=true -f keep_divergent_refs=false
+PAT="$(op read "op://Dev/<item>/<field>")" jq -n '
+  (env.PAT // "" | if . == "" then error("PAT is empty") else . end) as $pat
+  | {url: "https://OWNER:\($pat)@github.com/OWNER/REPO.git", auth_method: "password",
+     enabled: true, only_protected_branches: true, keep_divergent_refs: false}' |
+  glab api -X POST projects/OWNER%2FREPO/remote_mirrors \
+    --input - -H 'Content-Type: application/json'
 ```
+
+The URL needs both parts, `OWNER:<PAT>`. With `<PAT>@` alone the token is the
+username and the sync fails with `could not read Password`. The JSON goes in
+on stdin, so the token is never on a command line.
 
 **Known silent, destructive failure mode.** If the shell variable holding
 the PAT is empty when this URL is built, the URL still looks plausible
@@ -389,7 +396,9 @@ were previously dispositioned only in the old GitHub-era dashboard state
   4. **After a stop, read the output before rerunning.** A mirror that was
      deleted and not recreated is invisible to a full rerun and to
      `check-mirrors.py`, and sends no failure email. Recreate it by hand
-     (§2.10) from the settings printed before its delete.
+     (§2.10) from the settings printed before its delete. Then rerun with the
+     project names on the "not touched" line, never with `--only-failing`: a
+     quiet repo's mirror still reads `finished` on the dead token.
 
   Measured 2026-12-14: mirrors began failing with `Invalid username or
   token` on 2026-12-10; all 25 mirrors were replaced on 2026-12-14 in three

@@ -17,9 +17,10 @@ BEFORE --apply: GitHub Actions must be off on every mirrored repo (design/github
   scripts/refresh-mirror-token.py --self-test        # offline, no token needed
 
 It selects the enabled github.com push mirrors of the projects in the user's own
-namespace (not groups), and prints the disabled ones it leaves out. --only-failing is for
-finishing an interrupted run, not for a rotation: a mirror that has not synced since the
-old token died still reads "finished".
+namespace (not groups), and prints the disabled ones it leaves out. --only-failing is not
+for a rotation, nor for finishing one that stopped: a mirror that has not synced since the
+old token died still reads "finished". To finish a stopped run, name the projects on its
+"not touched" line, and the failed one once it is sorted out.
 
 The token comes from $MIRROR_GITHUB_TOKEN, or from the 1Password reference given with
 --ref, never both. The item name is deliberately not in this file (agent-workflow
@@ -107,6 +108,8 @@ def read_token(ref):
     token = os.environ.get("MIRROR_GITHUB_TOKEN", "").strip()
     if token and ref:
         die("both MIRROR_GITHUB_TOKEN and --ref are set: unset one")
+    if ref and not ref.startswith("op://"):
+        die("--ref is not an op:// reference (value not shown)")
     if ref:
         if not shutil.which("op"):
             die("op not found on PATH")
@@ -211,7 +214,7 @@ def check_access(token, mirrors):
     return problems
 
 
-def wait_for_sync(enc, mid, seconds=75):
+def wait_for_sync(enc, mid, seconds=300):
     """Poll until the mirror leaves the queue. Returns (status, error)."""
     deadline = time.time() + seconds
     status, error = None, None
@@ -226,26 +229,27 @@ def wait_for_sync(enc, mid, seconds=75):
             return "gone", None
         status, error = cur.get("update_status"), cur.get("last_error")
         if status in ("finished", "failed"):
-            break
-    return status, error
+            return status, error
+    return status, error or f"not finished after {seconds} s; it may still finish, check it"
 
 
-def create_mirror(m, url, settings):
-    """POST the new mirror, retrying. Returns (mirror or None, error text or None)."""
-    err = None
+def create_mirror(m, url, settings, known):
+    """POST the new mirror, retrying. Returns (mirror or None, what went wrong or None).
+
+    A POST that timed out may have landed, so after each failure the list decides: a
+    mirror for this repo whose id is not in `known` (the ids before the delete) is ours.
+    """
     for attempt in range(CREATE_ATTEMPTS):
-        if attempt:
-            time.sleep(5)
-            # A POST that timed out may have landed: take that mirror, never a second one.
-            mirrors, _ = list_mirrors(m["enc"])
-            for cur in mirrors or []:
-                if cur["id"] != m["id"] and slug_of(cur.get("url", "")) == m["slug"]:
-                    return cur, None
         created, err = glab(f"projects/{m['enc']}/remote_mirrors", "POST", {"url": url, **settings})
         if created and "id" in created:
             return created, None
-        err = err or "no id returned"
-    return None, err
+        time.sleep(5)
+        mirrors, read_err = list_mirrors(m["enc"])
+        for cur in mirrors or []:
+            if cur["id"] not in known and slug_of(cur.get("url", "")) == m["slug"]:
+                return cur, None
+    outcome = f"a new one MAY EXIST (could not check: {read_err})" if read_err else "no new one was created"
+    return None, f"{outcome}: {err or 'no id returned'}"
 
 
 def replace(m, token):
@@ -254,6 +258,11 @@ def replace(m, token):
     settings = {"enabled": True, "auth_method": "password",
                 "only_protected_branches": m["only_protected"],
                 "keep_divergent_refs": m["keep_divergent"]}
+    before, err = list_mirrors(m["enc"])
+    if err:
+        print(f"  FAIL read    {name}: {err}; mirror {m['id']} was not touched")
+        return False
+    known = {cur["id"] for cur in before}
     # Printed first, so an interrupted run still says what to recreate.
     print(f"  replacing    {name}: mirror {m['id']} to {m['slug']}, settings {json.dumps(settings)}")
 
@@ -268,10 +277,10 @@ def replace(m, token):
             print(f"  FAIL delete  {name}: {err}; mirror {m['id']} is still there")
             return False
 
-    created, err = create_mirror(m, f"https://{USER}:{token}@github.com/{m['slug']}.git", settings)
+    created, err = create_mirror(m, f"https://{USER}:{token}@github.com/{m['slug']}.git", settings, known)
     if not created:
-        print(f"  FAIL CREATE  {name}: mirror {m['id']} is DELETED and no new one was created: {redact(err)}\n"
-              f"       recreate it by hand with the settings above; a full rerun will not see it")
+        print(f"  FAIL CREATE  {name}: mirror {m['id']} is DELETED and {redact(err)}\n"
+              f"       check the project's mirrors, and if it is missing recreate it by hand with the settings above; a full rerun will not see it")
         return False
     new_id, url = created["id"], created.get("url", "")
     if not url.startswith("https://*****:*****@") or slug_of(url) != m["slug"]:
@@ -279,9 +288,12 @@ def replace(m, token):
         return False
 
     _, sync_err = glab(f"projects/{m['enc']}/remote_mirrors/{new_id}/sync", "POST")
+    if sync_err:
+        print(f"  FAIL sync    {name}: new mirror {new_id}, sync request refused: {sync_err}")
+        return False
     status, error = wait_for_sync(m["enc"], new_id)
     if status != "finished":
-        detail = redact(error or (f"sync request: {sync_err}" if sync_err else "")).strip()[:160]
+        detail = redact(error).strip()[:160]
         print(f"  FAIL sync    {name}: new mirror {new_id} status={status} {detail}")
         return False
     print(f"  replaced     {name}: mirror {m['id']} -> {new_id}, synced")
@@ -355,12 +367,13 @@ def self_test():
             if fault == "lost":
                 return None, "TimeoutExpired"
             if kind == "DELETE":
-                self.mirrors[name] = []
+                mid = int(path.rsplit("/", 1)[1])
+                self.mirrors[name] = [m for m in self.mirrors[name] if m["id"] != mid]
             elif kind == "POST":
                 self.next_id += 1
                 self.mirrors[name].append(self.mirror(self.next_id, name))
                 if self.faults.get("sync fails"):
-                    self.mirrors[name][0].update(update_status="failed", last_error="403")
+                    self.mirrors[name][-1].update(update_status="failed", last_error="403")
             if fault == "landed":
                 return None, "TimeoutExpired"
             return (dict(self.mirrors[name][-1]) if kind == "POST" else {}), None
@@ -400,7 +413,16 @@ def self_test():
               "2 mirror(s) replaced", every)
         check("create never lands", Fake(**{"POST a": ["lost"] * 3}), ["--apply"], 1, "is DELETED",
               ["DELETE a"] + ["POST a"] * 3)
-        check("one failed poll", Fake(**{"read a": [None, "lost"]}), ["--apply"], 0, "2 mirror(s) replaced", every)
+        check("last create landed", Fake(**{"POST a": ["lost", "lost", "landed"]}), ["--apply"], 0,
+              "2 mirror(s) replaced", ["DELETE a", "POST a", "POST a"] + every[1:])
+        check("last create unknown", Fake(**{"POST a": ["lost"] * 3, "read a": [None, None] + ["lost"] * 3}),
+              ["--apply"], 1, "MAY EXIST", ["DELETE a"] + ["POST a"] * 3)
+        fake = Fake(**{"POST a": ["lost"] * 3})
+        fake.mirrors["a"].append({**Fake.mirror(50, "a"), "enabled": False})
+        check("older mirror is not adopted", fake, ["--apply"], 1, "is DELETED", ["DELETE a"] + ["POST a"] * 3)
+        check("refused sync", Fake(**{"sync a": ["lost"]}), ["--apply"], 1, "sync request refused", every[:3])
+        check("unread before delete", Fake(**{"read a": [None, "lost"]}), ["--apply"], 1, "was not touched", [])
+        check("one failed poll", Fake(**{"read a": [None, None, "lost"]}), ["--apply"], 0, "2 mirror(s) replaced", every)
         for key, value in (("auth_method", "ssh_public_key"), ("mirror_branch_regex", "^v")):
             fake = Fake()
             fake.mirrors["b"][0][key] = value
@@ -408,6 +430,14 @@ def self_test():
         fake = Fake()
         fake.mirrors["b"][0]["enabled"] = False
         check("disabled mirror is named", fake, ["--apply"], 0, "is disabled", every[:3])
+
+        out = io.StringIO()
+        with contextlib.redirect_stderr(out), contextlib.suppress(SystemExit):
+            os.environ.pop("MIRROR_GITHUB_TOKEN", None)
+            read_token(token)
+        if "S3cret" in out.getvalue() or "not an op://" not in out.getvalue():
+            failures.append("token given as --ref")
+            print("FAIL token given as --ref")
 
         g["glab"] = saved["glab"]
         subprocess.run = lambda cmd, **k: subprocess.CompletedProcess(
