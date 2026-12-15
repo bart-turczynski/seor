@@ -47,7 +47,7 @@ failing on any ERROR or WARNING.
 
 The gate's check runs with CRAN incoming feasibility off, and so does seor's
 `t2-ascran` in CI (`FLEET_INCOMING: "false"`). seor is a metapackage with
-members that are not yet on CRAN, so that step always reports an ERROR
+a member (sitemapr) not yet on CRAN, so that step always reports an ERROR
 (non-mainstream dependencies, the `Remotes:` field, the archived `seoR` name
 clash) — a permanent, known state rather than a regression. Every other
 `--as-cran` check still runs. For the first CRAN submission, run the incoming

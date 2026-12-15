@@ -196,7 +196,7 @@ CRAN incoming feasibility runs in every repository's verify gate except
 seor's: [ADR 0004](adr/0004-cran-incoming-runs-everywhere-except-seor.md). The
 reason is the 2026-09-22 finding: punycoder's gate, which runs incoming, was
 the only thing that noticed the fleet's `BugReports:` URLs returned 404. seor
-is exempt because its members are not on CRAN, so incoming always errors
+is exempt because a member (sitemapr) is not on CRAN, so incoming always errors
 there. ssrfr, added to the fleet after the ADR, complies.
 
 [ADR 0012](adr/0012-verification-tiers-replace-per-push-ci.md) supersedes it
