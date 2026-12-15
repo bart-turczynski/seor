@@ -18,7 +18,7 @@ package dependencies, so they are not in `DESCRIPTION`.
 
   Its `R CMD check --as-cran` runs with CRAN incoming feasibility off, and
   seor's `t2-ascran` does too (`FLEET_INCOMING: "false"`), because that step
-  always ERRORs for this metapackage while its members are off CRAN. Every
+  always ERRORs for this metapackage while its member sitemapr is off CRAN. Every
   other `--as-cran` check still runs. Do not turn it on to "fix" anything —
   see the comment in `.gitlab-ci.yml`.
 

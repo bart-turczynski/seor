@@ -18,11 +18,11 @@ include:
     file: templates/r-package.yml
 
 variables:
-  # seor is a metapackage whose members sitemapr, robotstxtr and ssrfr are
-  # not yet on CRAN, so `--as-cran`'s CRAN incoming feasibility step always
-  # reports an ERROR: non-mainstream strong dependencies, the `Remotes:`
-  # field, and the archived `seoR` name clash. That is a true and permanent
-  # statement until the members are published, so t2-ascran runs with
+  # seor is a metapackage whose member sitemapr is not yet on CRAN, so
+  # `--as-cran`'s CRAN incoming feasibility step always reports an ERROR:
+  # a non-mainstream strong dependency, the `Remotes:` field, and the
+  # archived `seoR` name clash. That is a true and permanent statement until
+  # every member is published, so t2-ascran runs with
   # incoming off: seor's named exception (ADR 0004, carried forward by ADR
   # 0012). Every other `--as-cran` check still runs. Turn it back on with the
   # first CRAN submission, when `Remotes:` is dropped
@@ -32,9 +32,9 @@ variables:
   # the former CI had no sanitizer job either.
   FLEET_SANITIZERS: "false"
   # The template's t2-floor installs every dependency from one dated
-  # snapshot, and seor's floor closure cannot come from one: sitemapr,
-  # robotstxtr and ssrfr are not on CRAN, and punycoder and rurl need their
-  # R 4.1 fixes from the r-universe. So the floor leg is x-floor, on
+  # snapshot, and seor's floor closure cannot come from one: sitemapr is not
+  # on CRAN and needs an ssrfr newer than CRAN's, and punycoder and rurl
+  # need their R 4.1 fixes from the r-universe. So the floor leg is x-floor, on
   # .t2-job, in its place: the former floor-check recipe.
   FLEET_FLOOR: "false"
 
@@ -53,8 +53,11 @@ variables:
 #   needs rlang >= 1.1.7 and vctrs >= 0.7.0 (January 2026). 2026-09-30 is the
 #   oldest date carrying all of them; every dependency there still declares
 #   R 4.1 or older.
-# - sitemapr, robotstxtr and ssrfr are not on CRAN, so they come from the
-#   r-universe, after the CRAN members and their dependencies are in place.
+# - sitemapr, robotstxtr and ssrfr come from the r-universe, after the CRAN
+#   members and their dependencies are in place. sitemapr is not on CRAN and
+#   needs ssrfr (>= 1.0.0.9001), which CRAN lacks until ssrfr 1.1.0;
+#   robotstxtr (0.3.1, 2026-10-24) and ssrfr (1.0.0, 2026-11-23) reached CRAN
+#   after the snapshot date.
 # - ssrfr needs the R curl package >= 7.0.0, and every R curl since 7.0.0
 #   wants libcurl >= 7.73; this focal image ships 7.68.0. curl's configure
 #   then fetches a static libcurl (8.14.1) with the `curl` binary, which the
