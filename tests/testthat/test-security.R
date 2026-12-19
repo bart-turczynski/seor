@@ -56,8 +56,9 @@
 #
 # So that job now sets OSSINDEX_AUDIT_REQUIRED=true, and under that flag every
 # precondition below becomes a hard failure with a message naming what is
-# missing. The flag is set in `.gitlab-ci.yml` and nowhere else, so no other
-# context changes behavior.
+# missing. The flag is set by the `security-audit` job in fleet-ci's template
+# (which `.gitlab-ci.yml` includes) and nowhere else, so no other context
+# changes behavior.
 #
 # NOTE ON THE LOCAL GATE. `.fleet-ci.yml`'s `exclude_tests` drops this file
 # from the T1 gate, whose R CMD check runs with NOT_CRAN=true and fails on a
