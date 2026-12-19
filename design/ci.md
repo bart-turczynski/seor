@@ -140,16 +140,20 @@ would inherit it.
   runs in every suite-running job with `NOT_CRAN=true`.** The T2 check
   legs set `NOT_CRAN=true`, where the former `verify` left it unset, so
   `skip_on_cran()` no longer keeps the network tests out. The template
-  drops `OSSINDEX_USER` and `OSSINDEX_TOKEN` in every job except
-  `security-audit`, the one job that sets `OSSINDEX_AUDIT_REQUIRED`, so
-  `test-security.R`'s audit skips in `t2-check-release`,
-  `t2-check-oldrel`, `t2-check-devel`, `t2-locale` and `t3-manual`, and
-  calls OSS Index (Sonatype Guide's compatibility endpoint, through
-  `helper-guide.R`'s client since SEOR-xrxmvpnd) only in `security-audit`.
-  `test-osv.R` needs no credentials and calls osv.dev in all of those
-  legs, so an osv.dev outage turns them red, and on a `v*` tag that blocks
-  `pages`; a Guide outage, an HTTP 429 or a new OSS Index advisory turns
-  only `security-audit` red.
+  drops `OSSINDEX_USER` and `OSSINDEX_TOKEN` in every job of its own
+  except `security-audit`, the one job that sets
+  `OSSINDEX_AUDIT_REQUIRED`, so `test-security.R`'s audit skips in
+  `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `t2-locale`
+  and `t3-manual`. seor's `x-floor` extends `.t2-job`, which drops
+  nothing, so it keeps the credentials, but its `rcmdcheck` call leaves
+  `NOT_CRAN` unset, so `skip_on_cran()` skips both audits there, as in
+  `t2-ascran`, which unsets `NOT_CRAN`. The audit calls OSS Index
+  (Sonatype Guide's compatibility endpoint, through `helper-guide.R`'s
+  client since SEOR-xrxmvpnd) only in `security-audit`. `test-osv.R`
+  needs no credentials and calls osv.dev in the five legs above and in
+  `osv-audit`, so an osv.dev outage turns them red; a Guide outage, an
+  HTTP 429 or a new OSS Index advisory turns `security-audit` red. None of
+  them is `allow_failure`, so on a `v*` tag either outage blocks `pages`.
 - **No server-side drift checks.** The former `verify`, `citation-version`,
   `gates` and `docs-drift` jobs ran lintr, `R CMD check`, the citation,
   BugReports, logo-metadata and NEWS-terseness checks with their self-tests,
