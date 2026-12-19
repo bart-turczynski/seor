@@ -136,18 +136,20 @@ would inherit it.
   (`FLEET_INCOMING_REMOTE`) is left at the template's default, which
   `_R_CHECK_CRAN_INCOMING_=false` makes moot. `scripts/check-urls.R` in T1
   is seor's only URL check.
-- **The live OSS Index audit runs in every suite-running job with
-  `NOT_CRAN=true`, not only in `security-audit`.** The T2 check legs set
-  `NOT_CRAN=true`, where the former `verify` left it unset, so
-  `skip_on_cran()` no longer keeps `test-security.R`'s audit test out. In
-  `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `t2-locale` and
-  `t3-manual` it finds `OSSINDEX_USER` and `OSSINDEX_TOKEN` (project
-  variables reach every job they are not scoped away from) and calls OSS
-  Index (Sonatype Guide's compatibility endpoint, through
-  `helper-guide.R`'s client since SEOR-xrxmvpnd), and `test-osv.R` calls
-  osv.dev. A Guide outage, an HTTP 429 or a new advisory turns all of them
-  red, and on a `v*` tag that blocks `pages`. Scoping the credentials to the audit job is a fleet follow-up
-  (SEOR-yrsmlrvp).
+- **The live OSS Index audit runs only in `security-audit`; the OSV audit
+  runs in every suite-running job with `NOT_CRAN=true`.** The T2 check
+  legs set `NOT_CRAN=true`, where the former `verify` left it unset, so
+  `skip_on_cran()` no longer keeps the network tests out. The template
+  drops `OSSINDEX_USER` and `OSSINDEX_TOKEN` in every job except
+  `security-audit`, the one job that sets `OSSINDEX_AUDIT_REQUIRED`, so
+  `test-security.R`'s audit skips in `t2-check-release`,
+  `t2-check-oldrel`, `t2-check-devel`, `t2-locale` and `t3-manual`, and
+  calls OSS Index (Sonatype Guide's compatibility endpoint, through
+  `helper-guide.R`'s client since SEOR-xrxmvpnd) only in `security-audit`.
+  `test-osv.R` needs no credentials and calls osv.dev in all of those
+  legs, so an osv.dev outage turns them red, and on a `v*` tag that blocks
+  `pages`; a Guide outage, an HTTP 429 or a new OSS Index advisory turns
+  only `security-audit` red.
 - **No server-side drift checks.** The former `verify`, `citation-version`,
   `gates` and `docs-drift` jobs ran lintr, `R CMD check`, the citation,
   BugReports, logo-metadata and NEWS-terseness checks with their self-tests,
