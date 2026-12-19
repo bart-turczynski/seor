@@ -148,11 +148,6 @@ would inherit it.
   osv.dev. A Guide outage, an HTTP 429 or a new advisory turns all of them
   red, and on a `v*` tag that blocks `pages`. Scoping the credentials to the audit job is a fleet follow-up
   (SEOR-yrsmlrvp).
-- **T1 drops `test-security.R`'s two offline tests.** `exclude_tests` drops
-  the whole file, so the allow-list well-formedness test and the validator's
-  rejection test no longer run before a push (the former `verify` ran them);
-  they run in T2. Moving them into a file of their own changes `tests/`, so
-  it is a follow-up.
 - **No server-side drift checks.** The former `verify`, `citation-version`,
   `gates` and `docs-drift` jobs ran lintr, `R CMD check`, the citation,
   BugReports, logo-metadata and NEWS-terseness checks with their self-tests,
@@ -206,8 +201,6 @@ would inherit it.
   `osv-audit` or `security-audit` run that skips its test, or audits
   nothing, passes green. This stays until fleet-ci fixes it and seor
   re-pins.
-- **Comments in `tests/` still name the former hook and jobs**
-  (`test-osv.R`, `test-security.R`); a CI migration edits no `tests/`.
 - **Pandoc** comes from the fleet image (`.fleet-ci/toolchain`, 3.10), which
   reproduces the committed `README.md`. `scripts/check-toolchain.R` checks a
   local pandoc against it, so a local `build_readme()` writes what the gate

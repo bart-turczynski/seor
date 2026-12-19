@@ -9,9 +9,10 @@
 # `rosv::osv_query()` is version-aware: for a given (package, version) it
 # returns zero rows when that version is unaffected, so a non-empty result is
 # a genuine advisory against the installed version. It is a network test, so
-# it skips on CRAN, offline, or when rosv is not installed. The dedicated
-# osv-audit.yml workflow runs it (weekly + on demand); everywhere else,
-# including a plain `R CMD check --as-cran`, it skips cleanly.
+# it skips on CRAN, offline, or when rosv is not installed. The `osv-audit`
+# CI job runs it in T2, on the weekly `deep-check` schedule; `.fleet-ci.yml`'s
+# `exclude_tests` leaves it out of the T1 gate, and a plain
+# `R CMD check --as-cran` skips it.
 
 test_that("runtime dependencies have no known OSV vulnerabilities", {
   skip_on_cran()
