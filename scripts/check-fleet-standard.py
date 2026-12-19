@@ -240,13 +240,16 @@ REQUIRED_FILES = (
 )
 REQUIRED_DIRS = (".gitlab/issue_templates", ".gitlab/merge_request_templates")
 # The audit tests every member carries: the disposition-row shape, and the
-# Sonatype Guide client that replaced oysteR (SEOR-xrxmvpnd).
+# Sonatype Guide client that replaced oysteR (SEOR-xrxmvpnd), and the offline
+# allow-list tests, which the local gate runs while it leaves the live audit
+# out (SEOR-rinfkyed).
 AUDIT_TEST_FILES = (
     "tests/testthat/fixtures/guide-component-report.json",
     "tests/testthat/helper-guide.R",
     "tests/testthat/helper-security.R",
     "tests/testthat/test-guide.R",
     "tests/testthat/test-osv.R",
+    "tests/testthat/test-security-allowlist.R",
     "tests/testthat/test-security.R",
 )
 
@@ -3435,6 +3438,13 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
         del files["tests/testthat/helper-security.R"]
         audit_shape = "audit jobs lack seor's disposition-row shape: missing tests/testthat/helper-security.R"
         migrated("audit shape", "punycoder", files, needles=(audit_shape,), then=one_gap(audit_shape))
+        # The offline allow-list tests the local gate runs (SEOR-rinfkyed).
+        files = migrated_repo("punycoder")
+        del files["tests/testthat/test-security-allowlist.R"]
+        audit_shape = ("audit jobs lack seor's disposition-row shape: "
+                       "missing tests/testthat/test-security-allowlist.R")
+        migrated("audit shape, no offline allow-list tests", "punycoder", files,
+                 needles=(audit_shape,), then=one_gap(audit_shape))
         files = migrated_repo("punycoder")
         del files[FLEET_CI_CONFIG]
         migrated("migrated, no .fleet-ci.yml", "punycoder", files,
