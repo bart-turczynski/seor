@@ -111,7 +111,7 @@ repository:
           variables, and sets OSSINDEX_AUDIT_REQUIRED=true, so it fails
           rather than passing having audited nothing. Both are set on the
           project (listed 2026-09-30; SEOR-ipgxtzca). The local pre-push gate
-          leaves test-security.R out (.fleet-ci.yml, exclude_tests). The
-          other T2 legs run it with NOT_CRAN=true and the project variables
-          in scope, so they call OSS Index too (design/ci.md, "Gaps
-          accepted").
+          leaves test-security.R out (.fleet-ci.yml, exclude_tests). It is
+          the only job that calls OSS Index: the template drops the
+          credentials in every other job, so the other T2 legs that run
+          the suite skip the audit (design/ci.md, "Gaps accepted").
