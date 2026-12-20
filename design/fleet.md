@@ -12,9 +12,12 @@ What every repository must carry is in [`fleet-standard.md`](fleet-standard.md).
 
 Since 2026-12-20 every repository tracks its work in its own GitLab Issues,
 and fp is a read-only archive. Each moved issue carries its fp ID, and its fp
-copy is closed with a link to the GitLab issue. Issues are confidential, so
-only project members read them. The rules below were written for fp and still
-hold, with GitLab issue references in place of fp IDs.
+copy is closed with a link to the GitLab issue. Agents create issues
+confidential, so only project members read them. The rules below were written
+for fp and still hold, with GitLab issue references in place of fp IDs. Where
+one says an issue depends on another, the description names it and a "relates
+to" link joins them; GitLab's links do not block, so read the named issue's
+state before starting.
 
 Written from the fleet groom of 2026-09-27 (SEOR-thpuncfl), and adopted in
 SEOR-ipwcbcov. It replaces the "Tracker convention" section of SEOR-eqpdrqnl
