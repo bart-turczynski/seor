@@ -2,14 +2,19 @@
 
 The nine R repositories (seor, punycoder, raddr, robotstxtr, sitemapr,
 pagerankr, rurl, pslr, ssrfr) share a git workflow and a tracker, not a
-template. Git follows the house `agent-workflow` skill; fp status changes stay
-decoupled from git (the `fp` skill's `references/decoupling.md`). This file
+template. Git follows the house `agent-workflow` skill. This file
 holds what is neither in the skills nor in any one repository: where fleet work
 is tracked, which English the prose and exported names use, what actually
 differs between the repositories, and when each one's scheduled pipelines run.
 What every repository must carry is in [`fleet-standard.md`](fleet-standard.md).
 
 ## Tracker convention
+
+Since 2026-12-20 every repository tracks its work in its own GitLab Issues,
+and fp is a read-only archive. Each moved issue carries its fp ID, and its fp
+copy is closed with a link to the GitLab issue. Issues are confidential, so
+only project members read them. The rules below were written for fp and still
+hold, with GitLab issue references in place of fp IDs.
 
 Written from the fleet groom of 2026-09-27 (SEOR-thpuncfl), and adopted in
 SEOR-ipwcbcov. It replaces the "Tracker convention" section of SEOR-eqpdrqnl
@@ -39,10 +44,11 @@ as the written source.
     repository could not depend on the seor cascade step. Adopted in the
     groom of 2026-10-06 (SEOR-cxetanvb).
   - **Owner-only settings across repositories:** one `[USER]` issue.
-- fp dependencies cannot cross projects. A repository issue that waits on
-  another repository's release carries `[USER]` (label `maintainer-gated`) and
-  names the upstream issue in its description. A CRAN release is owner-gated,
-  so the marker is honest.
+- A repository issue that waits on another repository's issue names it
+  (`bart-turczynski/<repo>#<n>`) in its description, with a "relates to" link
+  between them; GitLab's links do not block. One that waits on another
+  repository's release carries `[USER]` (label `maintainer-gated`): a CRAN
+  release is owner-gated, so the marker is honest.
 - A repository issue never restates a seor ordering; it cites the SEOR id. A
   seor issue never restates implementation detail.
 - Non-coding work (articles, analyses, brainstorming) is `[PARKED]`.
@@ -57,7 +63,7 @@ fix while the punycoder session held a release queue.
 
 - When a session is live in a repository's folder, it is the only one that
   writes to that repository: branches, MRs, pipeline triggers and that
-  repository's fp backlog.
+  repository's issue tracker.
 - The seor session files and orders fleet sweeps, catch-ups and cascades. It
   does the work itself only in repositories with no live session. For a
   repository that has one, it messages that session with the SEOR id and the
