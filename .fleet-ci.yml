@@ -58,8 +58,12 @@ cheap_gates:
   - sh scripts/check-news-version.sh
 
 # The gate runs R CMD check with NOT_CRAN=true, so skip_on_cran() no longer
-# keeps these out of it. T2 runs both, as osv-audit and security-audit (and
-# in every T2 leg that runs the suite; design/ci.md, "Gaps accepted").
+# keeps these out of it. T2 runs both, as osv-audit and security-audit. The
+# OSV test needs no credentials, so every T2 leg that runs the suite with
+# NOT_CRAN=true runs it too (not t2-ascran or x-floor, which leave NOT_CRAN
+# unset). The OSS Index audit skips outside security-audit: the template
+# drops its credentials in every other job of its own, and x-floor, which
+# keeps them, leaves NOT_CRAN unset (design/ci.md, "Gaps accepted").
 exclude_tests:
   - path: tests/testthat/test-osv.R
     why: queries osv.dev over the network; the osv-audit job runs it in T2
