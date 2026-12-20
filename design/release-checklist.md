@@ -39,7 +39,7 @@ Who runs each step:
    `devtools::submit_cran()` sends it verbatim, and the CRAN reviewer reads
    all of it as plain text, HTML comments included. Keep it to what the
    reviewer needs. Notes to ourselves (what was checked against which
-   tarball, what to re-run if the tree changes) go in the release's fp
+   tarball, what to re-run if the tree changes) go in the release's
    issue.
 5. **agent** Check the exact tarball. Build it from a clean export of `main`
    (`git archive`), then run `R CMD check --as-cran` on it with

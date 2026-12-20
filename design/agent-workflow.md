@@ -60,4 +60,4 @@ The `pages` job publishes rather than reports, and deploys only from a `v*` tag.
 
 ### Slice flow
 
-Branching, the merge request flow, merging, cleanup and the confirm-first list follow the house `agent-workflow` skill. fp status changes have no git side effects: the `fp` skill's `references/decoupling.md`. What is specific to this repository is above: the hooks, the local gate and the event table.
+Branching, the merge request flow, merging, cleanup and the confirm-first list follow the house `agent-workflow` skill. What is specific to this repository is above: the hooks, the local gate and the event table.
