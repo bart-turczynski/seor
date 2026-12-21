@@ -41,6 +41,12 @@
 # that version on it is an ordinary row, and stale once it is not reported.
 # Set it only from a measurement on both sides of the boundary.
 #
+# A row for an advisory that Sonatype stops reporting at a later version also
+# carries `reported_until`, the last version it is reported on. Above that
+# version the row does not apply either, so a library past the boundary does
+# not fail it as stale while another place still audits a version inside it.
+# Same measurement rule: both sides of the boundary.
+#
 # Rows are added only once reported (SEOR-sxvcbuia): rule B below fails a row
 # that is not currently reported, so an anticipatory row is stale on arrival.
 #
@@ -226,16 +232,18 @@ oss_index_allowlist <- list(
     id = "CVE-2026-77696",
     package = "openssl",
     reported_from = "3.0.0",
+    reported_until = "3.0.0",
     version_seen = "3.0.0",
     review = as.Date("2027-03-01"),
     reason = paste(
       "OpenSSL facts: seor design/oss-index-advisories.md#cve-2026-77696.",
-      "Sonatype flags R openssl 3.0.0 alone, a version-number match against",
-      "the C library; the package still links OpenSSL 3.5.4 and has no SM2",
-      "key type. seor reaches openssl only through robotstxtr 0.3.1 ->",
-      "httr2 1.3.0, which uses it for hashes, base64, random bytes and AES",
-      "and signs nothing. Delete this row once openssl moves past 3.0.0 or",
-      "robotstxtr's next CRAN release drops httr2; rule B fails it then."
+      "Sonatype flags R openssl at exactly 3.0.0, matching the version",
+      "string against the C library's; R openssl has no SM2 key type or",
+      "code path, whatever OpenSSL it links. seor reaches openssl only",
+      "through robotstxtr 0.3.1 -> httr2 1.3.0, which uses it for hashes,",
+      "base64, random bytes and AES and signs nothing. Delete this row once",
+      "no audited library holds openssl 3.0.0, or once robotstxtr's next",
+      "CRAN release drops httr2 (rule B fails it then)."
     )
   )
 )
@@ -249,9 +257,9 @@ oss_index_allowlist_fields <- c(
   "reason"
 )
 
-# The field a row may also carry: the first version of `package` the advisory
-# is reported on (the header, "WHICH curl").
-oss_index_allowlist_optional <- "reported_from"
+# The fields a row may also carry: the first and the last version of
+# `package` the advisory is reported on (the header, "WHICH curl").
+oss_index_allowlist_optional <- c("reported_from", "reported_until")
 
 # A well-formed allow-list row for the offline tests, which must not depend on
 # what the live list happens to hold.
@@ -354,6 +362,24 @@ oss_index_allowlist_violations <- function(rows) {
         )
       }
     }
+    if ("reported_until" %in% names(row)) {
+      if (!oss_index_is_version(row$reported_until)) {
+        out <- c(
+          out,
+          sprintf("%s: `reported_until` is not a parseable version", label)
+        )
+      } else if (
+        oss_index_is_version(row$version_seen) &&
+          package_version(row$reported_until) <
+            package_version(row$version_seen)
+      ) {
+        # The row would claim a measurement outside its own range.
+        out <- c(
+          out,
+          sprintf("%s: `reported_until` is earlier than `version_seen`", label)
+        )
+      }
+    }
     if (
       !inherits(row$review, "Date") ||
         length(row$review) != 1L ||
@@ -420,18 +446,29 @@ oss_index_allowlist_duplicates <- function(rows) {
 
 # The rows of `rows` that apply to the versions in `audit`, a data frame with
 # `package` and `version` such as guide_audit_description() returns: all but
-# those whose `reported_from` is later than the audited version of their
-# package. A package the audit does not cover, or covers with no version,
-# leaves its rows in, where rule B reports them.
+# those for which no audited version of their package lies between
+# `reported_from` and `reported_until` (each bound optional, both inclusive).
+# A package the audit does not cover, or covers with no version, leaves its
+# rows in, where rule B reports them.
 oss_index_rows_at <- function(rows, audit) {
   applies <- function(row) {
-    if (is.null(row$reported_from)) {
+    if (is.null(row$reported_from) && is.null(row$reported_until)) {
       return(TRUE)
     }
     version <- audit$version[which(audit$package == row$package)]
     version <- version[!is.na(version)]
-    length(version) == 0L ||
-      any(package_version(version) >= package_version(row$reported_from))
+    if (length(version) == 0L) {
+      return(TRUE)
+    }
+    version <- package_version(version)
+    inside <- rep(TRUE, length(version))
+    if (!is.null(row$reported_from)) {
+      inside <- inside & version >= package_version(row$reported_from)
+    }
+    if (!is.null(row$reported_until)) {
+      inside <- inside & version <= package_version(row$reported_until)
+    }
+    any(inside)
   }
   Filter(applies, rows)
 }
