@@ -1,5 +1,5 @@
 # Offline tests for the OSS Index allow-list (helper-security.R) and its
-# rules A, B and C, with `reported_from`.
+# rules A, B and C, with `reported_from` and `reported_until`.
 #
 # Nothing here needs the network or credentials, and no test skips, so the
 # local gate runs this file: `.fleet-ci.yml`'s `exclude_tests` does not list
@@ -77,6 +77,25 @@ test_that("the allow-list validator rejects rows that are not decisions", {
     fixed = TRUE
   )
 
+  until <- function(value) broken("reported_until", value)
+  expect_equal(until("8.0.0"), character())
+  expect_equal(until("8.1.0"), character())
+  expect_match(
+    until("soon"),
+    "`reported_until` is not a parseable",
+    fixed = TRUE
+  )
+  expect_match(
+    until(NA_character_),
+    "`reported_until` is not a parseable",
+    fixed = TRUE
+  )
+  expect_match(
+    until("7.9.9"),
+    "`reported_until` is earlier than `version_seen`",
+    fixed = TRUE
+  )
+
   expect_match(
     oss_index_allowlist_violations(list(sound[-5])),
     "missing field(s): reason",
@@ -142,6 +161,47 @@ test_that("rules A and B report unexpected and stale advisories", {
     findings$stale,
     c("curl CVE-2026-18924", "curl CVE-2026-3783")
   )
+})
+
+test_that("a row with `reported_until` applies up to that version only", {
+  every <- oss_index_fixture_row("CVE-2026-18924")
+  one <- c(
+    oss_index_fixture_row("CVE-2026-77696", package = "openssl"),
+    list(reported_from = "3.0.0", reported_until = "3.0.0")
+  )
+  one$version_seen <- "3.0.0"
+  expect_equal(oss_index_allowlist_violations(list(one)), character())
+  rows <- list(every, one)
+  findings <- function(version, found_openssl) {
+    audit <- data.frame(
+      package = c("curl", "openssl"),
+      version = c("8.1.0", version)
+    )
+    found <- data.frame(
+      package = c("curl", rep("openssl", length(found_openssl))),
+      version = c("8.1.0", rep(version, length(found_openssl))),
+      id = c("CVE-2026-18924", found_openssl)
+    )
+    oss_index_rule_findings(found, oss_index_rows_at(rows, audit))
+  }
+  clean <- list(unexpected = character(), stale = character())
+
+  # Inside the range the row covers the advisory; on either side it is out of
+  # force, so it is not stale there, compared as versions and not as text.
+  expect_equal(findings("3.0.0", "CVE-2026-77696"), clean)
+  expect_equal(findings("2.4.2", character()), clean)
+  expect_equal(findings("3.0.1", character()), clean)
+  expect_equal(findings("3.0.10", character()), clean)
+
+  # Rule A still holds above the boundary: the row excuses nothing there.
+  expect_equal(
+    findings("3.0.1", "CVE-2026-77696"),
+    list(unexpected = "openssl CVE-2026-77696", stale = character())
+  )
+
+  # Two libraries audited at once: one version inside the range keeps the row.
+  audit <- data.frame(package = "openssl", version = c("3.0.1", "3.0.0"))
+  expect_length(oss_index_rows_at(list(one), audit), 1L)
 })
 
 test_that("a row with `reported_from` applies from that version on", {
@@ -286,11 +346,16 @@ test_that("the live rows' `reported_from` hold at curl 8.1, 8.2 and 8.3", {
   # The credentialed audit runs at one curl only, so a lost or moved
   # `reported_from` fails it only at some other curl, as a stale row. This
   # pins which live rows are in force at each side of both boundaries. A row
-  # added, removed or re-dated by rule B changes these on purpose.
-  ids <- vapply(oss_index_allowlist, function(row) row[["id"]], character(1))
+  # added, removed or re-dated by rule B changes these on purpose. Only the
+  # curl rows: an audit that does not cover a row's package keeps the row.
+  curl_rows <- Filter(
+    function(row) identical(row[["package"]], "curl"),
+    oss_index_allowlist
+  )
+  ids <- vapply(curl_rows, function(row) row[["id"]], character(1))
   dropped_at <- function(version) {
     audit <- data.frame(package = "curl", version = version)
-    kept <- oss_index_rows_at(oss_index_allowlist, audit)
+    kept <- oss_index_rows_at(curl_rows, audit)
     kept_ids <- vapply(kept, function(row) row[["id"]], character(1))
     list(kept = length(kept), dropped = setdiff(ids, kept_ids))
   }
@@ -304,4 +369,24 @@ test_that("the live rows' `reported_from` hold at curl 8.1, 8.2 and 8.3", {
     list(kept = 8L, dropped = "CVE-2026-125700")
   )
   expect_equal(dropped_at("8.3.0"), list(kept = 9L, dropped = character()))
+})
+
+test_that("the live openssl row is in force at openssl 3.0.0 only", {
+  # Sonatype flags R openssl 3.0.0 and neither 2.4.2 nor 3.0.1 (seor #20), so
+  # on either side the row must be out of force, or rule B would fail it as
+  # stale there.
+  openssl_rows <- Filter(
+    function(row) identical(row[["package"]], "openssl"),
+    oss_index_allowlist
+  )
+  kept_at <- function(version) {
+    audit <- data.frame(package = "openssl", version = version)
+    kept <- oss_index_rows_at(openssl_rows, audit)
+    vapply(kept, function(row) row[["id"]], character(1))
+  }
+
+  expect_length(openssl_rows, 1L)
+  expect_equal(kept_at("2.4.2"), character())
+  expect_equal(kept_at("3.0.0"), "CVE-2026-77696")
+  expect_equal(kept_at("3.0.1"), character())
 })

@@ -27,7 +27,8 @@ mkdocs/sphinx/docusaurus, handwritten publisher docs in a browser extension.
   identities.
 - [`oss-index-advisories.md`](oss-index-advisories.md) — the shared libcurl
   facts behind every fleet repository's OSS Index allow-list rows for curl,
-  one section per CVE; the rows cite it by anchor.
+  and the OpenSSL facts behind seor's one openssl row, one section per CVE;
+  the rows cite it by anchor.
 - [`badges.md`](badges.md) — the README badge suite and its one-time setup.
 - [`github-mirror.md`](github-mirror.md) — playbook for the read-only GitHub
   mirror.
