@@ -34,6 +34,10 @@ The shared review date is 2027-03-01: seor renewed its rows to it on
 this file once, then each repository's rows only where its own callers
 changed.
 
+The last section, CVE-2026-77696, is about the R package `openssl`, not curl.
+It stands apart: the shared points below are about curl, and it carries its
+own.
+
 ## What every section shares
 
 - OSS Index matches the R package's version number against libcurl's affected
@@ -245,4 +249,41 @@ changed.
   8.3.0 call neither `curl_easy_duphandle()` nor the MIME API (checked
   2026-12-13), so no caller of it can duplicate a handle.
 - **Re-check:** curl's `src/` for `duphandle` and `curl_mime`.
+- **Review:** 2027-03-01.
+
+## CVE-2026-77696
+
+This section is about the R package `openssl`, not curl (seor #20).
+
+- **Weakness:** CWE-208: SM2 signature generation in the OpenSSL C library
+  uses variable-time BIGNUM arithmetic on the secret nonce and the private
+  key, so signing time leaks information that, over many signatures, can
+  recover the key. CVSS 3.7 in Sonatype's record. Advisory:
+  openssl-library.org/news/secadv/20260929.txt.
+- **Affected:** the OpenSSL C library, fixed in 3.5.9. Sonatype Guide reports
+  it on `pkg:cran/openssl` at **3.0.0 only**. Measured 2026-12-21 with one
+  request of 20 coordinates: 3.0.0 is flagged; 2.4.2, 2.9.9, 3.0.1, 3.0.17,
+  3.0.18, 3.0.19, 3.0.20, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.4.5, 3.5.0, 3.5.4,
+  3.5.8, 3.5.9, 3.6.0, 3.6.2 and 4.0.0 are not. The record carries no version range. This is a match on the
+  version string "3.0.0", which R openssl reached on CRAN, so seor's row
+  carries `reported_from = "3.0.0"`.
+- **What runs:** the C library the package links. CRAN's macOS binaries of R
+  openssl 2.4.2 and 3.0.0 both report "OpenSSL 3.5.4 30 Sep 2025" from
+  `openssl_config()$version` (2026-12-21), so the update changes the
+  attribution, not the exposure.
+- **Prerequisites:** SM2 signatures produced by the affected library, timed
+  by an attacker over many signatures.
+- **Why R's openssl cannot reach it:** R openssl 3.0.0 has no SM2 path. Its
+  `R/` and `src/` name no SM2 or SM3, `ec_keygen()` offers only P-256, P-384
+  and P-521, and its key-type dispatch (`src/keys.c`) errors on any type but
+  rsa, dsa, ecdsa, x25519, ed25519, ML-DSA and ML-KEM.
+- **seor's route:** robotstxtr 0.3.1 (CRAN) imports httr2, which imports
+  openssl. httr2 1.3.0 calls openssl only for `sha256()`, `base64_encode()`,
+  `base64_decode()`, `rand_bytes()` and `aes_ctr_*()`, and signs nothing.
+  robotstxtr 0.3.1 uses none of httr2's auth helpers. No other fleet
+  repository has openssl in its audited closure (2026-12-21), so seor holds
+  the only row.
+- **Re-check:** that Sonatype still flags only 3.0.0, and the linked C library
+  in the installed openssl. Delete the row when openssl moves past 3.0.0 or
+  robotstxtr's next CRAN release drops httr2: rule B fails it then.
 - **Review:** 2027-03-01.

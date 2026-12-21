@@ -286,11 +286,16 @@ test_that("the live rows' `reported_from` hold at curl 8.1, 8.2 and 8.3", {
   # The credentialed audit runs at one curl only, so a lost or moved
   # `reported_from` fails it only at some other curl, as a stale row. This
   # pins which live rows are in force at each side of both boundaries. A row
-  # added, removed or re-dated by rule B changes these on purpose.
-  ids <- vapply(oss_index_allowlist, function(row) row[["id"]], character(1))
+  # added, removed or re-dated by rule B changes these on purpose. Only the
+  # curl rows: an audit that does not cover a row's package keeps the row.
+  curl_rows <- Filter(
+    function(row) identical(row[["package"]], "curl"),
+    oss_index_allowlist
+  )
+  ids <- vapply(curl_rows, function(row) row[["id"]], character(1))
   dropped_at <- function(version) {
     audit <- data.frame(package = "curl", version = version)
-    kept <- oss_index_rows_at(oss_index_allowlist, audit)
+    kept <- oss_index_rows_at(curl_rows, audit)
     kept_ids <- vapply(kept, function(row) row[["id"]], character(1))
     list(kept = length(kept), dropped = setdiff(ids, kept_ids))
   }
@@ -304,4 +309,22 @@ test_that("the live rows' `reported_from` hold at curl 8.1, 8.2 and 8.3", {
     list(kept = 8L, dropped = "CVE-2026-125700")
   )
   expect_equal(dropped_at("8.3.0"), list(kept = 9L, dropped = character()))
+})
+
+test_that("the live openssl row is in force from openssl 3.0.0 only", {
+  # Sonatype flags R openssl 3.0.0 and not 2.4.2 (seor #20), so below 3.0.0
+  # the row must be out of force, or rule B would fail it as stale there.
+  openssl_rows <- Filter(
+    function(row) identical(row[["package"]], "openssl"),
+    oss_index_allowlist
+  )
+  kept_at <- function(version) {
+    audit <- data.frame(package = "openssl", version = version)
+    kept <- oss_index_rows_at(openssl_rows, audit)
+    vapply(kept, function(row) row[["id"]], character(1))
+  }
+
+  expect_length(openssl_rows, 1L)
+  expect_equal(kept_at("2.4.2"), character())
+  expect_equal(kept_at("3.0.0"), "CVE-2026-77696")
 })

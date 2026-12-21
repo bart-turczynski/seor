@@ -72,6 +72,10 @@
 # facts are read from their CRAN releases, v0.3.1 and v1.0.0, because the audit
 # resolves CRAN metadata, not the development version that a `Remotes:` entry
 # may install.
+#
+# One row is not about curl: openssl, which seor's audit reaches through
+# robotstxtr 0.3.1 -> httr2. Its OpenSSL facts are in the same design file
+# (#20).
 
 oss_index_allowlist <- list(
   list(
@@ -216,6 +220,22 @@ oss_index_allowlist <- list(
       "can either duplicate a handle: R curl 8.3.0 never calls",
       "curl_easy_duphandle(). Re-check the schemes both admit, and curl's",
       "src/ for duphandle, before renewing this row."
+    )
+  ),
+  list(
+    id = "CVE-2026-77696",
+    package = "openssl",
+    reported_from = "3.0.0",
+    version_seen = "3.0.0",
+    review = as.Date("2027-03-01"),
+    reason = paste(
+      "OpenSSL facts: seor design/oss-index-advisories.md#cve-2026-77696.",
+      "Sonatype flags R openssl 3.0.0 alone, a version-number match against",
+      "the C library; the package still links OpenSSL 3.5.4 and has no SM2",
+      "key type. seor reaches openssl only through robotstxtr 0.3.1 ->",
+      "httr2 1.3.0, which uses it for hashes, base64, random bytes and AES",
+      "and signs nothing. Delete this row once openssl moves past 3.0.0 or",
+      "robotstxtr's next CRAN release drops httr2; rule B fails it then."
     )
   )
 )
