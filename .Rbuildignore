@@ -80,3 +80,5 @@
 ^ACKNOWLEDGMENTS\.md$
 ^SECURITY\.md$
 ^\.DS_Store$
+# The committed pkgdown favicon set (seor#21); ^tools$ covers its builder.
+^pkgdown$
