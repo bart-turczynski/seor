@@ -30,17 +30,17 @@ Who runs each step:
    For a package in `tools/release-replay-steps.txt`, also replay the release
    order. It checks today's `main` of every package against the versions CRAN
    would hold at each step, so a package that could no longer follow this one
-   shows up before the submission. About 50 minutes, 350 MB, best through
-   `heavy-slot`:
+   shows up before the submission. It takes about an hour and 350 MB. Run it
+   through `heavy-slot`, from seor's clone:
 
    ```sh
    tools/release-replay.sh build tmp/release-replay-<date>
    tools/release-replay.sh check tmp/release-replay-<date>
    ```
 
-   Exit 0 clears the step. On a `MISMATCH` or `STOPPED` row, don't submit
-   until the owner has seen it. After CRAN accepts a package, update the
-   steps file as its header says.
+   Exit 0 clears the replay, not the reverse-dependency check above. On a
+   `MISMATCH` or `STOPPED` row, don't submit until the owner has seen it.
+   After CRAN accepts a package, update the steps file as its header says.
 3. **owner** Release-prep commit:
    - `DESCRIPTION` `Version:` drops the `.9000` suffix.
    - The top `NEWS.md` heading names the release, with every unreleased item
