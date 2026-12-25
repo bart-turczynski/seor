@@ -1,13 +1,14 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-25
 tracking: seor#7 (fp SEOR-rqwlrldt); answers SITE-cggvsike
 ---
 
 # ADR 0016: ssrfr, robotstxtr and sitemapr share one fetch-safety model
 
-Proposed. Nothing here is decided until the maintainer accepts it, and no
-package changes before that.
+Accepted by the maintainer on 2026-12-25: all six decisions, and a new release
+order (see "Order of releases"). Decision 1 reverses the "always strict" rule of
+2026-12-02.
 
 ## Context
 
@@ -96,12 +97,15 @@ travels upward.
 Timeouts, retries, throttling, and size and redirect limits are not safety
 settings, and stay with each package. sitemapr's help says so.
 
-**This reverses a decision.** sitemapr's ADR-013 §7 records "always strict" for
-the robots check (maintainer, 2026-12-02). seor#7 asks to revisit it now that
-sitemapr has the settings. The mapping in ADR-011 §1 stands: a robots.txt that
-is `unreachable_local` gives `ROBOTS_INDETERMINATE`. ADR-011 also asks that such
-a finding then say which level produced it. It need not: both levels refuse the
-same addresses, with the same code.
+**This reverses a decision.** On 2026-12-02 the maintainer ruled that the robots
+check is "always strict"
+([sitemapr ADR-013 §7](https://gitlab.com/bart-turczynski/sitemapr/-/blob/main/docs/decisions/ADR-013-ssrfr-fetch-path.md)).
+That rule ends here: sitemapr now has the settings, and the check follows them.
+The mapping in
+[ADR-011 §1](https://gitlab.com/bart-turczynski/sitemapr/-/blob/main/docs/decisions/ADR-011-robots-safety-level-and-cut-file-meaning.md)
+stands: a robots.txt that is `unreachable_local` gives `ROBOTS_INDETERMINATE`.
+ADR-011 also asks that such a finding then say which level produced it. It need
+not: both levels refuse the same addresses, with the same code.
 
 **What it opens.** A range the caller lists is then open to the robots check as
 well. sitemapr asks every host that the sitemap lists for `/robots.txt`, however
@@ -127,6 +131,12 @@ caller supplies as text are still evaluated for the site they belong to, because
 nothing is fetched; the warning then says that other hosts were not checked.
 
 So contradiction 3 can't occur, and no setting is dropped in silence.
+
+**The check stays although robotstxtr 0.4.0 is released first.** sitemapr's
+`Suggests` then asks for `robotstxtr (>= 0.4.0)`, but R doesn't enforce that when
+sitemapr is installed or loaded. Someone who has 0.3.1 and installs sitemapr
+keeps 0.3.1. sitemapr looks for the arguments rather than the version number, so
+that a development version that has them works too.
 
 *Rejected:* using 0.3.1 as it is, which leaves the robots check outside the
 guard that sitemapr's help promises for every request; running it only when the
@@ -220,7 +230,7 @@ robotstxtr's released columns and gain nothing over the code.
 `safety_level` and `fetch_allow_ranges` in robotstxtr and sitemapr;
 `allow_downgrade` and `allow_ranges` in ssrfr. The prefix `fetch_` keeps a
 network range apart from a robots.txt `Allow` rule. The names become fixed with
-the first CRAN release that carries them: sitemapr 0.0.1 and robotstxtr 0.4.0.
+the first CRAN release that carries them: robotstxtr 0.4.0 and sitemapr 0.0.1.
 
 sitemapr keeps both on `request_policy()`, which every fetching function already
 takes. That answers SITE-cggvsike. robotstxtr has no such object and keeps
@@ -263,12 +273,14 @@ released behavior.
 
 ### Order of releases
 
-The planned order stays: ssrfr 1.1.0, sitemapr 0.0.1, robotstxtr 0.4.0. Between
-the last two, a CRAN user of sitemapr has no robots check that fetches; the
-warning says so, and everything else works. Releasing robotstxtr before sitemapr
-closes that gap, and brings ssrfr's guard to people who use robotstxtr 0.3.1
-directly sooner. Nothing in robotstxtr needs sitemapr. The order is the
-maintainer's call.
+ssrfr 1.1.0, then robotstxtr 0.4.0, then sitemapr 0.0.1 (maintainer,
+2026-12-25). Until then sitemapr came second. Its first users on CRAN would have
+had no robots check that fetches until robotstxtr 0.4.0 followed.
+
+The new order gives them one from the start, and people who use robotstxtr
+directly get ssrfr's guard sooner. Nothing in robotstxtr needs sitemapr. The
+cost: sitemapr now waits for robotstxtr 0.4.0, and so do the releases that wait
+for sitemapr.
 
 ### Standing rules
 

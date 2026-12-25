@@ -120,6 +120,12 @@ dependencies and (2) attach them all on `library(seor)`.
   search path rather than re-exporting its functions, so every member stays a
   fully independent, standalone package usable without the umbrella. This
   matches `tidyverse`.
+- **ssrfr, robotstxtr and sitemapr share one fetch-safety model.** The caller's
+  safety settings follow the call into whichever member makes the request, a
+  login stays with its site, a refusal carries ssrfr's reason code, and no
+  member has an off switch
+  ([ADR 0016](design/adr/0016-one-fetch-safety-model.md)). The packages adopt it
+  before robotstxtr 0.4.0 and sitemapr 0.0.1.
 - **`R CMD check` reports one expected NOTE** — "Namespaces in Imports field not
   imported from" — because members are attached at runtime rather than
   `importFrom`'d. This is inherent to the metapackage pattern (`tidyverse` gets
