@@ -43,7 +43,7 @@ Suggests:
     testthat (>= 3.0.0)
 Remotes:
     gitlab::bart-turczynski/sitemapr,
-    gitlab::bart-turczynski/ssrfr@96958d6e6ed331310858fda7a5bc89eeb7da3c30
+    gitlab::bart-turczynski/ssrfr@412039853413c5ab8fa451046ae3508dc5e3389a
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1
