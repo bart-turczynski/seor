@@ -3,10 +3,10 @@
 # _C is CRAN today, _M is main. List every fleet package the tested one needs,
 # directly or not. `fail:<text>` wants a failure whose log holds <text>.
 #
-# The order: 1 ssrfr; 2 raddr and 3 sitemapr, either first; 4 robotstxtr and
-# 5 pagerankr, either first; 6 rurl; 7 punycoder; 8 pslr. seor goes last and
-# has no row. Each block checks the package being released, then the ones
-# already out that depend on it.
+# The order: 1 ssrfr; 2 raddr and 3 robotstxtr, either first; 4 sitemapr, after
+# robotstxtr; 5 pagerankr; 6 rurl; 7 punycoder; 8 pslr. seor goes last and has
+# no row. Each block checks the package being released, then the ones already
+# out that depend on it. raddr can be late: no other package waits for it.
 #
 # After CRAN accepts a package, its _C is the new release and its _M is code
 # nobody has yet. Delete its block and any X row that used the old release,
@@ -18,30 +18,28 @@
 2a|pass|raddr_M|punycoder_C pslr_C rurl_C ssrfr_M
 2b|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_C
 
-# sitemapr, before raddr and after it
-3a|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M robotstxtr_C
-3b|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M robotstxtr_C
+# robotstxtr, before raddr and after it
+3a|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M
+3b|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M
 
-4a|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M
+# sitemapr, before raddr and after it. No row checks it against robotstxtr
+# 0.3.1: it will ask for 0.4.0 or later (design/adr/0016).
+4a|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M robotstxtr_M
 4b|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M robotstxtr_M
-4c|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M
-4d|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M robotstxtr_M
 
 5a|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_C
 
-# rurl; 6b and 6h to 6k are for a late raddr, 6g and 6l for a late robotstxtr
+# rurl; 6b and 6g to 6j are for a late raddr
 6a|pass|rurl_M|punycoder_C pslr_C raddr_M
 6b|pass|rurl_M|punycoder_C pslr_C raddr_C
 6c|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_M
 6d|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_M
 6e|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_M ssrfr_M robotstxtr_M
 6f|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_M ssrfr_M
-6g|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_M ssrfr_M
-6h|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_M
-6i|pass|pagerankr_M|punycoder_C pslr_C raddr_C rurl_M
-6j|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M
-6k|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M robotstxtr_M
-6l|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_M ssrfr_M robotstxtr_C
+6g|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_M
+6h|pass|pagerankr_M|punycoder_C pslr_C raddr_C rurl_M
+6i|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M
+6j|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M robotstxtr_M
 
 7a|pass|punycoder_M|pslr_C raddr_M rurl_M
 7b|pass|pslr_C|punycoder_M raddr_M rurl_M
