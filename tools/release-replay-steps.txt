@@ -14,14 +14,18 @@
 # then the ones already out that depend on it. raddr can be late: no other
 # package waits for it.
 #
+# Blocks 7 and 8 take raddr and robotstxtr as out. If one of them is still
+# waiting when pslr or punycoder is submitted, add that block's rows with the
+# old release (raddr_C, robotstxtr_C) and run those too.
+#
 # rurl 3.1.1 is only the fallback, for the case that ssrfr or pagerankr is not
 # accepted by 21 January 2027. Then take back its rows and `patches` from the
 # version of these two files before this order (git show 1769118:tools/...).
 #
 # After CRAN accepts a package from main (_M), its _C is the new release and
-# its _M is code nobody has yet. Delete its block and any X row that used the
-# old release, and change its _M to _C in every other row. For a first release,
-# also add it to cran_pkgs in release-replay.sh.
+# its _M is code nobody has yet. Delete its block and every row that used the
+# old release (_C), and then change its _M to _C in the rows that are left. For
+# a first release, also add it to cran_pkgs in release-replay.sh.
 #
 # After CRAN accepts a patch (_P), its _C is the patch, and the next release is
 # still to come: keep the _M rows. Delete the patch's own block and every row
