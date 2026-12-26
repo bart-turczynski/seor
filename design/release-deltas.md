@@ -29,8 +29,9 @@ seor's deltas:
   about incoming feasibility. Run step 5's check, with both incoming
   variables `true`, by hand. Leave `FLEET_INCOMING` alone: dropping it is
   ADR 0004's revisit condition, not a release step.
-- **Step 4: keep the name-reuse and `BugReports:` sections** of
+- **Step 4: keep the name-clash and `BugReports:` sections** of
   `cran-comments.md`. CRAN treats `seor` and the archived `seoR` as the same
-  name.
+  name, and its check calls that an ERROR. Don't submit without CRAN's answer
+  (seor#25).
 - **Step 14:** seor's first release is its first Zenodo archive
   (SEOR-dvbdsvuq).

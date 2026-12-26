@@ -215,5 +215,8 @@ first submission.
 ## Name history
 
 `seoR` (author Daniel Schmeh) was on CRAN 2018-01-29, archived 2018-06-02 for
-uncorrected check problems. `seor` reuses that freed name; CRAN treats the two
-as identical (case-insensitive). See `cran-comments.md`.
+uncorrected check problems. CRAN's policy forbids a name that differs only in
+case from "any current or past CRAN package", so the name is not free: the
+incoming check reports the clash as an ERROR, also once every member is on CRAN.
+Only CRAN can allow it. The question and the names to fall back on are in
+[seor#25](https://gitlab.com/bart-turczynski/seor/-/work_items/25).

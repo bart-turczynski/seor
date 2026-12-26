@@ -18,14 +18,14 @@ include:
     file: templates/r-package.yml
 
 variables:
-  # seor is a metapackage whose member sitemapr is not yet on CRAN, so
-  # `--as-cran`'s CRAN incoming feasibility step always reports an ERROR:
-  # a non-mainstream strong dependency, the `Remotes:` field, and the
-  # archived `seoR` name clash. That is a true and permanent statement until
-  # every member is published, so t2-ascran runs with
-  # incoming off: seor's named exception (ADR 0004, carried forward by ADR
-  # 0012). Every other `--as-cran` check still runs. Turn it back on with the
-  # first CRAN submission, when `Remotes:` is dropped
+  # `--as-cran`'s CRAN incoming feasibility step always reports an ERROR for
+  # seor, for two reasons. Its member sitemapr is not yet on CRAN, which also
+  # needs the `Remotes:` field; that part ends when every member is published.
+  # And the name clashes, ignoring case, with the archived CRAN package seoR;
+  # that part does not end, because CRAN frees no names (seor#25). So t2-ascran
+  # runs with incoming off: seor's named exception (ADR 0004, carried forward
+  # by ADR 0012). Every other `--as-cran` check still runs. A release runs the
+  # incoming check by hand and leaves this switch alone
   # (design/release-deltas.md, step 5).
   FLEET_INCOMING: "false"
   # seor has no compiled code (no src/), which the sanitizer leg exists for;
