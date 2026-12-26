@@ -14,7 +14,8 @@
 # `build` wants it absent or empty and leaves about 350 MB there. `check` can
 # run again on the same DIR. All steps together are about 8 hours of checks,
 # so run them on the servers, several jobs side by side
-# (design/release-checklist.md, step 2). `pack` makes the $FLEET_DIR they need.
+# with release-replay-job.sh (design/release-checklist.md, step 2). `pack` makes
+# the $FLEET_DIR they need.
 #
 # `<pkg>_C` is what CRAN serves today. `<pkg>_M` is origin/main, fetched from
 # the clone in $FLEET_DIR (default ~/Projects). `<pkg>_P` is a patch release
@@ -221,11 +222,12 @@ check() {
     [ -n "$id" ] || continue
     secs="" status=""
     IFS='|' read -r got secs status 2>/dev/null <"$dir/chk/$id/result" || got="incomplete"
-    # `fail:<text>` wants a failure whose test log holds <text>, so a wrong
-    # order that fails for another reason doesn't count. Not the whole check
-    # folder: it holds the package too, whose files can name <text> themselves.
+    # `fail:<text>` wants a failed test whose headline holds <text>, so a wrong
+    # order that fails for another reason doesn't count. The rest of the log
+    # can hold <text> too: testthat lists the skipped tests by file name.
     if [ "$got" = fail ] && [ "${want%%:*}" = fail ] &&
       ! cat "$dir/chk/$id"/*.Rcheck/tests/*.fail 2>/dev/null |
+        grep -E '(Failure|Error) \(' |
         grep -F -- "${want#fail:}" >/dev/null; then
       got="another failure"
     fi

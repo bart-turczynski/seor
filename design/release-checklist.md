@@ -37,9 +37,10 @@ Who runs each step:
    ```sh
    tools/release-replay.sh pack tmp/replay/fleet    # the packages' sources
    server run --send tools --send tmp/replay/fleet --memory 4G --hours 8 \
-     --into tmp/replay/out-1 -- 'export FLEET_DIR=$PWD/fleet JOBS=2 FORCE_SUGGESTS=false
-     tools/release-replay.sh build w && tools/release-replay.sh check w 0a 0b 0c'
+     --into tmp/replay/out-1 -- 'tools/release-replay-job.sh 0a 0b 0c'
    ```
+
+   Each step's log and failed tests come back in `out-1/<step>/`.
 
    On a machine with the fleet's clones, `build` and `check` run without
    `pack`; without step names `check` runs all of them.

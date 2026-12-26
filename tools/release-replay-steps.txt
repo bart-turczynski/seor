@@ -2,14 +2,16 @@
 #   id | expected result | package under test | versions it is checked against
 # _C is CRAN today, _M is main, _P is a patch release to come, from its release
 # branch. List every fleet package the tested one needs, directly or not.
-# `fail:<text>` wants a failure whose test log holds <text>.
+# `fail:<text>` wants a failed test whose headline holds <text>. Ids are never
+# given to another row, so that old results stay readable; gaps are fine.
 #
 # The order: 0 rurl 3.1.1; 1 ssrfr; 2 raddr and 3 robotstxtr, either first;
 # 4 sitemapr, after robotstxtr; 5 pagerankr; 6 rurl 4.0.0; 7 pslr, after rurl
 # 3.1.1 and before or after rurl 4.0.0; 8 punycoder, after pslr and rurl 4.0.0.
 # seor goes last and has no row. Each block checks the package being released,
-# then the ones already out that depend on it. raddr can be late: no other
-# package waits for it. rurl 3.1.1 can be late too, but pslr waits for it.
+# then the ones already out that depend on it. raddr can be late, up to rurl
+# 4.0.0: no other package waits for it. rurl 3.1.1 can be late too, but pslr
+# waits for it.
 #
 # After CRAN accepts a package from main (_M), its _C is the new release and
 # its _M is code nobody has yet. Delete its block and any X row that used the
@@ -31,13 +33,12 @@
 1a|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_P
 1b|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_C
 
-# raddr; 2f and 2g are for a late rurl 3.1.1
+# raddr; 2g is for a late rurl 3.1.1. rurl uses raddr from 4.0.0 on, so what
+# needs only rurl 3.1 has no row beside the new raddr. robotstxtr can be out by
+# then, and 0.4.0 needs ssrfr.
 2a|pass|raddr_M|punycoder_C pslr_C rurl_P ssrfr_M
-2b|pass|rurl_P|punycoder_C pslr_C raddr_M
 2c|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_P
-2d|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_P
-2e|pass|pagerankr_C|punycoder_C pslr_C raddr_M rurl_P
-2f|pass|rurl_C|punycoder_C pslr_C raddr_M
+2d|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_P ssrfr_M
 2g|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_C
 
 # robotstxtr, before raddr and after it; 3c is for a late rurl 3.1.1
@@ -67,11 +68,11 @@
 6h|pass|pagerankr_M|punycoder_C pslr_C raddr_C rurl_M
 6i|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M
 6j|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M robotstxtr_M
-6k|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_M
+6k|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_M ssrfr_M
 
 # pslr, before punycoder: with punycoder's next release CRAN's pslr 1.2.2 has
 # to normalize its whole rule list again, and one example takes about 7 s.
-# 7g to 7l are for a pslr that goes out before rurl 4.0.0. It needs rurl 3.1.1
+# 7h to 7l are for a pslr that goes out before rurl 4.0.0. It needs rurl 3.1.1
 # first: pslr 1.3.0 gives hosts with "--" or "_" a registrable domain, and the
 # tests of rurl 3.1.0 want none (X5, pslr#42, rurl#127).
 7a|pass|pslr_M|punycoder_C raddr_M rurl_M
@@ -80,7 +81,6 @@
 7d|pass|robotstxtr_M|punycoder_C pslr_M raddr_M rurl_M ssrfr_M
 7e|pass|sitemapr_M|punycoder_C pslr_M raddr_M rurl_M ssrfr_M robotstxtr_M
 7f|pass|pagerankr_M|punycoder_C pslr_M raddr_M rurl_M
-7g|pass|pslr_M|punycoder_C raddr_M rurl_P
 7h|pass|rurl_P|punycoder_C pslr_M raddr_M
 7i|pass|ssrfr_M|punycoder_C pslr_M raddr_M rurl_P
 7j|pass|robotstxtr_M|punycoder_C pslr_M raddr_M rurl_P ssrfr_M

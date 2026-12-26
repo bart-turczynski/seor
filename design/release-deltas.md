@@ -18,7 +18,7 @@ seor's deltas:
     x <- x[grepl(">=", x)]
     pkg <- trimws(sub("[(].*", "", x)); floor <- gsub(".*>= *|[)].*", "", x)
     cran <- available.packages(repos = "https://cloud.r-project.org")[, "Version"]
-    subset(data.frame(pkg, floor, cran = cran[pkg]), is.na(cran) | floor != cran)'
+    subset(data.frame(pkg, floor, cran = unname(cran[pkg])), is.na(cran) | floor != cran)'
   ```
 - **Step 5: turn incoming on.** The local gate runs its check with incoming
   off, as for every package, and seor's `t2-ascran` sets
