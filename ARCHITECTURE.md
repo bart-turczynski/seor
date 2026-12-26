@@ -163,6 +163,16 @@ development branch or follows a member's pin (below). Every member is core:
 `library(seor)` installs and attaches all of them (owner, 2026-10-21; `ssrfr`
 joined on 2026-10-22).
 
+**Every member has a floor in `Imports:`: the version its source serves.** For a
+member taken from CRAN that is CRAN's current version; for one in `Remotes:` it
+is the `Version:` at the commit named there. Without floors,
+`install.packages("seor")` keeps whatever old members a user already has
+(seor#23). Never write a version that the source doesn't serve yet: seor would
+no longer install. The floor moves in the change that follows the member's
+release (release checklist, step 13), so when seor itself is released, last, its
+floors are the set that was tested together
+([`design/release-deltas.md`](design/release-deltas.md), step 1).
+
 seor follows its members' pins (owner, 2026-11-18, SEOR-speqvpss). When a
 member's `Remotes:` pins a package it takes through `Imports`, `Depends` or
 `LinkingTo`, and seor's `Remotes:` names that package too, seor names the same

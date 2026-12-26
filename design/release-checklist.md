@@ -153,7 +153,8 @@ commit means a new run.
 13. **agent** Downstream, through a seor cascade issue (`fleet.md`): drop this
     package's `Remotes:` entries in the other fleet packages (seor's
     `DESCRIPTION` and its `ARCHITECTURE.md` CRAN table; sitemapr's pin on
-    robotstxtr), and raise any floor that waited on this release. A member
+    robotstxtr), and raise any floor that waited on this release. seor's own
+    floor for the package always moves, to the version CRAN now serves. A member
     pin that moves or goes moves seor's matching pin in the same sweep
     (`ARCHITECTURE.md`, "Membership and CRAN status").
 14. **Archive the release on Zenodo and record its version DOI.** Zenodo

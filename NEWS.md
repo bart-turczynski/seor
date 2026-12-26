@@ -1,6 +1,7 @@
 # seor (development version)
 
 * `library(seor)` attaches all members or none: after a failure nothing stays attached, and the next call tries again (#24).
+* `library(seor)` stops when a member is older than the version seor asks for, and installing seor updates such members (#23).
 * `library(seor)` lists the functions that a member and another attached package both export, and `seor_conflicts()` now prints that list (#24).
 * `seor_conflicts()` reports only functions, and only when they differ; its result has class `seor_conflicts` (#24).
 * `library(seor)` no longer hides the members' start-up messages, such as the reminder that `pslr::psl_reminder()` turns on (#24).
