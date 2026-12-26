@@ -28,9 +28,8 @@ submitting, and keep this paragraph in the submission comments (ADR 0011).
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* This is a new submission.
+Not measured yet for this submission. Expected: the ERROR about the name (above)
+and the NOTE for a new submission.
 
 ## Test environments
 

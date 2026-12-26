@@ -136,8 +136,8 @@ dependencies and (2) attach them all on `library(seor)`.
   seor's stays on the search path, so the next call tries again. A member's
   start-up message reaches the user, except punycoder's greeting.
 - **seor's `t2-ascran` runs with CRAN incoming feasibility off, and only
-  seor's.** Incoming always ERRORs for a metapackage whose members are off
-  CRAN, so `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is
+  seor's.** Incoming always ERRORs for seor's name ("Name history" below), so
+  `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is
   not to be removed to fix a red pipeline. Every other repository in the fleet
   runs the check there, because it is what surfaces dead `URL:`/`BugReports:`
   links; for seor, the local gate's `check-urls.R` is the only URL check. The
@@ -165,7 +165,7 @@ joined on 2026-10-22).
 
 **Every member has a floor in `Imports:`: the version its source serves.** For a
 member taken from CRAN that is CRAN's current version; for one in `Remotes:` it
-is the `Version:` at the commit named there. Without floors,
+is the `Version:` at the commit or branch that is installed from there. Without floors,
 `install.packages("seor")` keeps whatever old members a user already has
 (seor#23). Never write a version that the source doesn't serve yet: seor would
 no longer install. The floor moves in the change that follows the member's

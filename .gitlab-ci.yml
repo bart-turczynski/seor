@@ -19,13 +19,12 @@ include:
 
 variables:
   # `--as-cran`'s CRAN incoming feasibility step always reports an ERROR for
-  # seor, for two reasons. Its member sitemapr is not yet on CRAN, which also
-  # needs the `Remotes:` field; that part ends when every member is published.
-  # And the name clashes, ignoring case, with the archived CRAN package seoR;
-  # that part does not end, because CRAN frees no names (seor#25). So t2-ascran
-  # runs with incoming off: seor's named exception (ADR 0004, carried forward
-  # by ADR 0012). Every other `--as-cran` check still runs. A release runs the
-  # incoming check by hand and leaves this switch alone
+  # seor: its name clashes, ignoring case, with the archived CRAN package seoR,
+  # and CRAN frees no names (seor#25). While a member (sitemapr) is off CRAN it
+  # adds a WARNING for that, and only the WARNING ends with sitemapr's release.
+  # So t2-ascran runs with incoming off: seor's named exception (ADR 0004,
+  # carried forward by ADR 0012). Every other `--as-cran` check still runs. A
+  # release runs the incoming check by hand and leaves this switch alone
   # (design/release-deltas.md, step 5).
   FLEET_INCOMING: "false"
   # seor has no compiled code (no src/), which the sanitizer leg exists for;
