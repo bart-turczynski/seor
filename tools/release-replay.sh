@@ -42,7 +42,7 @@ jobs=${JOBS:-3}
 cran_pkgs="punycoder raddr pslr rurl ssrfr robotstxtr pagerankr"
 main_pkgs="punycoder raddr pslr rurl ssrfr robotstxtr sitemapr pagerankr"
 # Patch releases to come, as <pkg>:<branch>. Empty when there is none.
-patches="rurl:release/3.1.1"
+patches=""
 
 die() { echo "release-replay: $*" >&2; exit 2; }
 usage() { sed -n '3,/^set /s/^# \{0,1\}//p' "$self" >&2; exit 2; }
