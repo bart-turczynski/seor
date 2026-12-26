@@ -84,6 +84,31 @@ test_that("library(seor) shows the conflicts, and only when there are any", {
   )
   expect_match(out$text, line, fixed = TRUE)
 
+  # Another package's new function can end this; that is no fault of seor's.
+  skip_on_cran()
   out <- run_r("library(seor)")
   expect_no_match(out$text, "Conflicts")
+})
+
+test_that("library(seor) leaves the list to the conflicted package", {
+  out <- run_r(
+    "attach(list(puny_encode = identity), name = 'package:fakepkg')",
+    "attach(list(), name = 'package:conflicted')",
+    "library(seor)"
+  )
+  expect_match(out$text, "Attaching seor packages")
+  expect_no_match(out$text, "Conflicts")
+})
+
+test_that("an error in the conflict report leaves nothing attached", {
+  out <- run_r(
+    "attach(list(), name = 'package:fakepkg')",
+    "fake <- as.environment('package:fakepkg')",
+    "makeActiveBinding('puny_encode', function() stop('fake failure'), fake)",
+    "before <- search()",
+    "try(library(seor))",
+    "cat('attached nothing:', identical(search(), before), '\\n')"
+  )
+  expect_match(out$text, "fake failure")
+  expect_match(out$text, "attached nothing: TRUE")
 })

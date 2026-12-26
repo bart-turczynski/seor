@@ -9,8 +9,8 @@
 #'
 #' @return A named list of class `seor_conflicts`, which prints one line per
 #'   conflict. Each name is a function and each value is the character vector
-#'   of attached packages that export it, ordered as they appear on the search
-#'   path (earliest = winner).
+#'   of attached packages that export a different function of that name, ordered
+#'   as they appear on the search path (earliest = winner).
 #'
 #' @examples
 #' seor_conflicts()
