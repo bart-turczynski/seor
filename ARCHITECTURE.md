@@ -131,7 +131,7 @@ dependencies and (2) attach them all on `library(seor)`.
   login stays with its site, a refusal carries ssrfr's reason code, and no
   member has an off switch
   ([ADR 0016](design/adr/0016-one-fetch-safety-model.md)). The packages adopt it
-  before robotstxtr 0.4.0 and sitemapr 0.0.1.
+  before robotstxtr 0.4.0 and sitemapr 0.1.0.
 - **`library(seor)` attaches all members or none.** After a failure nothing of
   seor's stays on the search path, so the next call tries again. A member's
   start-up message reaches the user, except punycoder's greeting.
