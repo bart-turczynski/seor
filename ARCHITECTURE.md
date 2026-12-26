@@ -165,7 +165,7 @@ ref, and the change that moves the member's pin moves seor's in the same sweep
 (release checklist, step 13). Two refs for one package make pak stop at
 dependency resolution ("dependency conflict"), and seor's gate with it, whatever
 version either ref carries. Today `sitemapr` imports `ssrfr (>= 1.0.0.9001)`
-and pins `ssrfr@cb99c5d`, so seor keeps that pin even though `ssrfr` 1.0.0 is
+and pins `ssrfr@96958d6`, so seor keeps that pin even though `ssrfr` 1.0.0 is
 on CRAN (published 2026-11-23), until `ssrfr` 1.1.0 is published and `sitemapr`
 drops its pin. A pin on a `Suggests` dependency is not copied: pak does not
 follow a dependency's `Suggests`, so `sitemapr`'s `robotstxtr@v0.3.0` never
