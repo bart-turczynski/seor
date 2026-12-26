@@ -25,14 +25,14 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
 Imports:
-    pagerankr,
-    pslr,
-    punycoder,
-    raddr,
-    robotstxtr,
-    rurl,
-    sitemapr,
-    ssrfr,
+    pagerankr (>= 0.1.1),
+    pslr (>= 1.2.2),
+    punycoder (>= 1.3.0),
+    raddr (>= 0.1.2),
+    robotstxtr (>= 0.3.1),
+    rurl (>= 3.1.0),
+    sitemapr (>= 0.0.0.9000),
+    ssrfr (>= 1.1.0),
     utils
 Suggests:
     curl,

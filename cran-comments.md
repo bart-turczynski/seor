@@ -5,11 +5,15 @@ and a metapackage's hard dependencies must all be on CRAN. `seor` also keeps
 a `Remotes:` entry for `ssrfr` while `ssrfr` 1.1.0 is pending. Remove the
 `Remotes:` field before the first CRAN submission.
 
-## Name reuse
+## Name clash with an archived package
 
-The name `seoR` was previously on CRAN (author Daniel Schmeh), archived
-2018-06-02 for uncorrected check problems. This package is unrelated and reuses
-the freed name (CRAN treats `seor` and `seoR` as the same name).
+A package called `seoR` (author Daniel Schmeh) was on CRAN from 2018-01-29 to
+2018-06-02, when it was archived for uncorrected check problems. This package
+is unrelated. CRAN treats `seor` and `seoR` as the same name and does not free
+the names of archived packages, so the incoming check reports an ERROR:
+"Conflicting package names (submitted: seor, existing: seoR [CRAN archive])".
+CRAN has not yet been asked whether `seor` may be used. Quote its answer here
+before submitting; without a yes, the package needs another name (seor#25).
 
 ## BugReports
 
@@ -24,9 +28,8 @@ submitting, and keep this paragraph in the submission comments (ADR 0011).
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* This is a new submission.
+Not measured yet for this submission. Expected: the ERROR about the name (above)
+and the NOTE for a new submission.
 
 ## Test environments
 

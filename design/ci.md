@@ -112,10 +112,9 @@ would inherit it.
 
 - **The floor leg is `x-floor`, not the template's `t2-floor`
   (`FLEET_FLOOR: "false"`).** `t2-floor` installs every dependency from one
-  dated snapshot, and seor's closure cannot come from one: sitemapr is off
-  CRAN and needs an ssrfr newer than CRAN's 1.0.0, robotstxtr and ssrfr
-  reached CRAN after the floor snapshot, punycoder and rurl need their R 4.1
-  fixes from the r-universe, and the bare `rocker/r-ver:4.1.3` has no curl
+  dated snapshot, and seor's closure cannot come from one: all eight members
+  come from the r-universe, because seor asks for releases younger than the
+  floor snapshot and sitemapr is off CRAN, and the bare `rocker/r-ver:4.1.3` has no curl
   binary for curl's static libcurl. `x-floor` (on `.t2-job`) keeps the former
   `floor-check` install and runs `R CMD check --as-cran` with incoming off and
   a `Status:` guard; `.gitlab-ci.yml` has the detail. It keeps no library

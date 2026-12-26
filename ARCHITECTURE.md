@@ -24,8 +24,12 @@ dependencies and (2) attach them all on `library(seor)`.
   CRAN status" below). A missing entry breaks the direct-from-GitLab install; an
   unintended leftover entry for a published member silently overrides CRAN and
   hands every user a development build.
+- `NAMESPACE` imports one function from each member. That makes R load all eight
+  before anything is attached, and check each against the version `Imports:`
+  asks for, so a missing, broken or old member stops `library(seor)` early.
 - `.onAttach()` in `R/attach.R` is what makes them get *attached* (put on the
-  search path). It calls `library()` on each member and prints a banner.
+  search path). It calls `library()` on each member, then prints a banner and
+  the conflicts. If one fails, it takes off again what it had attached.
 
 ## Layout
 
@@ -114,8 +118,10 @@ dependencies and (2) attach them all on `library(seor)`.
 ## Invariants
 
 - **The `core` vector in `R/attach.R` is the single source of truth for
-  membership, and must stay in sync with `Imports:` in `DESCRIPTION`.** A member
-  in one and not the other either fails to install or fails to attach.
+  membership, and must stay in sync with `Imports:` in `DESCRIPTION` and with
+  the `@importFrom` lines below it.** A member missing from `Imports:` fails to
+  install, one missing from `core` fails to attach, and one without an import
+  is loaded late and at any version. `test-attach.R` compares the three.
 - **Members are attached, never re-exported.** `seor` puts each member on the
   search path rather than re-exporting its functions, so every member stays a
   fully independent, standalone package usable without the umbrella. This
@@ -126,13 +132,12 @@ dependencies and (2) attach them all on `library(seor)`.
   member has an off switch
   ([ADR 0016](design/adr/0016-one-fetch-safety-model.md)). The packages adopt it
   before robotstxtr 0.4.0 and sitemapr 0.0.1.
-- **`R CMD check` reports one expected NOTE** — "Namespaces in Imports field not
-  imported from" — because members are attached at runtime rather than
-  `importFrom`'d. This is inherent to the metapackage pattern (`tidyverse` gets
-  the same NOTE) and is safe to leave.
+- **`library(seor)` attaches all members or none.** After a failure nothing of
+  seor's stays on the search path, so the next call tries again. A member's
+  start-up message reaches the user, except punycoder's greeting.
 - **seor's `t2-ascran` runs with CRAN incoming feasibility off, and only
-  seor's.** Incoming always ERRORs for a metapackage whose members are off
-  CRAN, so `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is
+  seor's.** Incoming always ERRORs for seor's name ("Name history" below), so
+  `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is
   not to be removed to fix a red pipeline. Every other repository in the fleet
   runs the check there, because it is what surfaces dead `URL:`/`BugReports:`
   links; for seor, the local gate's `check-urls.R` is the only URL check. The
@@ -157,6 +162,16 @@ in `Remotes:`. Exceptions stay in `Remotes:` while `seor` tracks a member's
 development branch or follows a member's pin (below). Every member is core:
 `library(seor)` installs and attaches all of them (owner, 2026-10-21; `ssrfr`
 joined on 2026-10-22).
+
+**Every member has a floor in `Imports:`: the version its source serves.** For a
+member taken from CRAN that is CRAN's current version; for one in `Remotes:` it
+is the `Version:` at the commit or branch that is installed from there. Without floors,
+`install.packages("seor")` keeps whatever old members a user already has
+(seor#23). Never write a version that the source doesn't serve yet: seor would
+no longer install. The floor moves in the change that follows the member's
+release (release checklist, step 13), so when seor itself is released, last, its
+floors are the set that was tested together
+([`design/release-deltas.md`](design/release-deltas.md), step 1).
 
 seor follows its members' pins (owner, 2026-11-18, SEOR-speqvpss). When a
 member's `Remotes:` pins a package it takes through `Imports`, `Depends` or
@@ -200,5 +215,8 @@ first submission.
 ## Name history
 
 `seoR` (author Daniel Schmeh) was on CRAN 2018-01-29, archived 2018-06-02 for
-uncorrected check problems. `seor` reuses that freed name; CRAN treats the two
-as identical (case-insensitive). See `cran-comments.md`.
+uncorrected check problems. CRAN's policy forbids a name that differs only in
+case from "any current or past CRAN package", so the name is not free: the
+incoming check reports the clash as an ERROR, also once every member is on CRAN.
+Only CRAN can allow it. The question and the names to fall back on are in
+[seor#25](https://gitlab.com/bart-turczynski/seor/-/work_items/25).

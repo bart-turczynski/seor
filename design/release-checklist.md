@@ -30,13 +30,20 @@ Who runs each step:
    For a package in `tools/release-replay-steps.txt`, also replay the release
    order. It checks today's `main` of every package against the versions CRAN
    would hold at each step, so a package that could no longer follow this one
-   shows up before the submission. It takes about an hour and 350 MB. Run it
-   through `heavy-slot`, from seor's clone:
+   shows up before the submission. All steps are about 8 hours of checks, so
+   run them on the comparison servers (`agent-workflow`, machines.md), split
+   over up to four jobs that each name some steps. From seor's clone:
 
    ```sh
-   tools/release-replay.sh build tmp/release-replay-<date>
-   tools/release-replay.sh check tmp/release-replay-<date>
+   tools/release-replay.sh pack tmp/replay/fleet    # the packages' sources
+   server run --send tools --send tmp/replay/fleet --memory 4G --hours 8 \
+     --into tmp/replay/out-1 -- 'tools/release-replay-job.sh 0a 0b 0c'
    ```
+
+   Each step's log and failed tests come back in `out-1/<step>/`.
+
+   On a machine with the fleet's clones, `build` and `check` run without
+   `pack`; without step names `check` runs all of them.
 
    Exit 0 clears the replay, not the reverse-dependency check above. On a
    `MISMATCH` or `STOPPED` row, don't submit until the owner has seen it.
@@ -131,7 +138,11 @@ commit means a new run.
    an annotated `vX.Y.Z` and push the tag to GitLab. The `v*` protected-tag
    rule mirrors it to GitHub and makes it undeletable (`github-mirror.md`
    §2.8), so tag after acceptance, not at submission. Check
-   `git merge-base --is-ancestor vX.Y.Z origin/main`. The tag push runs the
+   that the commit is where it was released from:
+   `git merge-base --is-ancestor vX.Y.Z origin/main`, or for a patch release
+   that was submitted from its own branch and never merged, such as rurl 3.1.1,
+   the same with `origin/release/X.Y.Z`. Keep that branch until the tag is
+   pushed. The tag push runs the
    full T3 pipeline, which re-verifies the release and deploys the pkgdown
    site for it (`pages`); check that it is green. Its `t2-ascran` tolerates
    the one incoming note that the version is already on CRAN; any other
@@ -153,7 +164,8 @@ commit means a new run.
 13. **agent** Downstream, through a seor cascade issue (`fleet.md`): drop this
     package's `Remotes:` entries in the other fleet packages (seor's
     `DESCRIPTION` and its `ARCHITECTURE.md` CRAN table; sitemapr's pin on
-    robotstxtr), and raise any floor that waited on this release. A member
+    robotstxtr), and raise any floor that waited on this release. seor's own
+    floor for the package always moves, to the version CRAN now serves. A member
     pin that moves or goes moves seor's matching pin in the same sweep
     (`ARCHITECTURE.md`, "Membership and CRAN status").
 14. **Archive the release on Zenodo and record its version DOI.** Zenodo

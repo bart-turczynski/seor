@@ -1,35 +1,63 @@
 # The planned release order, one R CMD check per row:
 #   id | expected result | package under test | versions it is checked against
-# _C is CRAN today, _M is main. List every fleet package the tested one needs,
-# directly or not. `fail:<text>` wants a failure whose log holds <text>.
+# _C is CRAN today, _M is main, _P is a patch release to come, from its release
+# branch. List every fleet package the tested one needs, directly or not.
+# `fail:<text>` wants a failed test whose headline holds <text>. Ids are never
+# given to another row, so that old results stay readable; gaps are fine.
 #
-# The order: 1 ssrfr; 2 raddr and 3 robotstxtr, either first; 4 sitemapr, after
-# robotstxtr; 5 pagerankr; 6 rurl; 7 pslr; 8 punycoder. seor goes last and has
-# no row. Each block checks the package being released, then the ones already
-# out that depend on it. raddr can be late: no other package waits for it.
+# The order: 0 rurl 3.1.1; 1 ssrfr; 2 raddr and 3 robotstxtr, either first;
+# 4 sitemapr, after robotstxtr; 5 pagerankr; 6 rurl 4.0.0; 7 pslr, after rurl
+# 3.1.1 and before or after rurl 4.0.0; 8 punycoder, after pslr and rurl 4.0.0.
+# seor goes last and has no row. Each block checks the package being released,
+# then the ones already out that depend on it. raddr can be late, up to rurl
+# 4.0.0: no other package waits for it. rurl 3.1.1 can be late too, but pslr
+# waits for it.
 #
-# After CRAN accepts a package, its _C is the new release and its _M is code
-# nobody has yet. Delete its block and any X row that used the old release,
-# and change its _M to _C in every other row. For a first release, also add it
-# to cran_pkgs in release-replay.sh.
+# After CRAN accepts a package from main (_M), its _C is the new release and
+# its _M is code nobody has yet. Delete its block and any X row that used the
+# old release, and change its _M to _C in every other row. For a first release,
+# also add it to cran_pkgs in release-replay.sh.
+#
+# After CRAN accepts a patch (_P), its _C is the patch, and the next release is
+# still to come: keep the _M rows. Delete the patch's own block and every row
+# that uses the old _C, change _P to _C in the rows that are left, and empty
+# `patches` in release-replay.sh.
 
-1a|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_C
+# rurl 3.1.1, and what is on CRAN beside it
+0a|pass|rurl_P|punycoder_C pslr_C raddr_C
+0b|pass|ssrfr_C|punycoder_C pslr_C raddr_C rurl_P
+0c|pass|robotstxtr_C|punycoder_C pslr_C raddr_C rurl_P
+0d|pass|pagerankr_C|punycoder_C pslr_C raddr_C rurl_P
 
-2a|pass|raddr_M|punycoder_C pslr_C rurl_C ssrfr_M
-2b|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_C
+# ssrfr; 1b is for a late rurl 3.1.1
+1a|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_P
+1b|pass|ssrfr_M|punycoder_C pslr_C raddr_C rurl_C
 
-# robotstxtr, before raddr and after it
-3a|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M
-3b|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M
+# raddr; 2g is for a late rurl 3.1.1. rurl uses raddr from 4.0.0 on, so what
+# needs only rurl 3.1 has no row beside the new raddr. robotstxtr can be out by
+# then, and 0.4.0 needs ssrfr.
+2a|pass|raddr_M|punycoder_C pslr_C rurl_P ssrfr_M
+2c|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_P
+2d|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_P ssrfr_M
+2g|pass|ssrfr_M|punycoder_C pslr_C raddr_M rurl_C
 
-# sitemapr, before raddr and after it. No row checks it against robotstxtr
-# 0.3.1: it will ask for 0.4.0 or later (design/adr/0016).
-4a|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M robotstxtr_M
-4b|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M robotstxtr_M
+# robotstxtr, before raddr and after it; 3c is for a late rurl 3.1.1
+3a|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_P ssrfr_M
+3b|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_P ssrfr_M
+3c|pass|robotstxtr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M
 
-5a|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_C
+# sitemapr, before raddr and after it; 4c is for a late rurl 3.1.1. No row
+# checks it against robotstxtr 0.3.1: it will ask for 0.4.0 or later
+# (design/adr/0016).
+4a|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_P ssrfr_M robotstxtr_M
+4b|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_P ssrfr_M robotstxtr_M
+4c|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M robotstxtr_M
 
-# rurl; 6b and 6g to 6j are for a late raddr
+# pagerankr; 5b is for a late rurl 3.1.1
+5a|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_P
+5b|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_C
+
+# rurl 4.0.0; 6b and 6g to 6j are for a late raddr, 6k for a late robotstxtr
 6a|pass|rurl_M|punycoder_C pslr_C raddr_M
 6b|pass|rurl_M|punycoder_C pslr_C raddr_C
 6c|pass|pagerankr_M|punycoder_C pslr_C raddr_M rurl_M
@@ -40,26 +68,38 @@
 6h|pass|pagerankr_M|punycoder_C pslr_C raddr_C rurl_M
 6i|pass|robotstxtr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M
 6j|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M robotstxtr_M
+6k|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_M ssrfr_M
 
 # pslr, before punycoder: with punycoder's next release CRAN's pslr 1.2.2 has
 # to normalize its whole rule list again, and one example takes about 7 s.
-# 7e to 7g are for a pslr that goes out before rurl.
+# 7h to 7l are for a pslr that goes out before rurl 4.0.0. It needs rurl 3.1.1
+# first: pslr 1.3.0 gives hosts with "--" or "_" a registrable domain, and the
+# tests of rurl 3.1.0 want none (X5, pslr#42, rurl#127).
 7a|pass|pslr_M|punycoder_C raddr_M rurl_M
 7b|pass|rurl_M|punycoder_C pslr_M raddr_M
 7c|pass|ssrfr_M|punycoder_C pslr_M raddr_M rurl_M
 7d|pass|robotstxtr_M|punycoder_C pslr_M raddr_M rurl_M ssrfr_M
-7e|pass|pslr_M|punycoder_C raddr_M rurl_C
-7f|pass|rurl_C|punycoder_C pslr_M raddr_M
-7g|pass|ssrfr_M|punycoder_C pslr_M raddr_M rurl_C
+7e|pass|sitemapr_M|punycoder_C pslr_M raddr_M rurl_M ssrfr_M robotstxtr_M
+7f|pass|pagerankr_M|punycoder_C pslr_M raddr_M rurl_M
+7h|pass|rurl_P|punycoder_C pslr_M raddr_M
+7i|pass|ssrfr_M|punycoder_C pslr_M raddr_M rurl_P
+7j|pass|robotstxtr_M|punycoder_C pslr_M raddr_M rurl_P ssrfr_M
+7k|pass|sitemapr_M|punycoder_C pslr_M raddr_M rurl_P ssrfr_M robotstxtr_M
+7l|pass|pagerankr_M|punycoder_C pslr_M raddr_M rurl_P
 
 8a|pass|punycoder_M|pslr_M raddr_M rurl_M
 8b|pass|pslr_M|punycoder_M raddr_M rurl_M
 8c|pass|rurl_M|punycoder_M pslr_M raddr_M
 8d|pass|robotstxtr_M|punycoder_M pslr_M raddr_M rurl_M ssrfr_M
 8e|pass|ssrfr_M|punycoder_M pslr_M raddr_M rurl_M
+8f|pass|sitemapr_M|punycoder_M pslr_M raddr_M rurl_M ssrfr_M robotstxtr_M
+8g|pass|pagerankr_M|punycoder_M pslr_M raddr_M rurl_M
 
 # Wrong orders that must fail. If one passes, that ordering rule is gone, or
-# the replay is not testing what it says.
-X1|fail:test-corpus.R|ssrfr_C|punycoder_C pslr_C raddr_M rurl_C
+# the replay is not testing what it says. X4 is why rurl 3.1.1 makes no room
+# for an early punycoder.
+X1|fail:test-corpus.R|ssrfr_C|punycoder_C pslr_C raddr_M rurl_P
 X2|fail:test-canonicalization.R|pagerankr_C|punycoder_C pslr_C raddr_M rurl_M
 X3|fail:test-punycoder-host-probe|rurl_C|punycoder_M pslr_C raddr_M
+X4|fail:test-url-standard-forbidden-host.R|rurl_P|punycoder_M pslr_M raddr_M
+X5|fail:test-host-policy.R|rurl_C|punycoder_C pslr_M raddr_M

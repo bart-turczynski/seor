@@ -1,12 +1,15 @@
 #' Report function-name conflicts involving seor packages
 #'
-#' Scans the attached search path for object names exported by more than one
-#' package where at least one is a `seor` member, mirroring
-#' `tidyverse::tidyverse_conflicts()`. This surfaces cases where, for example,
-#' a member package masks a base function or two members export the same name.
+#' Lists the functions that a `seor` member and another attached package both
+#' export, or two members do, and says which package wins. `library(seor)`
+#' shows the same list when there is anything in it.
 #'
-#' @return A named list, invisibly. Each name is a conflicting object and each
-#'   value is the character vector of attached packages that export it, ordered
+#' It mirrors `tidyverse::tidyverse_conflicts()`: only functions count, and the
+#' same function exported by two packages is not a conflict.
+#'
+#' @return A named list of class `seor_conflicts`, which prints one line per
+#'   conflict. Each name is a function and each value is the character vector
+#'   of attached packages that export a different function of that name, ordered
 #'   as they appear on the search path (earliest = winner).
 #'
 #' @examples
@@ -14,25 +17,69 @@
 #'
 #' @export
 seor_conflicts <- function() {
-  envs <- grep("^package:", search(), value = TRUE)
-  pkgs <- sub("^package:", "", envs)
-
-  exports <- lapply(envs, function(e) ls(as.environment(e)))
-  names(exports) <- pkgs
-
-  # Map each object name to the packages (search-path order) that export it.
-  owners <- list()
-  for (pkg in pkgs) {
-    for (obj in exports[[pkg]]) {
-      owners[[obj]] <- c(owners[[obj]], pkg)
-    }
-  }
-
-  conflicted <- Filter(function(o) length(o) > 1, owners)
-  involving_seor <- Filter(
-    function(o) any(o %in% seor_packages()),
-    conflicted
+  pkgs <- sub("^package:", "", grep("^package:", search(), value = TRUE))
+  exports <- lapply(pkgs, \(pkg) ls(package_env(pkg)))
+  owners <- split(
+    rep(pkgs, lengths(exports)),
+    factor(unlist(exports), levels = sort(unique(unlist(exports))))
   )
 
-  invisible(involving_seor[order(names(involving_seor))])
+  shared <- Filter(\(x) length(x) > 1L && any(x %in% core), owners)
+  distinct <- Map(distinct_owners, shared, names(shared))
+  conflicts <- Filter(\(x) length(x) > 1L && any(x %in% core), distinct)
+  structure(conflicts, class = "seor_conflicts")
+}
+
+package_env <- function(pkg) {
+  as.environment(paste0("package:", pkg))
+}
+
+# The packages in `pkgs`, which export the name `fun`, that export different
+# functions under it. Packages that share one function count once, under the
+# seor member's name if it is one of them.
+distinct_owners <- function(pkgs, fun) {
+  is_fun <- \(pkg) {
+    exists(fun, envir = package_env(pkg), mode = "function", inherits = FALSE)
+  }
+  pkgs <- Filter(is_fun, pkgs)
+  funs <- lapply(pkgs, \(pkg) get(fun, envir = package_env(pkg)))
+  same_as <- vapply(
+    funs,
+    \(f) Position(\(other) identical(f, other), funs),
+    integer(1)
+  )
+  sharing <- split(pkgs, same_as)
+  vapply(
+    unname(sharing),
+    \(x) c(intersect(x, core), x)[[1L]],
+    character(1)
+  )
+}
+
+#' @export
+print.seor_conflicts <- function(x, ...) {
+  if (length(x) == 0L) {
+    cat("No conflicts between seor packages and other attached packages.\n")
+  } else {
+    cat(seor_conflict_message(x), "\n", sep = "")
+  }
+  invisible(x)
+}
+
+# One line per conflict: "  x winner::f() masks other::f()".
+seor_conflict_message <- function(conflicts) {
+  calls <- Map(
+    \(pkgs, fun) paste0(pkgs, "::", fun, "()"),
+    conflicts,
+    names(conflicts)
+  )
+  winners <- vapply(calls, \(x) x[[1L]], character(1))
+  masked <- vapply(calls, \(x) toString(x[-1L]), character(1))
+  paste(
+    c(
+      "-- Conflicts ------------------ seor_conflicts() --",
+      paste0("  x ", format(winners), " masks ", masked)
+    ),
+    collapse = "\n"
+  )
 }
