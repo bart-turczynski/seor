@@ -24,8 +24,12 @@ dependencies and (2) attach them all on `library(seor)`.
   CRAN status" below). A missing entry breaks the direct-from-GitLab install; an
   unintended leftover entry for a published member silently overrides CRAN and
   hands every user a development build.
+- `NAMESPACE` imports one function from each member. That makes R load all eight
+  before anything is attached, and check each against the version `Imports:`
+  asks for, so a missing, broken or old member stops `library(seor)` early.
 - `.onAttach()` in `R/attach.R` is what makes them get *attached* (put on the
-  search path). It calls `library()` on each member and prints a banner.
+  search path). It calls `library()` on each member, then prints a banner and
+  the conflicts. If one fails, it takes off again what it had attached.
 
 ## Layout
 
@@ -114,8 +118,10 @@ dependencies and (2) attach them all on `library(seor)`.
 ## Invariants
 
 - **The `core` vector in `R/attach.R` is the single source of truth for
-  membership, and must stay in sync with `Imports:` in `DESCRIPTION`.** A member
-  in one and not the other either fails to install or fails to attach.
+  membership, and must stay in sync with `Imports:` in `DESCRIPTION` and with
+  the `@importFrom` lines below it.** A member missing from `Imports:` fails to
+  install, one missing from `core` fails to attach, and one without an import
+  is loaded late and at any version. `test-attach.R` compares the three.
 - **Members are attached, never re-exported.** `seor` puts each member on the
   search path rather than re-exporting its functions, so every member stays a
   fully independent, standalone package usable without the umbrella. This
@@ -126,10 +132,9 @@ dependencies and (2) attach them all on `library(seor)`.
   member has an off switch
   ([ADR 0016](design/adr/0016-one-fetch-safety-model.md)). The packages adopt it
   before robotstxtr 0.4.0 and sitemapr 0.0.1.
-- **`R CMD check` reports one expected NOTE** — "Namespaces in Imports field not
-  imported from" — because members are attached at runtime rather than
-  `importFrom`'d. This is inherent to the metapackage pattern (`tidyverse` gets
-  the same NOTE) and is safe to leave.
+- **`library(seor)` attaches all members or none.** After a failure nothing of
+  seor's stays on the search path, so the next call tries again. A member's
+  start-up message reaches the user, except punycoder's greeting.
 - **seor's `t2-ascran` runs with CRAN incoming feasibility off, and only
   seor's.** Incoming always ERRORs for a metapackage whose members are off
   CRAN, so `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is

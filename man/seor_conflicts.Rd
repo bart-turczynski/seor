@@ -7,15 +7,19 @@
 seor_conflicts()
 }
 \value{
-A named list, invisibly. Each name is a conflicting object and each
-value is the character vector of attached packages that export it, ordered
-as they appear on the search path (earliest = winner).
+A named list of class \code{seor_conflicts}, which prints one line per
+conflict. Each name is a function and each value is the character vector
+of attached packages that export it, ordered as they appear on the search
+path (earliest = winner).
 }
 \description{
-Scans the attached search path for object names exported by more than one
-package where at least one is a \code{seor} member, mirroring
-\code{tidyverse::tidyverse_conflicts()}. This surfaces cases where, for example,
-a member package masks a base function or two members export the same name.
+Lists the functions that a \code{seor} member and another attached package both
+export, or two members do, and says which package wins. \code{library(seor)}
+shows the same list when there is anything in it.
+}
+\details{
+It mirrors \code{tidyverse::tidyverse_conflicts()}: only functions count, and the
+same function exported by two packages is not a conflict.
 }
 \examples{
 seor_conflicts()
