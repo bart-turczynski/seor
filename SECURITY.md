@@ -42,8 +42,8 @@ report, an issue, a merge request or a log. A minimal reproduction is enough.
 
 ## Scope
 
-`seor` is a metapackage: `library(seor)` installs and attaches its member
-packages, and it has no analysis functions of its own.
+`seor` is a metapackage: installing it installs its member packages,
+`library(seor)` attaches them, and it has no analysis functions of its own.
 
 ### What is in scope
 
