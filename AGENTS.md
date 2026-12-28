@@ -1,4 +1,4 @@
-R metapackage, tidyverse-style: `library(seor)` installs and attaches the member packages. No analysis functions of its own.
+R metapackage, tidyverse-style: installs member packages and attaches them on `library(seor)`; no analysis functions of its own.
 
 Gate: local
 Verify: .fleet-ci/gate auto
