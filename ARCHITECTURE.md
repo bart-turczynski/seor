@@ -167,7 +167,8 @@ release or follows a member's pin (below). Every member is core: installing
 `sitemapr`, which is not on CRAN, it is the version r-universe serves; `ssrfr`'s
 is already 1.1.0, which r-universe serves too and `sitemapr` and `robotstxtr`
 need. The pins in `Remotes:` don't raise a floor: r-universe builds the members'
-`main`, whose versions are still below the coming releases. Without floors,
+`main`, and most of those versions are still below the coming releases. Without
+floors,
 `install.packages("seor")` keeps whatever old members a user already has
 (seor#23). Never write a version that the source doesn't serve yet: seor would
 no longer install. The floor moves in the change that follows the member's
@@ -184,7 +185,7 @@ dependency resolution ("dependency conflict"), and seor's gate with it, whatever
 version either ref carries. A pin on a `Suggests` dependency is not copied: pak
 does not follow a dependency's `Suggests`.
 
-**Today `Remotes:` pins all eight members to the commits of their coming
+**Today `Remotes:` pins all eight members to the versions planned for their next
 releases** (seor#26), so that seor is tested with the set that goes to CRAN. A
 member's line goes when CRAN has published that release.
 

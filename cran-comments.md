@@ -2,8 +2,8 @@
 
 Not yet submittable to CRAN: the member package `sitemapr` is not yet on CRAN,
 and a metapackage's hard dependencies must all be on CRAN. `Remotes:` pins every
-member to the commit of its coming release. Remove the field before the first
-CRAN submission.
+member to the version planned for its next release. Remove the field before the
+first CRAN submission.
 
 ## Name clash with an archived package
 
