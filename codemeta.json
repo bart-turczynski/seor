@@ -2,7 +2,7 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "seor",
-  "description": "The 'seor' suite bundles a set of focused R packages for search engine optimization and web-developer workflows: URL parsing, punycode and internationalized-domain conversion, public suffix list lookups, XML sitemap parsing and PageRank estimation. Loading 'seor' with a single call to library() installs and attaches all of the member packages at once, in the style of the 'tidyverse' metapackage.",
+  "description": "The 'seor' suite bundles a set of focused R packages for search engine optimization and web-developer workflows: URL parsing, punycode and internationalized-domain conversion, public suffix list lookups, IP address parsing and classification, XML sitemap parsing, 'robots.txt' parsing, PageRank estimation, and a guard against server-side request forgery for outbound requests. Installing 'seor' installs the member packages, and library(seor) attaches all of them at once, in the style of the 'tidyverse' metapackage.",
   "name": "seor: Easily Install and Load the 'seor' SEO and Developer Tools",
   "relatedLink": [
     "https://bart-turczynski.gitlab.io/seor/",
@@ -170,7 +170,13 @@
       "@type": "SoftwareApplication",
       "identifier": "robotstxtr",
       "name": "robotstxtr",
-      "sameAs": "https://gitlab.com/bart-turczynski/robotstxtr"
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=robotstxtr"
     },
     "7": {
       "@type": "SoftwareApplication",
@@ -194,7 +200,13 @@
       "@type": "SoftwareApplication",
       "identifier": "ssrfr",
       "name": "ssrfr",
-      "sameAs": "https://gitlab.com/bart-turczynski/ssrfr"
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=ssrfr"
     },
     "10": {
       "@type": "SoftwareApplication",
