@@ -20,10 +20,10 @@ dependencies and (2) attach them all on `library(seor)`.
 
 - `Imports:` in `DESCRIPTION` is what makes the member packages get *installed*
   with `seor`. `Remotes:` supplies a GitLab source for members not on CRAN yet
-  and any deliberate dev-branch or pinned-member exceptions (see "Membership and
-  CRAN status" below). A missing entry breaks the direct-from-GitLab install; an
-  unintended leftover entry for a published member silently overrides CRAN and
-  hands every user a development build.
+  and any deliberate pinned-member exceptions, today all eight (see "Membership
+  and CRAN status" below). A missing entry breaks the direct-from-GitLab
+  install; an unintended leftover entry for a published member silently
+  overrides CRAN and hands every user a development build.
 - `NAMESPACE` imports one function from each member. That makes R load all eight
   before anything is attached, and check each against the version `Imports:`
   asks for, so a missing, broken or old member stops `library(seor)` early.
@@ -158,14 +158,16 @@ dependencies and (2) attach them all on `library(seor)`.
 
 The `On CRAN` column normally governs the `Declared in` column: a member on CRAN
 is declared in `Imports:` only, and a member off CRAN is additionally declared
-in `Remotes:`. Exceptions stay in `Remotes:` while `seor` tracks a member's
-development branch or follows a member's pin (below). Every member is core:
-`library(seor)` installs and attaches all of them (owner, 2026-10-21; `ssrfr`
-joined on 2026-10-22).
+in `Remotes:`. Exceptions stay in `Remotes:` while `seor` pins a member's coming
+release or follows a member's pin (below). Every member is core: installing
+`seor` installs all of them, and `library(seor)` attaches them (owner,
+2026-10-21; `ssrfr` joined on 2026-10-22).
 
-**Every member has a floor in `Imports:`: the version its source serves.** For a
-member taken from CRAN that is CRAN's current version; for one in `Remotes:` it
-is the `Version:` at the commit or branch that is installed from there. Without floors,
+**Every member has a floor in `Imports:`: the version CRAN serves.** For
+`sitemapr`, which is not on CRAN, it is the version r-universe serves; `ssrfr`'s
+is already 1.1.0, which r-universe serves too and `sitemapr` and `robotstxtr`
+need. The pins in `Remotes:` don't raise a floor: r-universe builds the members'
+`main`, whose versions are still below the coming releases. Without floors,
 `install.packages("seor")` keeps whatever old members a user already has
 (seor#23). Never write a version that the source doesn't serve yet: seor would
 no longer install. The floor moves in the change that follows the member's
@@ -179,36 +181,45 @@ member's `Remotes:` pins a package it takes through `Imports`, `Depends` or
 ref, and the change that moves the member's pin moves seor's in the same sweep
 (release checklist, step 13). Two refs for one package make pak stop at
 dependency resolution ("dependency conflict"), and seor's gate with it, whatever
-version either ref carries. Today `sitemapr` imports `ssrfr (>= 1.1.0)`
-and pins `ssrfr@73f7367`, so seor keeps that pin even though `ssrfr` 1.0.0 is
-on CRAN (published 2026-11-23), until `ssrfr` 1.1.0 is published and `sitemapr`
-drops its pin. A pin on a `Suggests` dependency is not copied: pak does not
-follow a dependency's `Suggests`, so `sitemapr`'s `robotstxtr` pin never meets
-seor's `robotstxtr`.
+version either ref carries. A pin on a `Suggests` dependency is not copied: pak
+does not follow a dependency's `Suggests`.
 
-`robotstxtr` comes from CRAN (0.3.1), not its `main` (owner, 2026-12-13,
-SEOR-ejvmuhnz). Don't add a `Remotes:` entry for it while its `ssrfr` pin and
-`sitemapr`'s differ: seor can't name both. The cost until 0.4.0: 0.3.1
-fetches through httr2, not `ssrfr`, so `options(netrc = )` still reaches its
-requests (CVE-2026-86414, `design/oss-index-advisories.md`), and `sitemapr`
-skips its robots.txt check with a warning (ADR 0016). The weekly `x-floor` job
-installs `ssrfr` and `robotstxtr` from r-universe, which builds their default
-branches, so it checks newer code of both than the local gate.
+**Today `Remotes:` pins all eight members to the commits of their coming
+releases** (seor#26), so that seor is tested with the set that goes to CRAN. A
+member's line goes when CRAN has published that release.
+
+| Package      | Release | Commit |
+|--------------|---------|--------|
+| `rurl`       | 4.0.0   | `42c5f19a` |
+| `punycoder`  | 1.4.0   | `59214bc6` |
+| `pslr`       | 1.3.0   | `44c4497b` |
+| `raddr`      | 0.2.0   | `863af796` |
+| `sitemapr`   | 0.1.0   | `d5112af1` |
+| `pagerankr`  | 0.2.0   | `76094097` |
+| `robotstxtr` | 0.4.0   | `de3c6e75` |
+| `ssrfr`      | 1.1.0   | `3411897a` |
+
+`ssrfr`'s release commit is `69f57bf5`, but `sitemapr` and `robotstxtr` pin
+`3411897a`, so seor does too. The two differ only in CI settings and one test
+file. `rurl`'s pin also has to equal `sitemapr`'s.
+
+The weekly `x-floor` job doesn't use these pins: it installs every member from
+r-universe, which builds their default branches.
 
 | Package      | Role | On CRAN | Declared in       |
 |--------------|------|:-------:|-------------------|
-| `rurl`       | core |   yes   | Imports           |
-| `punycoder`  | core |   yes   | Imports           |
-| `pslr`       | core |   yes   | Imports           |
-| `raddr`      | core |   yes   | Imports           |
+| `rurl`       | core |   yes   | Imports + Remotes |
+| `punycoder`  | core |   yes   | Imports + Remotes |
+| `pslr`       | core |   yes   | Imports + Remotes |
+| `raddr`      | core |   yes   | Imports + Remotes |
 | `sitemapr`   | core |   no    | Imports + Remotes |
-| `pagerankr`  | core |   yes   | Imports           |
-| `robotstxtr` | core |   yes   | Imports           |
+| `pagerankr`  | core |   yes   | Imports + Remotes |
+| `robotstxtr` | core |   yes   | Imports + Remotes |
 | `ssrfr`      | core |   yes   | Imports + Remotes |
 
 **Key constraint:** a metapackage cannot be submitted to CRAN while any hard
-dependency is off CRAN. Until `sitemapr` is published (and `ssrfr` 1.1.0
-allows dropping the remaining pin), `seor` stays forge-only.
+dependency is off CRAN. Until `sitemapr` is published, and the other members'
+coming releases with it, `seor` stays forge-only.
 `Remotes:` must be absent from a CRAN tarball, so the last entries go at the
 first submission.
 
