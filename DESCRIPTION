@@ -7,10 +7,12 @@ Authors@R:
            comment = c(ORCID = "0000-0002-8788-7980"))
 Description: The 'seor' suite bundles a set of focused R packages for search
     engine optimization and web-developer workflows: URL parsing, punycode and
-    internationalized-domain conversion, public suffix list lookups, XML
-    sitemap parsing and PageRank estimation. Loading 'seor' with a single call
-    to library() installs and attaches all of the member packages at once, in
-    the style of the 'tidyverse' metapackage.
+    internationalized-domain conversion, public suffix list lookups, IP address
+    parsing and classification, XML sitemap parsing, 'robots.txt' parsing,
+    PageRank estimation, and a guard against server-side request forgery for
+    outbound requests. Installing 'seor' installs the member packages, and
+    library(seor) attaches all of them at once, in the style of the 'tidyverse'
+    metapackage.
 URL: https://bart-turczynski.gitlab.io/seor/,
     https://gitlab.com/bart-turczynski/seor,
     https://bart-turczynski.r-universe.dev/seor
@@ -42,8 +44,14 @@ Suggests:
     rosv,
     testthat (>= 3.0.0)
 Remotes:
-    gitlab::bart-turczynski/sitemapr,
-    gitlab::bart-turczynski/ssrfr@73f73673413314b8a020e5c4930549a7e3bf6341
+    gitlab::bart-turczynski/pagerankr@7609409714907555f067c8c1c7c38adae7fe9fce,
+    gitlab::bart-turczynski/pslr@44c4497b44f1687f4e1f7b7107acb2b37953bb0e,
+    gitlab::bart-turczynski/punycoder@59214bc676d578671b2c68670dd76a3118577b63,
+    gitlab::bart-turczynski/raddr@863af7960791c91e8b494359545a67b851f835ae,
+    gitlab::bart-turczynski/robotstxtr@de3c6e7576671f0c8437eccd259819757a88b6f5,
+    gitlab::bart-turczynski/rurl@42c5f19ad96ba3b87b0017c0e33f67796ba6e945,
+    gitlab::bart-turczynski/sitemapr@d5112af176e9fd519a83efb255db7f9420da1fd4,
+    gitlab::bart-turczynski/ssrfr@3411897ae7efd4186dca840d7ebc976c54223a65
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1

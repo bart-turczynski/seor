@@ -5,16 +5,16 @@
 * `library(seor)` lists the functions that a member and another attached package both export, and `seor_conflicts()` now prints that list (#24).
 * `seor_conflicts()` reports only functions, and only when they differ; its result has class `seor_conflicts` (#24).
 * `library(seor)` no longer hides the members' start-up messages, such as the reminder that `pslr::psl_reminder()` turns on (#24).
-* Installing seor from GitLab now takes `robotstxtr` from CRAN, not its development branch, which clears a new pak conflict over `ssrfr` (SEOR-ejvmuhnz).
+* Installing seor from GitLab now takes every member in the version planned for its next release, not from CRAN or a development branch (#26).
 * Installing seor from GitLab with pak no longer stops on a dependency conflict over `ssrfr` (SEOR-speqvpss).
-* `library(seor)` now installs and attaches `robotstxtr` and `ssrfr`, so installing seor needs libcurl >= 7.73.0; `seor_packages()` lists them and ignores `include_optional` (SEOR-qhpzspww).
+* seor now installs `robotstxtr` and `ssrfr` too, and `library(seor)` attaches them, so installing seor needs libcurl >= 7.73.0; `seor_packages()` lists them and ignores `include_optional` (SEOR-qhpzspww).
 * `citation("seor")` carries the Zenodo concept DOI, `10.5281/zenodo.23136687` (SEOR-dvbdsvuq).
 
 # seor 0.1.0
 
 * First release. It is not on CRAN: `robotstxtr` and `sitemapr` still install from GitLab, and its Zenodo DOI comes from a Release on the GitHub mirror (SEOR-dvbdsvuq).
 * Initial metapackage scaffold.
-* `library(seor)` installs and attaches `rurl`, `punycoder`, `pslr`, `sitemapr` and `pagerankr`, and attaches `robotstxtr` when it is installed.
+* seor installs `rurl`, `punycoder`, `pslr`, `sitemapr` and `pagerankr`, and `library(seor)` attaches them, and `robotstxtr` when it is installed.
 * Added `seor_packages()` and `seor_conflicts()` helpers.
 * `raddr` (IP address parsing and classification) joins the core members.
 * `citation("seor")` and `DESCRIPTION` carry the maintainer's ORCID iD (SEOR-dvbdsvuq).

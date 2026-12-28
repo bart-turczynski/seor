@@ -1,20 +1,36 @@
 # Acknowledgments
 
-This package stands on the work of its dependencies, the standards it follows,
-and the people who contribute to it. Replace this scaffold with the specific
-credits that apply to the project.
+`seor` has little code of its own. It rests on the work named here.
 
-## Prior work and alternatives
+## The pattern
 
-- Credit the projects and publications that informed this package.
-- Link to notable alternatives so users can make an informed choice.
+- **[tidyverse](https://tidyverse.tidyverse.org)** (Hadley Wickham and Posit):
+  the idea of one package that installs a family and attaches it. The start-up
+  banner follows it, and `seor_conflicts()` mirrors `tidyverse_conflicts()`.
 
-## Direct dependencies and data
+## The members
 
-- Credit important runtime dependencies and their maintainers.
-- Record the provenance and licenses of bundled data or generated assets.
+`seor` bundles [rurl](https://bart-turczynski.gitlab.io/rurl/),
+[punycoder](https://bart-turczynski.gitlab.io/punycoder/),
+[pslr](https://bart-turczynski.gitlab.io/pslr/),
+[raddr](https://bart-turczynski.gitlab.io/raddr/),
+[sitemapr](https://bart-turczynski.gitlab.io/sitemapr/),
+[pagerankr](https://bart-turczynski.gitlab.io/pagerankr/),
+[robotstxtr](https://bart-turczynski.gitlab.io/robotstxtr/) and
+[ssrfr](https://bart-turczynski.gitlab.io/ssrfr/). The libraries, data and
+standards behind them are credited in the members' own repositories.
 
-## Contributors
+## Tests, documentation and site
 
-Thank everyone who has reviewed, tested, reported against, or otherwise helped
-shape the project.
+- **testthat** runs the tests.
+- **rosv** and the [OSV](https://osv.dev) database, and Sonatype Guide, read
+  with **curl** and **jsonlite**, serve the dependency audits.
+- **knitr** and **rmarkdown** build the vignette and the README, **roxygen2**
+  the help pages, and **pkgdown** the site.
+- **lintr** and **Air** check and format the code.
+- The logo is set in **IBM Plex Mono** (SIL Open Font License 1.1).
+
+## AI assistance
+
+**Claude** (Anthropic) helped write this package and is named as co-author in
+the commit history.

@@ -35,9 +35,10 @@
 ^CITATION\.cff$
 ^\.zenodo\.json$
 ^SECURITY-INSIGHTS\.yml$
-# Rendered vignette outputs; the sources under vignettes still ship. Mirror of the
-# gitignore vignette html and pdf entries in generator.py ignored_paths. Keep the
-# two lists in sync per the CLAUDE.md gotcha so a stray local render never ships.
+# Rendered vignette outputs; the sources under vignettes still ship. gitignore
+# lists the same files, and the two lists must match: R CMD build does not read
+# gitignore, so a local render that only gitignore names stays out of git and
+# still ships in a tarball built from the working copy.
 # NB: each line here is a Perl regex (not a true comment), so keep prose plain.
 ^vignettes/.*\.(html|pdf)$
 # Shared scaffold layer: everything below is dev tooling, not package content,

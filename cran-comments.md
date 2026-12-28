@@ -1,9 +1,9 @@
 ## Submission note
 
 Not yet submittable to CRAN: the member package `sitemapr` is not yet on CRAN,
-and a metapackage's hard dependencies must all be on CRAN. `seor` also keeps
-a `Remotes:` entry for `ssrfr` while `ssrfr` 1.1.0 is pending. Remove the
-`Remotes:` field before the first CRAN submission.
+and a metapackage's hard dependencies must all be on CRAN. `Remotes:` pins every
+member to the version planned for its next release. Remove the field before the
+first CRAN submission.
 
 ## Name clash with an archived package
 
@@ -29,13 +29,13 @@ submitting, and keep this paragraph in the submission comments (ADR 0011).
 ## R CMD check results
 
 Not measured yet for this submission. Expected: the ERROR about the name (above)
-and the NOTE for a new submission.
+and the NOTE for a new submission. Write down only results that were read from
+a check of the submitted tarball.
 
 ## Test environments
 
-* local: macOS, R 4.6.0
-* GitLab CI: Ubuntu (R release, oldrel-1)
-* R-hub (rhub::rc_submit()): macOS, Windows, Linux (R devel)
+None yet for this submission. List each system with its R version once the
+check has run there.
 
 ## Downstream dependencies
 

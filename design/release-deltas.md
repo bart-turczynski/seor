@@ -20,6 +20,10 @@ seor's deltas:
     cran <- available.packages(repos = "https://cloud.r-project.org")[, "Version"]
     subset(data.frame(pkg, floor, cran = unname(cran[pkg])), is.na(cran) | floor != cran)'
   ```
+- **Step 3: the first CRAN release is 0.2.0.** The number 0.1.0 is taken: the
+  tag `v0.1.0`, a GitLab release and a Zenodo record of 4 October 2026, never
+  on CRAN. So `Version:` goes from `0.1.0.9000` to `0.2.0`; don't just drop the
+  suffix.
 - **Step 5: turn incoming on.** The local gate runs its check with incoming
   off, as for every package, and seor's `t2-ascran` sets
   `FLEET_INCOMING: "false"` on purpose
@@ -33,5 +37,6 @@ seor's deltas:
   `cran-comments.md`. CRAN treats `seor` and the archived `seoR` as the same
   name, and its check calls that an ERROR. Don't submit without CRAN's answer
   (seor#25).
-- **Step 14:** seor's first release is its first Zenodo archive
-  (SEOR-dvbdsvuq).
+- **Step 14: 0.2.0 is the second version of an existing Zenodo record**
+  (concept DOI `10.5281/zenodo.23136687`, first version 0.1.0), so leave out
+  what the step says about a first archive.
