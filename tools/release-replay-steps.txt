@@ -8,7 +8,7 @@
 # The order, in rounds; within a round it is free (seor#1):
 #   1  ssrfr 1.1.0, pagerankr 0.2.0
 #   2  rurl 4.0.0, after both; raddr 0.2.0 and robotstxtr 0.4.0, after ssrfr
-#   3  pslr 1.3.0, after rurl; sitemapr, after robotstxtr
+#   3  pslr 1.3.0, after rurl; sitemapr 0.1.0, after robotstxtr and rurl
 #   4  punycoder, after rurl and pslr
 # seor goes last and has no row. Each block checks the package being released,
 # then the ones already out that depend on it. raddr can be late: no other
@@ -59,12 +59,10 @@
 6k|pass|robotstxtr_C|punycoder_C pslr_C raddr_M rurl_M ssrfr_M
 6l|pass|robotstxtr_C|punycoder_C pslr_C raddr_C rurl_M ssrfr_M
 
-# Round 3, sitemapr. It waits only for robotstxtr, so 4c, 4d and 6j are for a
-# late rurl, a late raddr or both. No row checks it against robotstxtr 0.3.1:
-# it will ask for 0.4.0 or later (design/adr/0016).
+# Round 3, sitemapr. 6j is for a raddr that comes later. No row checks it
+# against rurl 3.1.0 or robotstxtr 0.3.1: it asks for rurl 4.0.0 and robotstxtr
+# 0.4.0 or later (design/adr/0016).
 6e|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_M ssrfr_M robotstxtr_M
-4c|pass|sitemapr_M|punycoder_C pslr_C raddr_M rurl_C ssrfr_M robotstxtr_M
-4d|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_C ssrfr_M robotstxtr_M
 6j|pass|sitemapr_M|punycoder_C pslr_C raddr_C rurl_M ssrfr_M robotstxtr_M
 
 # Round 3, pslr, before punycoder: with punycoder's next release CRAN's pslr

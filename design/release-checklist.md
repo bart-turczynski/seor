@@ -30,15 +30,30 @@ Who runs each step:
    For a package in `tools/release-replay-steps.txt`, also replay the release
    order. It checks today's `main` of every package against the versions CRAN
    would hold at each step, so a package that could no longer follow this one
-   shows up before the submission. All steps are about 8 hours of checks, so
-   run them on the comparison servers (`agent-workflow`, machines.md), split
-   over up to four jobs that each name some steps. From seor's clone:
+   shows up before the submission. Run it on the comparison servers
+   (`agent-workflow`, machines.md). On 28 December 2026, 26 steps took about
+   15 minutes there, and the other 10 took 9 and 16 minutes in two jobs. Name
+   the steps, or leave them out to run all. From seor's clone:
 
    ```sh
    tools/release-replay.sh pack tmp/replay/fleet    # the packages' sources
-   server run --send tools --send tmp/replay/fleet --memory 4G --hours 8 \
-     --into tmp/replay/out-1 -- 'tools/release-replay-job.sh 0a 0b 0c'
+   server run --send tools --send tmp/replay/fleet --memory 4G \
+     --into tmp/replay/out-1 -- 'tools/release-replay-job.sh 1b 5c'
    ```
+
+   `pack` puts the clones straight into the folder you name, and the job looks
+   for them in `fleet`, so the last part of that path has to be `fleet`.
+
+   `pack` takes every package's `main`. When a release commit is not on `main`
+   yet, put it there in the packed clone, before `server run`, with its full
+   SHA. The package's own clone must have the commit (`git fetch` first):
+
+   ```sh
+   git -C tmp/replay/fleet/rurl fetch --depth 1 \
+     "file://$HOME/Projects/rurl" +<sha>:refs/heads/main
+   ```
+
+   `versions.txt` in the results names the commit each package was built from.
 
    Each step's log and failed tests come back in `out-1/<step>/`.
 

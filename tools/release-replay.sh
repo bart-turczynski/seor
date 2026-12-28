@@ -12,10 +12,13 @@
 #
 # DIR is a work directory outside git, such as tmp/release-replay-<date>.
 # `build` wants it absent or empty and leaves about 350 MB there. `check` can
-# run again on the same DIR. All steps together are about 8 hours of checks,
-# so run them on the servers, several jobs side by side
-# with release-replay-job.sh (design/release-checklist.md, step 2). `pack` makes
-# the $FLEET_DIR they need.
+# run again on the same DIR. Run the steps on the servers, with
+# release-replay-job.sh (design/release-checklist.md, step 2): on 28 December
+# 2026, 26 steps took about 15 minutes there, and 10 more took 9 and 16 minutes
+# in two jobs. `pack` makes the $FLEET_DIR they need. It puts the clones
+# straight into DIR, and release-replay-job.sh looks for a folder named `fleet`,
+# so end DIR in `/fleet`. To replay a release commit that is not on main, see
+# the same step 2.
 #
 # `<pkg>_C` is what CRAN serves today. `<pkg>_M` is origin/main, fetched from
 # the clone in $FLEET_DIR (default ~/Projects). `<pkg>_P` is a patch release
