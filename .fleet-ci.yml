@@ -22,6 +22,12 @@ variant: fleet-r
 docs_exclude:
   - _pkgdown.yml
 
+# Agent files excluded by .Rbuildignore and read by no test, host gate or cheap gate.
+docs_include:
+  - AGENTS.md
+  - CLAUDE.md
+  - AGENTS_LANG.md
+
 # T0, and the start of T1. spelling reads DESCRIPTION, roxygen, vignettes,
 # README and NEWS; genuine terms go in inst/WORDLIST (SEOR-mtbzfroz). The
 # former `spelling` pre-push hook and gates.sh's spelling gate.
