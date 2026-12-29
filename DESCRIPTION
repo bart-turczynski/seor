@@ -44,13 +44,13 @@ Suggests:
     rosv,
     testthat (>= 3.0.0)
 Remotes:
-    gitlab::bart-turczynski/pagerankr@7609409714907555f067c8c1c7c38adae7fe9fce,
-    gitlab::bart-turczynski/pslr@44c4497b44f1687f4e1f7b7107acb2b37953bb0e,
+    gitlab::bart-turczynski/pagerankr@2ecce3d102ac3a154e65161f0bb3c0a1e62e1243,
+    gitlab::bart-turczynski/pslr@cdf053ecf55d501fa202ab66744eb2128ee08ed6,
     gitlab::bart-turczynski/punycoder@59214bc676d578671b2c68670dd76a3118577b63,
-    gitlab::bart-turczynski/raddr@863af7960791c91e8b494359545a67b851f835ae,
-    gitlab::bart-turczynski/robotstxtr@de3c6e7576671f0c8437eccd259819757a88b6f5,
+    gitlab::bart-turczynski/raddr@4d21eea900c7c073e72f8ab00aa95251c8d7640b,
+    gitlab::bart-turczynski/robotstxtr@9f93f5942cdaec932023b81da5e9e9e4648bd66e,
     gitlab::bart-turczynski/rurl@42c5f19ad96ba3b87b0017c0e33f67796ba6e945,
-    gitlab::bart-turczynski/sitemapr@d5112af176e9fd519a83efb255db7f9420da1fd4,
+    gitlab::bart-turczynski/sitemapr@07d00601888727d770cbc05e98388e2e9b3050dd,
     gitlab::bart-turczynski/ssrfr@3411897ae7efd4186dca840d7ebc976c54223a65
 Config/testthat/edition: 3
 VignetteBuilder: knitr
