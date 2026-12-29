@@ -193,16 +193,17 @@ member's line goes when CRAN has published that release.
 |--------------|---------|--------|
 | `rurl`       | 4.0.0   | `42c5f19a` |
 | `punycoder`  | 1.4.0   | `59214bc6` |
-| `pslr`       | 1.3.0   | `44c4497b` |
-| `raddr`      | 0.2.0   | `863af796` |
-| `sitemapr`   | 0.1.0   | `d5112af1` |
-| `pagerankr`  | 0.2.0   | `76094097` |
-| `robotstxtr` | 0.4.0   | `de3c6e75` |
+| `pslr`       | 1.3.0   | `cdf053ec` |
+| `raddr`      | 0.2.0   | `4d21eea9` |
+| `sitemapr`   | 0.1.0   | `07d00601` |
+| `pagerankr`  | 0.2.0   | `2ecce3d1` |
+| `robotstxtr` | 0.4.0   | `9f93f594` |
 | `ssrfr`      | 1.1.0   | `3411897a` |
 
-`ssrfr`'s release commit is `69f57bf5`, but `sitemapr` and `robotstxtr` pin
-`3411897a`, so seor does too. The two differ only in CI settings and one test
-file. `rurl`'s pin also has to equal `sitemapr`'s.
+`ssrfr`'s release commit is `89e1f1b4`, but `sitemapr` and `robotstxtr` pin
+`3411897a`, so seor does too. The two install the same code: they differ only in
+CI settings, agent instructions and one test file. `rurl`'s and `robotstxtr`'s
+pins also have to equal `sitemapr`'s.
 
 The weekly `x-floor` job doesn't use these pins: it installs every member from
 r-universe, which builds their default branches.
