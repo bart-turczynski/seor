@@ -1,7 +1,7 @@
-# GitLab CI for seor: fleet-ci's template, pinned by commit SHA (ADR 0012,
+# GitLab CI for rseo: fleet-ci's template, pinned by commit SHA (ADR 0012,
 # fleet-ci README "The CI template"). The template owns the event table, the
 # jobs and the images; this file sets only the package's switches and
-# settings, and adds seor's x-* jobs. A push to main or a branch, and a merge
+# settings, and adds rseo's x-* jobs. A push to main or a branch, and a merge
 # request, create no pipeline: the merge gate is the local one
 # (.fleet-ci/gate, run by the .fleet-ci/pre-push hook; settings in
 # .fleet-ci.yml). T2 runs on the deep-check schedule (SCHEDULE_KIND=deep-check,
@@ -18,20 +18,17 @@ include:
     file: templates/r-package.yml
 
 variables:
-  # `--as-cran`'s CRAN incoming feasibility step always reports an ERROR for
-  # seor: its name clashes, ignoring case, with the archived CRAN package seoR,
-  # and CRAN frees no names (seor#25). While a member (sitemapr) is off CRAN it
-  # adds a WARNING for that, and only the WARNING ends with sitemapr's release.
-  # So t2-ascran runs with incoming off: seor's named exception (ADR 0004,
-  # carried forward by ADR 0012). Every other `--as-cran` check still runs. A
-  # release runs the incoming check by hand and leaves this switch alone
-  # (design/release-deltas.md, step 5).
+  # While a member (sitemapr) is off CRAN, `--as-cran`'s CRAN incoming
+  # feasibility step reports a WARNING for it, which fails t2-ascran. So
+  # t2-ascran runs with incoming off; every other `--as-cran` check still runs.
+  # Delete this switch together with the last `Remotes:` line, before the first
+  # CRAN submission (ADR 0017; design/release-deltas.md, step 5).
   FLEET_INCOMING: "false"
-  # seor has no compiled code (no src/), which the sanitizer leg exists for;
+  # rseo has no compiled code (no src/), which the sanitizer leg exists for;
   # the former CI had no sanitizer job either.
   FLEET_SANITIZERS: "false"
   # The template's t2-floor installs every dependency from one dated
-  # snapshot, and seor's floor closure cannot come from one: every member comes
+  # snapshot, and rseo's floor closure cannot come from one: every member comes
   # from the r-universe (x-floor below). So the floor leg is x-floor, on
   # .t2-job, in its place: the former floor-check recipe.
   FLEET_FLOOR: "false"
@@ -40,7 +37,7 @@ variables:
 # place of the template's t2-floor (FLEET_FLOOR above): the former
 # floor-check job, its setup carried over from the former `.r` template.
 #
-# seor attaches every member, so its floor is the highest in the fleet
+# rseo attaches every member, so its floor is the highest in the fleet
 # (design/fleet-standard.md): pslr, punycoder, sitemapr, robotstxtr and ssrfr
 # declare R 4.1. 4.1 is also the oldest minor with an arm64 rocker/r-ver
 # image, which this project's runner needs.
@@ -49,7 +46,7 @@ variables:
 #   snapshot, FLOOR_SNAPSHOT, used in this job alone. raddr needs rlang >=
 #   1.1.7 and vctrs >= 0.7.0 (January 2026). Every dependency at 2026-09-30
 #   still declares R 4.1 or older.
-# - All eight members come from the r-universe, which builds their main. seor's
+# - All eight members come from the r-universe, which builds their main. rseo's
 #   Imports ask for each member's newest release (ARCHITECTURE.md, "Membership
 #   and CRAN status"), and those are younger than the snapshot; sitemapr is
 #   not on CRAN at all.
@@ -131,7 +128,7 @@ x-floor:
     paths:
       - check/
 
-# FOSSA license and security scan (design/fleet-standard.md, "FOSSA": seor is
+# FOSSA license and security scan (design/fleet-standard.md, "FOSSA": rseo is
 # one of the three FOSSA packages), on .t2-job as ADR 0012 says: `fossa
 # analyze` runs on the weekly deep-check and in every release pipeline, not
 # on every push to main, so the FOSSA project and the README's slot-17 badges

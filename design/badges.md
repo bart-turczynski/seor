@@ -176,7 +176,7 @@ several links because the site rejects a link over about 8 KB. The script
 refuses to print links for a file the site would not count: a "URL required"
 criterion marked Met without a link, or N/A where N/A is not allowed. Use
 `--section silver` for the next level, and `--field description=...` to
-propose the project description. seor went from 30% to passing this way on
+propose the project description. rseo went from 30% to passing this way on
 2026-09-26 (SEOR-oaqnafzs).
 
 The file and the badge are deliberately R-only. The R template targets public,
@@ -211,7 +211,7 @@ where the public-project self-assessment is not an appropriate default.
   ignoring version constraints, and finds deeper dependencies and the edges
   between them only through `renv.lock` (fossa-cli's `renv` strategy doc).
   No fleet package has a root `renv.lock` on `main` (checked 2026-10-03), so
-  FOSSA sees their direct dependencies only. The fleet still runs it on rurl, ssrfr and seor
+  FOSSA sees their direct dependencies only. The fleet still runs it on rurl, ssrfr and rseo
   ([`fleet-standard.md`](fleet-standard.md)); the `r` template omits it.
 
 ## Optional: GitLab's own security scanning

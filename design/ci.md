@@ -1,6 +1,6 @@
 # Continuous integration
 
-seor runs fleet-ci's tiered CI ([ADR 0012](adr/0012-verification-tiers-replace-per-push-ci.md))
+rseo runs fleet-ci's tiered CI ([ADR 0012](adr/0012-verification-tiers-replace-per-push-ci.md))
 since the fleet-ci migration (`SEOR-hqiiccma`, 2026-10-30). `.gitlab-ci.yml`
 includes fleet-ci's `templates/r-package.yml`, pinned by commit SHA (v1.6.0),
 and sets only package variables plus two `x-*` jobs, `x-floor` and `x-fossa`;
@@ -28,14 +28,14 @@ machine.
 
 ## Before a CRAN release
 
-seor cannot be submitted while a member is off CRAN (`release-deltas.md`).
+rseo cannot be submitted while a member is off CRAN (`release-deltas.md`).
 When it can:
 
 1. Start T3 on `main` from **Build > Pipelines > Run pipeline**, ref `main`,
    variable `RELEASE=1`, as `release-checklist.md` says. API pipelines create
    nothing. `PAGES=1` on a `v*` tag runs `pages` alone.
-2. Run the incoming check by hand: neither the gate nor `t2-ascran` runs it
-   for seor (`release-deltas.md`, step 5).
+2. Run the incoming check by hand too (`release-deltas.md`, step 5): the gate
+   never runs it, and `t2-ascran` does only once `FLEET_INCOMING` is gone.
 
 ## The hook, once per clone
 
@@ -62,7 +62,7 @@ The gate checks the pushed commit, exported from git, never the working
 tree, so an uncommitted fix cannot pass it (the former `docs-drift` hook
 worked on a `git archive` export for the same reason). It needs a running
 Docker daemon and the registry login (`docker login registry.gitlab.com`;
-[ADR 0013](adr/0013-fleet-ci-is-private.md)). seor has no local mirror
+[ADR 0013](adr/0013-fleet-ci-is-private.md)). rseo has no local mirror
 remote; the gate would skip a push to one (a remote whose URL is a path).
 
 ## The NOTE policy
@@ -94,7 +94,7 @@ These live in GitLab's project settings, so a clone does not carry them:
   passing having audited nothing.
 - **`FOSSA_API_KEY`** (masked), which `x-fossa` uploads with; without it the
   job fails rather than skipping green.
-- **fleet-ci's job token allowlist** must admit seor, or every fleet image
+- **fleet-ci's job token allowlist** must admit rseo, or every fleet image
   pull fails (fleet-ci README, "The registry is private").
 - **Shared runners off** (`shared_runners_enabled: false`, read back
   2026-10-30). The template's jobs carry no `tags:`, so the project runner,
@@ -112,15 +112,15 @@ would inherit it.
 
 - **The floor leg is `x-floor`, not the template's `t2-floor`
   (`FLEET_FLOOR: "false"`).** `t2-floor` installs every dependency from one
-  dated snapshot, and seor's closure cannot come from one: all eight members
-  come from the r-universe, because seor asks for releases younger than the
+  dated snapshot, and rseo's closure cannot come from one: all eight members
+  come from the r-universe, because rseo asks for releases younger than the
   floor snapshot and sitemapr is off CRAN, and the bare `rocker/r-ver:4.1.3` has no curl
   binary for curl's static libcurl. `x-floor` (on `.t2-job`) keeps the former
   `floor-check` install and runs `R CMD check --as-cran` with incoming off and
   a `Status:` guard; `.gitlab-ci.yml` has the detail. It keeps no library
   cache, so each weekly run builds the closure from source, and it is
   unproven on the template until its first T2 run.
-- **No sanitizer leg (`FLEET_SANITIZERS: "false"`).** seor has no compiled
+- **No sanitizer leg (`FLEET_SANITIZERS: "false"`).** rseo has no compiled
   code; the former CI had none either.
 - **`--as-cran` runs on R release only.** The former `full-check` legs ran
   the `verify` chain, so `R CMD check --as-cran`, under R release, oldrel
@@ -129,12 +129,12 @@ would inherit it.
   only `t2-ascran` (release) runs `--as-cran`; besides it, only `x-floor`
   (R 4.1.3) does. An `--as-cran`-only finding on oldrel or devel now
   surfaces at win-builder, or at CRAN.
-- **No incoming check anywhere in CI, as before.** seor's named exception
-  (ADR 0004) is `FLEET_INCOMING: "false"`, so `t2-ascran` runs `--as-cran`
+- **No incoming check anywhere in CI until every member is on CRAN.** rseo's
+  exception (ADR 0017) is `FLEET_INCOMING: "false"`, so `t2-ascran` runs `--as-cran`
   with incoming off, as the former `verify` did; the remote half
   (`FLEET_INCOMING_REMOTE`) is left at the template's default, which
   `_R_CHECK_CRAN_INCOMING_=false` makes moot. `scripts/check-urls.R` in T1
-  is seor's only URL check.
+  is rseo's only URL check.
 - **The live OSS Index audit runs only in `security-audit`; the OSV audit
   runs in every suite-running job with `NOT_CRAN=true`.** The T2 check
   legs set `NOT_CRAN=true`, where the former `verify` left it unset, so
@@ -143,7 +143,7 @@ would inherit it.
   except `security-audit`, the one job that sets
   `OSSINDEX_AUDIT_REQUIRED`, so `test-security.R`'s audit skips in
   `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `t2-locale`
-  and `t3-manual`. seor's `x-floor` extends `.t2-job`, which drops
+  and `t3-manual`. rseo's `x-floor` extends `.t2-job`, which drops
   nothing, so it keeps the credentials, but its `rcmdcheck` call leaves
   `NOT_CRAN` unset, so `skip_on_cran()` skips both audits there, as in
   `t2-ascran`, which unsets `NOT_CRAN`. The audit calls OSS Index
@@ -169,7 +169,7 @@ would inherit it.
   `scripts/docs-drift.sh` (the gate's export replaces its `git archive`).
 - **No runner tag.** The former CI's `default: tags: [local-docker]` is
   gone: the template sets no `tags`, and rules-sim refuses a package
-  `default:`. That is safe because shared runners are off for seor
+  `default:`. That is safe because shared runners are off for rseo
   (`shared_runners_enabled: false`, read back with a project GET on
   2026-10-30): an untagged job has only the project runner to land on, and
   that runner accepts untagged jobs. If shared runners were ever enabled,
@@ -187,7 +187,7 @@ would inherit it.
   It is unproven until the first T2 run. The gate itself runs no locale leg,
   to keep T1 at one `R CMD check`.
 - **`pages` deploys from a `v*` tag only**, not on every push to `main`, so
-  the site documents the release, and lags `main` until seor's first tag.
+  the site documents the release, and lags `main` until rseo's first tag.
 - **No CI run of a branch.** The former web pipeline on any ref ran
   `verify` against a branch (SEOR-bmgkzhvy); the template admits a web
   pipeline only with `RELEASE=1` on `main` or a tag.
@@ -204,7 +204,7 @@ would inherit it.
   alone.
 - **The audits have no no-skip or zero-result guard** (SEOR-hpodlopi): an
   `osv-audit` or `security-audit` run that skips its test, or audits
-  nothing, passes green. This stays until fleet-ci fixes it and seor
+  nothing, passes green. This stays until fleet-ci fixes it and rseo
   re-pins.
 - **Pandoc** comes from the fleet image (`.fleet-ci/toolchain`, 3.10), which
   reproduces the committed `README.md`. `scripts/check-toolchain.R` checks a

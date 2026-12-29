@@ -10,7 +10,7 @@
 set -eu
 
 version="$(grep -E '^Version:' DESCRIPTION | head -n1 | sed -E 's/^Version:[[:space:]]*//')"
-heading="$(grep -m1 -E '^# ' NEWS.md | sed -E 's/^#[[:space:]]+(seor[[:space:]]+)?//')"
+heading="$(grep -m1 -E '^# ' NEWS.md | sed -E 's/^#[[:space:]]+(rseo[[:space:]]+)?//')"
 echo "DESCRIPTION Version : '$version'"
 echo "Top NEWS heading    : '$heading'"
 if [ "$heading" = "(development version)" ] || [ "$heading" = "$version" ]; then

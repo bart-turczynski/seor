@@ -1,16 +1,16 @@
 # Acknowledgments
 
-`seor` has little code of its own. It rests on the work named here.
+`rseo` has little code of its own. It rests on the work named here.
 
 ## The pattern
 
 - **[tidyverse](https://tidyverse.tidyverse.org)** (Hadley Wickham and Posit):
   the idea of one package that installs a family and attaches it. The start-up
-  banner follows it, and `seor_conflicts()` mirrors `tidyverse_conflicts()`.
+  banner follows it, and `rseo_conflicts()` mirrors `tidyverse_conflicts()`.
 
 ## The members
 
-`seor` bundles [rurl](https://bart-turczynski.gitlab.io/rurl/),
+`rseo` bundles [rurl](https://bart-turczynski.gitlab.io/rurl/),
 [punycoder](https://bart-turczynski.gitlab.io/punycoder/),
 [pslr](https://bart-turczynski.gitlab.io/pslr/),
 [raddr](https://bart-turczynski.gitlab.io/raddr/),

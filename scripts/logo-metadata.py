@@ -37,8 +37,8 @@ tags such as UTS-46, inet-pton and eTLD+1; only a line break inside a tag
 (a DCF continuation) becomes one space. Duplicates are dropped
 case-insensitively, keeping the first occurrence and the order. The script
 exits, writing nothing, when the field is missing or empty, and when a
-package that is neither seor nor a seor member carries the tag "seo" (any
-case): SEO marks seor and its members only (owner, 2026-10-05). A member
+package that is neither rseo nor an rseo member carries the tag "seo" (any
+case): SEO marks rseo and its members only (owner, 2026-10-05). A member
 without it is fine.
 
 Usage:
@@ -75,27 +75,29 @@ OWNER = "Bart Turczynski"
 EMAIL = "bartek@turczynski.pl"
 NAMESPACE = "bart-turczynski"
 CREATED = "2026-10-04"  # the artwork's date
-METADATA_DATE = "2026-10-05"  # bump when what this script writes changes
+METADATA_DATE = "2026-12-29"  # bump when what this script writes changes
 YEAR = CREATED[:4]
 TOOL = "Claude Design"
-SOFTWARE = f"{TOOL}; metadata by seor scripts/logo-metadata.py"
+SOFTWARE = f"{TOOL}; metadata by rseo scripts/logo-metadata.py"
 FONT = "Name set in IBM Plex Mono (SIL Open Font License 1.1), converted to outlines."
 LICENSE_URL = "https://opensource.org/license/mit"
 RIGHTS = f"© {YEAR} {OWNER}. MIT License."
 RIGHTS_ASCII = f"Copyright {YEAR} {OWNER}. MIT License."
 USAGE_TERMS = f"Licensed under the MIT License: {LICENSE_URL}"
 DISCLAIMER = "Provided under the MIT License, without warranty of any kind."
-LABEL = "seor fleet"
+LABEL = "rseo fleet"
 LANG = "en-US"
 MASTER = "logo.svg"  # the vector original; the other files are renditions of it
 # Every ID is a uuid5 under this fleet namespace (RFC 9562), not NAMESPACE_URL.
+# The name in it is the one seor had before it became rseo (ADR 0017): it is part
+# of the namespace, and a new one would change the ID of every logo.
 FLEET_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://gitlab.com/bart-turczynski/seor#logo-ids")
 PLACEHOLDER = "uuid:00000000-0000-0000-0000-000000000000"
 
 # pkg: (what the library is, Zenodo concept DOI or None). Keywords come from
 # each package's DESCRIPTION (see the docstring).
 PACKAGES = {
-    "seor": ("SEO library for R", "10.5281/zenodo.23136687"),
+    "rseo": ("SEO library for R", "10.5281/zenodo.23136687"),
     "rurl": ("URL library for R", "10.5281/zenodo.20972584"),
     "punycoder": ("Punycode library for R", "10.5281/zenodo.20973629"),
     "pslr": ("Public Suffix List library for R", "10.5281/zenodo.20973660"),
@@ -105,9 +107,12 @@ PACKAGES = {
     "sitemapr": ("XML sitemap library for R", None),
     "ssrfr": ("SSRF protection library for R", None),
 }
-HUB = "seor"
+HUB = "rseo"
+# The name a package has in its addresses, where that differs. rseo's projects
+# are renamed in a step of their own (ADR 0017); this goes with that step.
+ADDRESS_NAMES = {"rseo": "seor"}
 REPO_FILES = ("logo.svg", "logo.png")
-# seor's members: the members in its DESCRIPTION Imports (ARCHITECTURE.md).
+# rseo's members: the members in its DESCRIPTION Imports (ARCHITECTURE.md).
 # ssrfr joined them on 2026-10-22 (owner, SEOR-qhpzspww).
 MEMBERS = ("rurl", "punycoder", "pslr", "raddr", "pagerankr", "sitemapr", "robotstxtr", "ssrfr")
 KEYWORD_FIELD = "X-schema.org-keywords"
@@ -146,13 +151,13 @@ def parse_dcf(text: str, where: str) -> dict[str, str]:
 
 
 def check_seo(pkg: str, tags: list[str], where: str) -> None:
-    """The tag "seo" marks seor and its members only (owner, 2026-10-05). One
-    way only: a member need not carry it. Every package in PACKAGES is seor or
+    """The tag "seo" marks rseo and its members only (owner, 2026-10-05). One
+    way only: a member need not carry it. Every package in PACKAGES is rseo or
     a member since ssrfr joined (2026-10-22), so the rule guards a package
-    added to PACKAGES without joining seor."""
+    added to PACKAGES without joining rseo."""
     found = [t for t in tags if t.casefold() == "seo"]
     if pkg != HUB and pkg not in MEMBERS and found:
-        sys.exit(f"logo-metadata: {where} tags {pkg} {found[0]!r}, but {pkg} is neither {HUB} nor a {HUB} member; "
+        sys.exit(f"logo-metadata: {where} tags {pkg} {found[0]!r}, but {pkg} is neither {HUB} nor an {HUB} member; "
                  f"remove it from {KEYWORD_FIELD}")
 
 
@@ -222,17 +227,18 @@ class Facts:
             "is set across the center in white capital letters, with the R that marks "
             "it as an R package in a lighter weight than the rest."
         )
-        self.gitlab = f"https://gitlab.com/{NAMESPACE}/{pkg}"
-        self.github = f"https://github.com/{NAMESPACE}/{pkg}"
+        address = ADDRESS_NAMES.get(pkg, pkg)
+        self.gitlab = f"https://gitlab.com/{NAMESPACE}/{address}"
+        self.github = f"https://github.com/{NAMESPACE}/{address}"
         self.cran = f"https://CRAN.R-project.org/package={pkg}"
-        self.runiverse = f"https://{NAMESPACE}.r-universe.dev/{pkg}"
-        self.site = f"https://{NAMESPACE}.gitlab.io/{pkg}/"
+        self.runiverse = f"https://{NAMESPACE}.r-universe.dev/{address}"
+        self.site = f"https://{NAMESPACE}.gitlab.io/{address}/"
         self.doi = f"https://doi.org/{doi}" if doi else None
         self.sources = [self.gitlab, self.github, self.cran]
         self.links = [self.gitlab, self.github, self.cran, self.runiverse, self.site]
         if self.doi:
             self.links.append(self.doi)
-        self.hub = f"https://gitlab.com/{NAMESPACE}/{HUB}"
+        self.hub = f"https://gitlab.com/{NAMESPACE}/{ADDRESS_NAMES.get(HUB, HUB)}"
         self.members = [f"https://gitlab.com/{NAMESPACE}/{p}" for p in MEMBERS]
         # XMP (ISO 16684-1, xmpMM:OriginalDocumentID): saving to another format
         # gives the new file its own DocumentID, and OriginalDocumentID keeps the
@@ -715,7 +721,7 @@ def exits_with(fn, needle: str) -> bool:
     return False
 
 
-SEOR_TAGS = ("seo, search-engine-optimization, metapackage,\n"
+RSEO_TAGS = ("seo, search-engine-optimization, metapackage,\n"
              "    url-parsing, idna, public-suffix-list, ip-address, xml-sitemap, pagerank,\n"
              "    robots-txt")
 
@@ -749,15 +755,15 @@ def self_test() -> int:
     expect("missing field refused", exits_with(lambda: kw("rurl", None), f"no {KEYWORD_FIELD}"))
     expect("empty field refused", exits_with(lambda: kw("rurl", " , "), f"no {KEYWORD_FIELD}"))
     # The SEO rule: one way, case-insensitive.
-    expect("seo on seor", "seo" in kw("seor", "seo, metapackage"))
+    expect("seo on rseo", "seo" in kw("rseo", "seo, metapackage"))
     expect("member without seo", kw("rurl", "url") == [*KEYWORD_PREFIX, "url"])
     expect("member with seo", "seo" in kw("pagerankr", "pagerank, seo"))
     expect("ssrfr is a member", "seo" in kw("ssrfr", "ssrf, seo"))
-    # No fleet package is outside seor any more, so a made-up name stands in.
+    # No fleet package is outside rseo any more, so a made-up name stands in.
     for tag in ("seo", "SEO", "Seo"):
         expect(f"{tag} on a non-member refused",
                exits_with(lambda: kw("notamember", f"x, {tag}"),
-                          f"{tag!r}, but notamember is neither seor nor a seor member"))
+                          f"{tag!r}, but notamember is neither rseo nor an rseo member"))
     expect("a tag merely containing seo", "technical-seo" in kw("notamember", "x, technical-seo"))
 
     # Keyword output, read back from rendered files.
@@ -767,12 +773,12 @@ def self_test() -> int:
         root = Path(tmp)
         figures = root / "man" / "figures"
         figures.mkdir(parents=True)
-        (root / "DESCRIPTION").write_text(description("seor", SEOR_TAGS), encoding="utf-8")
+        (root / "DESCRIPTION").write_text(description("rseo", RSEO_TAGS), encoding="utf-8")
         (figures / "logo.svg").write_text(TEST_SVG, encoding="utf-8")
         (figures / "logo.png").write_bytes(test_png())
         expect("default DESCRIPTION", default_description(figures) == (root / "DESCRIPTION").resolve())
         expect("no DESCRIPTION refused", exits_with(lambda: read_description(root / "nowhere"), "no DESCRIPTION"))
-        f = Facts("seor", read_description(default_description(figures)))
+        f = Facts("rseo", read_description(default_description(figures)))
         svg = finalize(f, "logo.svg", (figures / "logo.svg").read_bytes(), "logo.svg")
         png = finalize(f, "logo.png", (figures / "logo.png").read_bytes(), "logo.png")
         expect("SVG dc:subject (RDF and XMP)", read_svg_subjects(svg.decode("utf-8")) == [want, want])
@@ -782,10 +788,10 @@ def self_test() -> int:
 
     # check_logos(), the fleet checker's --check on files in memory: its
     # verdict is finalize()'s, and its messages name files from the root.
-    desc = description("seor", SEOR_TAGS)
+    desc = description("rseo", RSEO_TAGS)
     stale = {"logo.svg": TEST_SVG.encode("utf-8"), "logo.png": test_png()}
 
-    def judge(files: dict[str, bytes], text: bytes | str = desc, pkg: str = "seor"):
+    def judge(files: dict[str, bytes], text: bytes | str = desc, pkg: str = "rseo"):
         return check_logos(pkg, text, files)
 
     expect("check_logos: drift is what finalize writes", judge(stale) == ({"logo.svg": svg, "logo.png": png}, {}))
@@ -822,7 +828,7 @@ def self_test() -> int:
            exits_with(lambda: judge(stale, desc.encode("utf-8") + b"Note: caf\xe9\n"),
                       "logo-metadata: DESCRIPTION is not UTF-8;"))
     expect("check_logos: a DESCRIPTION it refuses",
-           exits_with(lambda: judge(stale, description("seor", "seo, 東京")),
+           exits_with(lambda: judge(stale, description("rseo", "seo, 東京")),
                       "logo-metadata: DESCRIPTION: the tag '東京' is not Latin-1"))
 
     # check_logos() is pure: it creates, writes and removes no file or
@@ -847,7 +853,7 @@ def self_test() -> int:
         _check_logos.cache_clear()
         judge(stale)
         judge(dict(stale, **{"logo.png": b"x\n"}))
-        exits_with(lambda: judge(stale, description("seor", "seo, 東京")), "Latin-1")
+        exits_with(lambda: judge(stale, description("rseo", "seo, 東京")), "Latin-1")
     finally:
         watching[0] = False
     expect(f"check_logos creates no files ({'; '.join(touched)})", not touched)

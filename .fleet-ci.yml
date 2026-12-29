@@ -43,7 +43,7 @@ docs_gates:
 host_gates:
   - python3 scripts/check-citation.py
   - python3 scripts/check-bugreports.py
-  - python3 scripts/logo-metadata.py --check seor man/figures
+  - python3 scripts/logo-metadata.py --check rseo man/figures
 
 # T1, in the container after the dependency install, each run whatever the
 # others report. The former pre-push chain bar R CMD check (the gate's own),

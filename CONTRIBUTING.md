@@ -45,12 +45,9 @@ roxygen2 regenerates), URL, README, NEWS-heading, citation, BugReports and
 logo-metadata checks, then `R CMD check --as-cran` with the testthat suite,
 failing on any ERROR or WARNING.
 
-The gate's check runs with CRAN incoming feasibility off, and so does seor's
-`t2-ascran` in CI (`FLEET_INCOMING: "false"`). That step always reports an ERROR
-for seor, because CRAN takes its name for the archived `seoR`: a permanent, known
-state rather than a regression. While a member (sitemapr) is off CRAN, it warns
-about that too. Every other
-`--as-cran` check still runs. For the first CRAN submission, run the incoming
+The gate's check runs with CRAN incoming feasibility off, and so does rseo's
+`t2-ascran` in CI (`FLEET_INCOMING: "false"`). That step reports a WARNING while
+a member (sitemapr) is off CRAN. Every other `--as-cran` check still runs. For the first CRAN submission, run the incoming
 check separately (step 5 in the release deltas below). See
 [`design/ci.md`](https://gitlab.com/bart-turczynski/seor/-/blob/main/design/ci.md)
 for the tiers and what CI runs.

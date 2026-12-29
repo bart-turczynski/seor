@@ -1,5 +1,5 @@
-# The members of the seor suite. These are attached when a user runs
-# library(seor). Keep this list in sync with Imports: in DESCRIPTION.
+# The members of the rseo suite. These are attached when a user runs
+# library(rseo). Keep this list in sync with Imports: in DESCRIPTION.
 core <- c(
   "rurl", # URL parsing and manipulation
   "punycoder", # punycode / internationalized-domain conversion
@@ -11,7 +11,7 @@ core <- c(
   "ssrfr" # server-side request forgery guard for outbound requests
 )
 
-#' The member packages of the seor suite
+#' The member packages of the rseo suite
 #'
 #' @param include_optional Ignored. Every member is a hard dependency, so
 #'   there are no optional members left to include; the argument stays so
@@ -20,16 +20,16 @@ core <- c(
 #' @return A character vector of package names.
 #'
 #' @examples
-#' seor_packages()
+#' rseo_packages()
 #'
 #' @export
-seor_packages <- function(include_optional = FALSE) {
+rseo_packages <- function(include_optional = FALSE) {
   core
 }
 
 # One import per member makes R load all eight, each at the version DESCRIPTION
 # asks for, before .onAttach() runs. A member that is missing, broken or too
-# old therefore stops library(seor) before anything is attached. tidyverse
+# old therefore stops library(rseo) before anything is attached. tidyverse
 # loads its members only while it attaches them.
 #' @importFrom pagerankr pagerank
 #' @importFrom pslr public_suffix
@@ -48,20 +48,20 @@ greeters <- "punycoder"
 
 .onAttach <- function(libname, pkgname) {
   # When .onAttach() fails, R detaches whatever is second on the search path
-  # and takes it to be seor. So take off again what was added on top of seor:
-  # otherwise seor stays attached, and the next library(seor) does nothing and
+  # and takes it to be rseo. So take off again what was added on top of rseo:
+  # otherwise rseo stays attached, and the next library(rseo) does nothing and
   # reports nothing.
   before <- search()
   attached <- FALSE
   on.exit(if (!attached) detach_all(setdiff(search(), before)))
 
   lapply(core[!is_attached(core)], attach_member)
-  packageStartupMessage(seor_attach_message(core))
+  packageStartupMessage(rseo_attach_message(core))
   # The conflicted package makes every conflict an error, so a list is no use.
   if (!is_attached("conflicted")) {
-    conflicts <- seor_conflicts()
+    conflicts <- rseo_conflicts()
     if (length(conflicts) > 0L) {
-      packageStartupMessage(seor_conflict_message(conflicts))
+      packageStartupMessage(rseo_conflict_message(conflicts))
     }
   }
   attached <- TRUE
@@ -98,12 +98,12 @@ detach_all <- function(entries) {
 }
 
 # Build the tidyverse-style attach banner: one line per member with its version.
-seor_attach_message <- function(pkgs) {
+rseo_attach_message <- function(pkgs) {
   versions <- vapply(
     pkgs,
     function(p) as.character(packageVersion(p)),
     character(1)
   )
   entries <- paste0("  v ", format(pkgs), " ", versions)
-  paste(c("-- Attaching seor packages --", entries), collapse = "\n")
+  paste(c("-- Attaching rseo packages --", entries), collapse = "\n")
 }

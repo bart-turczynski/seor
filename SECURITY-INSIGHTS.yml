@@ -11,7 +11,7 @@ header:
     review date it never had is the failure mode this file exists to avoid.
 
 project:
-  name: seor
+  name: rseo
   homepage: https://bart-turczynski.gitlab.io/seor/
   administrators:
     - name: Bart Turczynski
@@ -22,10 +22,10 @@ project:
     detailed-guide: https://bart-turczynski.gitlab.io/seor/reference/index.html
     release-process: https://gitlab.com/bart-turczynski/seor/-/blob/main/design/release-deltas.md
   repositories:
-    - name: seor
+    - name: rseo
       url: https://gitlab.com/bart-turczynski/seor
       comment: |
-        Sole repository for the seor package.
+        Sole repository for the rseo package.
   vulnerability-reporting:
     reports-accepted: true
     bug-bounty-available: false
@@ -62,7 +62,7 @@ repository:
     changelog: https://gitlab.com/bart-turczynski/seor/-/blob/main/NEWS.md
     automated-pipeline: false
     distribution-points:
-      - uri: https://CRAN.R-project.org/package=seor
+      - uri: https://CRAN.R-project.org/package=rseo
         comment: Canonical release channel (CRAN).
       - uri: https://gitlab.com/bart-turczynski/seor/-/releases
         comment: Tagged GitLab Releases mirroring each CRAN version.
@@ -114,6 +114,6 @@ repository:
           leaves test-security.R out (.fleet-ci.yml, exclude_tests).
           security-audit is the only job that calls OSS Index: the
           template drops the credentials in every other job of its own,
-          and seor's x-floor, which keeps them, runs the tests without
+          and rseo's x-floor, which keeps them, runs the tests without
           NOT_CRAN, so the audit skips in every other T2 leg that runs the
           suite (design/ci.md, "Gaps accepted").

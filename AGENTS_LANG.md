@@ -17,9 +17,9 @@ package dependencies, so they are not in `DESCRIPTION`.
   Its checks are listed in `.fleet-ci.yml`.
 
   Its `R CMD check --as-cran` runs with CRAN incoming feasibility off, and
-  seor's `t2-ascran` does too (`FLEET_INCOMING: "false"`), because that step
-  always ERRORs for seor: CRAN takes its name for the archived `seoR`. Every
-  other `--as-cran` check still runs. Do not turn it on to "fix" anything —
+  rseo's `t2-ascran` does too (`FLEET_INCOMING: "false"`), because that step
+  reports a WARNING while a member is off CRAN. Every other `--as-cran` check
+  still runs. The switch goes before the first CRAN submission, not earlier —
   see the comment in `.gitlab-ci.yml`.
 
 - When no R REPL is available, run snippets with `Rscript -e "..."`.

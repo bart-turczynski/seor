@@ -59,7 +59,7 @@ API) carry the same set, with the same image and link URLs.
 | 14 | license                        | always                                        |
 | 15 | dependencies (tinyverse)       | on CRAN                                       |
 | 16 | last commit                    | always                                        |
-| 17 | FOSSA license and security     | rurl, ssrfr and seor only                     |
+| 17 | FOSSA license and security     | rurl, ssrfr and rseo only                     |
 
 A package off CRAN shows the r-universe badge once, in slot 1, and none of
 slots 2, 3 or 15. On first CRAN acceptance, slot 1 becomes the three CRAN
@@ -127,7 +127,7 @@ and a real state:
 What the conditions rest on:
 
 - **Dependencies is CRAN-only.** tinyverse reads CRAN: it renders `unknown` for
-  robotstxtr, sitemapr and seor, and `1/1` for punycoder.
+  robotstxtr, sitemapr and rseo, and `1/1` for punycoder.
 - **CRAN checks is CRAN-only.** For robotstxtr the URL returns an HTML page,
   not an image.
 - **Latest release waits for a Release.** robotstxtr's renders
@@ -139,7 +139,7 @@ What the conditions rest on:
   the upload landed under `custom+62973/git+gitlab.com/bart-turczynski/rurl`,
   62973 being the account's FOSSA organization. The badge under that locator
   answers 200; the bare `git+gitlab.com/...` form answers 404. ssrfr's and
-  seor's projects appear when their first `fossa analyze` job uploads.
+  rseo's projects appear when their first `fossa analyze` job uploads.
 
 ## README contents
 
@@ -228,13 +228,14 @@ package includes that template.
   `error_on = "warning"`, CRAN incoming feasibility on. It sets
   `_R_CHECK_CRAN_INCOMING_` from `FLEET_INCOMING` and
   `_R_CHECK_CRAN_INCOMING_REMOTE_` from `FLEET_INCOMING_REMOTE`, both
-  template-owned, `"true"` by default. seor sets `FLEET_INCOMING="false"`, its
+  template-owned, `"true"` by default. rseo sets `FLEET_INCOMING="false"`, its
   named exception, and pslr sets `FLEET_INCOMING_REMOTE="false"`, its
   grandfathered remote suppression
   ([ADR 0004](adr/0004-cran-incoming-runs-everywhere-except-seor.md), both
-  carried forward by ADR 0012). On a `v*` tag ref `t2-ascran` tolerates
-  exactly one incoming note, the version already being on CRAN, and fails on
-  anything else; the template owns that tolerance.
+  carried forward by ADR 0012; rseo's ends before its first CRAN submission,
+  [ADR 0017](adr/0017-seor-becomes-rseo.md)). On a `v*` tag ref `t2-ascran`
+  tolerates exactly one incoming note, the version already being on CRAN, and
+  fails on anything else; the template owns that tolerance.
 - **`coverage`** has a `coverage:` regex for the badge, a cobertura
   `coverage_report` artifact for the diff annotations, and a failure below
   95% total coverage. The threshold is never lowered; a package under it adds
@@ -274,7 +275,7 @@ package includes that template.
 text and pads tables differently between versions, so `README.md` is
 byte-stable only under the pandoc that knit it, and the README drift gate is
 only as good as the pin (SEOR-egfbijyi). apt's pandoc on the CI images is
-3.1.3; it reported drift in seor's README that 3.10 does not write.
+3.1.3; it reported drift in rseo's README that 3.10 does not write.
 
 - The pin is the fleet-r image's pandoc: `ARG PANDOC_VERSION` in fleet-ci's
   `image/fleet-r/Dockerfile`, beside the sha256 digests (amd64, arm64) the
@@ -304,7 +305,7 @@ only as good as the pin (SEOR-egfbijyi). apt's pandoc on the CI images is
   also compares the installed roxygen2 with `Config/roxygen2/version`. It
   needs the R package yaml 2.2.1 or later, which rmarkdown and knitr already
   import, and stops in one line naming it when it is missing or older.
-  The script is vendored: every package carries seor's copy byte for byte,
+  The script is vendored: every package carries rseo's copy byte for byte,
   so a change to it is copied into each repository. Its reader of a
   `PANDOC_VERSION` pin in `.gitlab-ci.yml`
   ([ADR 0009](adr/0009-check-toolchain-reads-the-ci-pin-with-yaml.md),
@@ -350,7 +351,7 @@ the owner deletes it (SEOR-uldurjev).
     NEWS bullet. The floor leg tests that version.
   - Never declare a floor below what a dependency needs. A member's floor is
     at least the highest floor among its fleet dependencies (ssrfr imports
-    pslr; seor attaches every member), so seor's floor is the highest in the
+    pslr; rseo attaches every member), so rseo's floor is the highest in the
     fleet. Order the changes so that no member declares a floor its own
     dependencies cannot install on.
   - Old R needs dependency versions that still support it, from a dated Posit
@@ -361,7 +362,7 @@ the owner deletes it (SEOR-uldurjev).
 
 ### The audits, in `deep-check`
 
-`osv-audit` and `security-audit`, in seor's shape: each advisory reported needs
+`osv-audit` and `security-audit`, in rseo's shape: each advisory reported needs
 an explicit disposition row, and a row nobody reports any more fails
 (`tests/testthat/helper-security.R`, SEOR-fkvlzltx). The jobs run in T2, on
 the `deep-check` schedule, and in T3. The `dependency-audit` schedule that
@@ -378,7 +379,7 @@ argues only its own package's callers.
 
 The free plan allows five projects per account. Owner allocation, 2026-10-03:
 
-1. rurl, ssrfr and seor, each with a `fossa analyze` CI job and the slot-17
+1. rurl, ssrfr and rseo, each with a `fossa analyze` CI job and the slot-17
    badges. Under the tiers the job is `x-fossa`, in the T2 and T3 runs: the
    FOSSA project is refreshed weekly and at each release, not on each merge.
 2. Two slots held for the non-R repositories.
@@ -428,16 +429,16 @@ green. The check exports the commit being pushed (`PRE_COMMIT_TO_REF`, else
 tree. There it runs roxygen2 at exactly the version `Config/roxygen2/version`
 pins and fails, printing the diff, when `man/`, `NAMESPACE` or `DESCRIPTION`
 differ from what is committed. It runs the checkout's copy of the check, and
-seor's wrapper removes the export on every exit, signals included. CI runs it
+rseo's wrapper removes the export on every exit, signals included. CI runs it
 too, under the pinned roxygen2, in each package's own job: a `docs-drift` job
-in seor, rurl, pslr and ssrfr, the `gates` job in punycoder, pagerankr and
+in rseo, rurl, pslr and ssrfr, the `gates` job in punycoder, pagerankr and
 robotstxtr, `check:linux-release` in raddr and `check` in sitemapr
 (2026-10-05, SEOR-fhrisfpt, SEOR-yufxgcre; robotstxtr's and sitemapr's on the
 vendored script since 2026-10-06).
 
-The check is one script: seor's `scripts/check-docs-drift.R`, which every
+The check is one script: rseo's `scripts/check-docs-drift.R`, which every
 package vendors byte for byte at that path (SEOR-lyciowif). A fix goes into
-seor's copy and is copied out, never into a fork. Its one argument is the
+rseo's copy and is copied out, never into a fork. Its one argument is the
 package directory (default `.`), and it reads no environment variable of its
 own; where it runs, an export or a CI checkout used in place, is the caller's
 choice. It exits 0 in sync and 1 on drift, and refuses with an R error when
@@ -457,7 +458,7 @@ Also added: `news-terse`, the NEWS check (see "`NEWS.md` bullets" below).
 
 - `README.Rmd`, knitted into `README.md`.
 - `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`. `CONTRIBUTING.md` opens with
-  seor's two opening paragraphs, the package name swapped in: where to report
+  rseo's two opening paragraphs, the package name swapped in: where to report
   bugs, security issues privately per `SECURITY.md`, changes as GitLab merge
   requests (the GitHub copy is a read-only mirror), new code needs tests, a
   `NEWS.md` bullet per user-facing change, and the verify command must pass.
@@ -474,7 +475,7 @@ Also added: `news-terse`, the NEWS check (see "`NEWS.md` bullets" below).
   dependency scanning, renaming procedures, runbooks and design notes go to
   the package's `ARCHITECTURE.md` or `design/`. The package's CRAN release
   deltas go to `design/release-deltas.md`. Text that repeats a fleet document
-  in seor becomes a link to it. Move text when cutting a `CONTRIBUTING.md`;
+  in rseo becomes a link to it. Move text when cutting a `CONTRIBUTING.md`;
   never delete it.
 - `SECURITY.md`: ssrfr's, the package name swapped in (email
   `bartek@turczynski.pl`, or a confidential GitLab issue). The same text in
@@ -506,8 +507,8 @@ upgrade touches them. It is not a design log (SEOR-mjrpwnqz).
   `## Internal` section to hold them.
 
 The check is `scripts/check-news.py NEWS.md`, the `news-terse` pre-push hook.
-seor's copy is the reference that every package ports: it takes the path,
-and nothing in it is specific to seor. It refuses a top-level list item
+rseo's copy is the reference that every package ports: it takes the path,
+and nothing in it is specific to rseo. It refuses a top-level list item
 (bullet or numbered) that spans two source lines, runs past the word limit,
 ends in more than one reference, holds nothing but its reference, or opens
 on a housekeeping subject without naming a function, and it refuses any
@@ -560,7 +561,7 @@ under the owner `gitlab-bart-turczynski`. Researched 2026-10-04
   `logo-480.png` and `logo-print.svg`, stays outside the repositories.
   The files' metadata (every link, the screen-reader description "Logo of
   the <pkg> library for R, white text on a black background", and the
-  Dublin Core, XMP, IPTC, PLUS and EXIF fields) is written by seor's
+  Dublin Core, XMP, IPTC, PLUS and EXIF fields) is written by rseo's
   `scripts/logo-metadata.py` from one table, never by hand; `--check`
   reports drift (SEOR-eyfiidrv), and the fleet checker runs that same check
   on each package's `logo.svg` and `logo.png` (SEOR-seobtecv).
@@ -570,7 +571,7 @@ under the owner `gitlab-bart-turczynski`. Researched 2026-10-04
   the fixed prefix "R", "rstats", "R package", with duplicates dropped
   case-insensitively (SEOR-qoqmestu). A package without that field gets no
   logo metadata until it has one. The tag `seo`, in any case, belongs to
-  seor and its members only; the script refuses it on any other package.
+  rseo and its members only; the script refuses it on any other package.
   The README heading's `<img>` carries `alt="hex logo, white on black"`,
   without the package name. The `<img>` sits inside the `# <pkg>` heading,
   so its alt joins the heading's accessible name, which reads "<pkg> hex
@@ -602,7 +603,7 @@ The owner decided these on 2026-10-03 (SEOR-tahlljtx):
 ## Checking conformance
 
 `scripts/check-fleet-standard.py` (SEOR-myokihrl) tests packages against this
-file and prints a gap table per package. Run it from seor, with a Python that
+file and prints a gap table per package. Run it from rseo, with a Python that
 has PyYAML (`python3 -m pip install pyyaml==6.0.3`, the version the pre-push
 hook pins; ADR 0008). Without PyYAML it exits 2 with that hint:
 
@@ -649,11 +650,11 @@ else `FLEET_CI_DIR`), git and Ruby; a SHA the clone lacks is a gap (an
 unknown fleet-ci commit) and leaves the rest of that package's CI not
 judged. The self-test's CI and local-gate rows need the same, since they
 include a fixture fleet-ci; without them it fails unless
-`SEOR_SKIP_FLEET_CI_SELFTEST=1`, which skips those rows, loudly. Its content
-rows (badges, README, logo, files, `DESCRIPTION`, seor's own logos) need no
+`RSEO_SKIP_FLEET_CI_SELFTEST=1`, which skips those rows, loudly. Its content
+rows (badges, README, logo, files, `DESCRIPTION`, rseo's own logos) need no
 clone and run either way. A
-package's `scripts/check-toolchain.R` is not compared with seor's copy yet:
-seor's copy reads a package's pandoc pin from `.fleet-ci/toolchain`, which
+package's `scripts/check-toolchain.R` is not compared with rseo's copy yet:
+rseo's copy reads a package's pandoc pin from `.fleet-ci/toolchain`, which
 `bin/vendor` writes from fleet-ci v1.1.0 on, so the comparison waits on each
 package pinning v1.1.0 or later (SEOR-bkwtrvhh).
 
@@ -702,14 +703,14 @@ What it checks, section by section:
   job names, no fewer and no other; the switches and incoming settings as
   "Verification tiers" allows them (`FLEET_SANITIZERS` off only without
   `src/`, `FLEET_FLOOR` or `FLEET_MANUAL` off only with a Markdown file
-  naming it, `FLEET_MANUAL` never off on CRAN, `FLEET_INCOMING` off in seor
+  naming it, `FLEET_MANUAL` never off on CRAN, `FLEET_INCOMING` off in rseo
   alone and `FLEET_INCOMING_REMOTE` in pslr alone; `FLEET_LOCALE` or
   `FLEET_DEVEL` off is listed as not judged); with `FLEET_FLOOR` on,
   `FLEET_FLOOR_R`'s minor is the declared R floor. fleet-r's Dockerfile at
   the pinned SHA sets pandoc to 3.10. fleet-ci's `bin/rules-sim` at that SHA
   accepts the file, its invariants hold, and its contexts give ADR 0012's
   event table, coverage in `rurl-devel`'s pipeline included. `fossa analyze`
-  runs in an `x-*` job where FOSSA is allocated, and seor's disposition-row
+  runs in an `x-*` job where FOSSA is allocated, and rseo's disposition-row
   audit test files are there.
 - **Local gate.** fleet-ci's: `.fleet-ci.yml`, validated as above, lists
   `scripts/check-docs-drift.R` among the cheap gates and a URL check in a
@@ -721,12 +722,12 @@ What it checks, section by section:
   own `stages`, else `default_stages`, else every stage) that runs
   `scripts/check-news.py` on `NEWS.md`, in its `entry` and `args` or in an R
   or shell script it calls; the self-test alone does not count, and the port
-  is not compared with seor's copy. A pre-push hook, read the same way, runs
+  is not compared with rseo's copy. A pre-push hook, read the same way, runs
   `scripts/check-toolchain.R`, not only its self-test.
   `.pre-commit-config.yaml` has no
   `verify` hook and no hook running `.fleet-ci/gate`; `.Rbuildignore`
   excludes `.fleet-ci` and `.fleet-ci.yml`. `scripts/check-docs-drift.R` is
-  there and matches seor's copy (line endings aside); a missing copy is a
+  there and matches rseo's copy (line endings aside); a missing copy is a
   gap too.
 - **Schedules.** One active `deep-check` schedule (and pagerankr
   `rurl-devel`), on `main`, with `SCHEDULE_KIND` set on each schedule. A
@@ -737,5 +738,5 @@ URL check treats zero URLs or the `BugReports:` 404, how `security-audit`
 treats missing OSS Index credentials, the GitLab project badges, or employer
 names. Review those by hand. The pre-push hook runs `--self-test`, in an
 environment with the pinned PyYAML, whenever the script or an input of its
-self-test changes: `logo-metadata.py`, seor's logos and `DESCRIPTION`, and
+self-test changes: `logo-metadata.py`, rseo's logos and `DESCRIPTION`, and
 `check-docs-drift.R`.

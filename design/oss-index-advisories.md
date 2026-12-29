@@ -2,11 +2,11 @@
 
 The shared libcurl facts behind the fleet's OSS Index allow-list rows for the R
 package `curl`, recorded once (SEOR-syhraigk), and the OpenSSL facts behind
-seor's row for the R package `openssl` (#20). It is a living reference, not an
+rseo's row for the R package `openssl` (#20). It is a living reference, not an
 ADR or a spec: it changes when an advisory or R's curl changes.
 
 Each fleet repository's `tests/testthat/helper-security.R` cites a section here
-by its anchor (`libcurl facts: seor design/oss-index-advisories.md#cve-…`).
+by its anchor (`libcurl facts: rseo design/oss-index-advisories.md#cve-…`).
 What stays in the row:
 
 - its own `id`, `package`, `version_seen` and `review` fields, which the
@@ -26,16 +26,16 @@ carries an optional field, `reported_from`: the first version of the package it
 is reported on. Below that version the row is left out before rules A and B
 run, so it is neither stale nor an excuse there; from it on it is an ordinary
 row. Set it only from a measurement on both sides of the boundary. ssrfr has
-had it since 2026-12-13 (SSRF-oovzvmsz), and sitemapr and seor take it from
+had it since 2026-12-13 (SSRF-oovzvmsz), and sitemapr and rseo take it from
 there (SITE-ttfaegim, SEOR-oeegnaak).
 
 A row may also carry `reported_until`: the last version of the package it is
 reported on. Above that version the row is left out too, so a library past
 the boundary does not fail it as stale while another place still audits a
-version inside it. Same measurement rule. seor added it for CVE-2026-77696
+version inside it. Same measurement rule. rseo added it for CVE-2026-77696
 (#20), which Sonatype reports on one openssl version only.
 
-The shared review date is 2027-03-01: seor renewed its rows to it on
+The shared review date is 2027-03-01: rseo renewed its rows to it on
 2026-12-01 (SEOR-tlbsijdr), and ssrfr, sitemapr and robotstxtr on 2026-12-02
 (SEOR-evkkeznp). The review re-reads
 this file once, then each repository's rows only where its own callers
@@ -75,7 +75,7 @@ own.
   without naming the two); on Linux, and in a build from source, it is the
   system's. So a row is OSS Index's attribution, and each row argues
   reachability.
-- `version_seen` is 8.3.0 on every row in ssrfr, sitemapr and seor
+- `version_seen` is 8.3.0 on every row in ssrfr, sitemapr and rseo
   (2026-12-13), after a re-read against curl 8.3.0. robotstxtr's rows are
   tracked in its own repository.
 
@@ -213,7 +213,7 @@ own.
   the options it never sets (`R/transport.R`).
 - **Re-check:** that `hstswritefunction` stays unsupported, and each caller
   for `hsts` options and hooks that let its own callers set them.
-- **Review:** 2027-03-01. seor, ssrfr, sitemapr and robotstxtr each cite
+- **Review:** 2027-03-01. rseo, ssrfr, sitemapr and robotstxtr each cite
   this section (2026-12-02). No caller lets its own callers set `hsts`.
   sitemapr once did, through a `request_policy()` `tls` list and a prepare
   hook; it now fetches only through ssrfr, and `request_policy()` takes no
@@ -273,7 +273,7 @@ This section is about the R package `openssl`, not curl (seor #20).
   3.0.17, 3.0.18, 3.0.19, 3.0.20, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.4.5, 3.5.0,
   3.5.4, 3.5.8, 3.5.9, 3.6.0, 3.6.2 and 4.0.0 are not. The record carries no
   version range. This is a match on the exact version string "3.0.0", which
-  R openssl reached on CRAN, so seor's row carries `reported_from = "3.0.0"`
+  R openssl reached on CRAN, so rseo's row carries `reported_from = "3.0.0"`
   and `reported_until = "3.0.0"`.
 - **What runs:** the C library the package links. CRAN's macOS binaries of R
   openssl 2.4.2 and 3.0.0 both report "OpenSSL 3.5.4 30 Sep 2025" from
@@ -287,13 +287,13 @@ This section is about the R package `openssl`, not curl (seor #20).
   `R/` and `src/` name no SM2 or SM3, `ec_keygen()` offers only P-256, P-384
   and P-521, and its key-type dispatch (`src/keys.c`) errors on any type but
   rsa, dsa, ecdsa, x25519, ed25519, ML-DSA and ML-KEM.
-- **seor's route:** robotstxtr 0.3.1 (CRAN) imports httr2, which imports
+- **rseo's route:** robotstxtr 0.3.1 (CRAN) imports httr2, which imports
   openssl. httr2 1.3.0 calls openssl only for `sha256()`, `base64_encode()`,
   `base64_decode()`, `rand_bytes()` and `aes_ctr_*()`, and signs nothing.
   robotstxtr 0.3.1 uses none of httr2's auth helpers. robotstxtr's own
   audit reads its development DESCRIPTION, whose Imports (punycoder, rurl,
   ssrfr) no longer include httr2. So no other fleet repository has openssl in
-  its audited closure (2026-12-21), and seor holds the only row.
+  its audited closure (2026-12-21), and rseo holds the only row.
 - **Re-check:** that Sonatype still flags only 3.0.0. Delete the row once no
   audited library (a developer's, CI's snapshot) holds openssl 3.0.0, or
   when robotstxtr's next CRAN release drops httr2, where rule B fails it.

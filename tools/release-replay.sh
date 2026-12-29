@@ -171,7 +171,7 @@ check_env() { # tarball, R_LIBS
     if (length(bad)) cat("not in the step:", bad, "\n")
     if (length(old)) cat("too old:", toString(old), "\n")
     if (length(c(bad, old))) quit(status = 1)' \
-    "$1" "$main_pkgs seor" "$dir/pk"
+    "$1" "$main_pkgs rseo" "$dir/pk"
 }
 
 one() { # a row of the steps file

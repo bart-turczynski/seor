@@ -1,6 +1,6 @@
 # Stuck-pending runbook
 
-CI for seor and its members runs on self-hosted Docker runners on the
+CI for rseo and its members runs on self-hosted Docker runners on the
 maintainer's Mac, not on GitLab.com shared runners. When the Mac sleeps, or
 `gitlab-runner` or Docker stops, jobs sit in `pending` and eventually fail
 with `failure_reason: stuck_pending_no_matching_runners`, `runner: None` and

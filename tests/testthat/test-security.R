@@ -15,14 +15,14 @@
 # + `Imports` + `Suggests`, and `Suggests` drags in the recursive dependency
 # trees of the dev tooling -- including oysteR's own, which reaches `curl`
 # through httr. So the gate was failing on a vulnerability in the auditor
-# rather than in anything a user of seor installs.
+# rather than in anything a user of rseo installs.
 #
 # Measured 2026-09-10, same machine and credentials:
 #
 #     fields = Depends+Imports             12 packages audited, clean
 #     fields = Depends+Imports+Suggests    87 packages audited, reports curl
 #
-# At that measurement `curl` was absent from seor's hard dependency tree. The
+# At that measurement `curl` was absent from rseo's hard dependency tree. The
 # two flagged advisories -- CVE-2026-18924 (CWE-416 use-after-free, CVSS 9.1)
 # and CVE-2026-3783 (CWE-522 insufficiently protected credentials, CVSS 6.9) --
 # both name libcurl ranges that include CRAN's current `curl` 8.0.0, so no
@@ -47,7 +47,7 @@
 # That is right: a developer without OSS Index credentials is not a security
 # regression.
 #
-# In the ONE place that exists to run this audit, it is not right. seor's
+# In the ONE place that exists to run this audit, it is not right. rseo's
 # `security-audit` CI job had no credentials (measured 2026-09-11: the GitLab
 # project carries zero CI/CD variables), so `skip_if()` fired, the job reported
 # success, and nothing had been audited -- the failure `PUNY-rsxtbbln` records
@@ -114,7 +114,7 @@ test_that("hard dependencies report only allow-listed OSS Index advisories", {
   }
 
   audit <- guide_audit_description(
-    dirname(system.file("DESCRIPTION", package = "seor")),
+    dirname(system.file("DESCRIPTION", package = "rseo")),
     fields = c("Depends", "Imports"),
     repos = c(CRAN = "https://cran.rstudio.com")
   )

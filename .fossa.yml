@@ -1,4 +1,4 @@
-# .fossa.yml: FOSSA CLI configuration for seor.
+# .fossa.yml: FOSSA CLI configuration for rseo.
 #
 # Pins the project id so `fossa analyze` keys the FOSSA project as
 # `git+gitlab.com/bart-turczynski/seor`, the form design/fleet-standard.md's
@@ -10,7 +10,7 @@ version: 3
 
 project:
   id: git+gitlab.com/bart-turczynski/seor
-  name: seor
+  name: rseo
 
 paths:
   exclude:
