@@ -15,7 +15,7 @@ Description: The 'rseo' suite bundles a set of focused R packages for search
     metapackage.
 URL: https://bart-turczynski.gitlab.io/seor/,
     https://gitlab.com/bart-turczynski/seor,
-    https://bart-turczynski.r-universe.dev/seor
+    https://bart-turczynski.r-universe.dev/rseo
 BugReports: https://gitlab.com/bart-turczynski/seor/-/work_items
 X-schema.org-keywords: seo, search-engine-optimization, metapackage,
     url-parsing, idna, public-suffix-list, ip-address, xml-sitemap, pagerank,
