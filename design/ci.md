@@ -197,10 +197,6 @@ would inherit it.
   waits on every `check` job; if either fails, the site is not deployed.
   The recovery is a `PAGES=1` web pipeline on the tag, which runs `pages`
   alone.
-- **The audits have no no-skip or zero-result guard** (SEOR-hpodlopi): an
-  `osv-audit` or `security-audit` run that skips its test, or audits
-  nothing, passes green. This stays until fleet-ci fixes it and rseo
-  re-pins.
 - **Pandoc** comes from the fleet image (`.fleet-ci/toolchain`, 3.10), which
   reproduces the committed `README.md`. `scripts/check-toolchain.R` checks a
   local pandoc against it, so a local `build_readme()` writes what the gate
