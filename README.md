@@ -12,7 +12,7 @@
      created by the first `fossa analyze` run on main. Setup for OpenSSF Best
      Practices: design/badges.md. -->
 
-[![r-universe](https://bart-turczynski.r-universe.dev/seor/badges/version)](https://bart-turczynski.r-universe.dev/seor)
+[![r-universe](https://bart-turczynski.r-universe.dev/rseo/badges/version)](https://bart-turczynski.r-universe.dev/rseo)
 [![Pipeline](https://gitlab.com/bart-turczynski/seor/badges/main/pipeline.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)
 [![Coverage](https://gitlab.com/bart-turczynski/seor/badges/main/coverage.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)
 [![Docs](https://img.shields.io/website?url=https%3A%2F%2Fbart-turczynski.gitlab.io%2Fseor%2F&label=docs&logo=gitlab&logoColor=white&up_message=pkgdown&up_color=1f75cb)](https://bart-turczynski.gitlab.io/seor/)

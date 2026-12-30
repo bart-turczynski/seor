@@ -21,7 +21,7 @@
 <dc:relation>https://gitlab.com/bart-turczynski/seor</dc:relation>
 <dc:relation>https://github.com/bart-turczynski/seor</dc:relation>
 <dc:relation>https://CRAN.R-project.org/package=rseo</dc:relation>
-<dc:relation>https://bart-turczynski.r-universe.dev/seor</dc:relation>
+<dc:relation>https://bart-turczynski.r-universe.dev/rseo</dc:relation>
 <dc:relation>https://bart-turczynski.gitlab.io/seor/</dc:relation>
 <dc:relation>https://doi.org/10.5281/zenodo.23136687</dc:relation>
 <dc:subject><rdf:Bag><rdf:li>R</rdf:li><rdf:li>rstats</rdf:li><rdf:li>R package</rdf:li><rdf:li>seo</rdf:li><rdf:li>search-engine-optimization</rdf:li><rdf:li>metapackage</rdf:li><rdf:li>url-parsing</rdf:li><rdf:li>idna</rdf:li><rdf:li>public-suffix-list</rdf:li><rdf:li>ip-address</rdf:li><rdf:li>xml-sitemap</rdf:li><rdf:li>pagerank</rdf:li><rdf:li>robots-txt</rdf:li></rdf:Bag></dc:subject>
@@ -57,7 +57,7 @@
 <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">&#169; 2026 Bart Turczynski. MIT License.</rdf:li></rdf:Alt></dc:rights>
 <dc:subject><rdf:Bag><rdf:li>R</rdf:li><rdf:li>rstats</rdf:li><rdf:li>R package</rdf:li><rdf:li>seo</rdf:li><rdf:li>search-engine-optimization</rdf:li><rdf:li>metapackage</rdf:li><rdf:li>url-parsing</rdf:li><rdf:li>idna</rdf:li><rdf:li>public-suffix-list</rdf:li><rdf:li>ip-address</rdf:li><rdf:li>xml-sitemap</rdf:li><rdf:li>pagerank</rdf:li><rdf:li>robots-txt</rdf:li></rdf:Bag></dc:subject>
 <dc:source>https://gitlab.com/bart-turczynski/seor</dc:source>
-<dc:relation><rdf:Bag><rdf:li>https://gitlab.com/bart-turczynski/seor</rdf:li><rdf:li>https://github.com/bart-turczynski/seor</rdf:li><rdf:li>https://CRAN.R-project.org/package=rseo</rdf:li><rdf:li>https://bart-turczynski.r-universe.dev/seor</rdf:li><rdf:li>https://bart-turczynski.gitlab.io/seor/</rdf:li><rdf:li>https://doi.org/10.5281/zenodo.23136687</rdf:li></rdf:Bag></dc:relation>
+<dc:relation><rdf:Bag><rdf:li>https://gitlab.com/bart-turczynski/seor</rdf:li><rdf:li>https://github.com/bart-turczynski/seor</rdf:li><rdf:li>https://CRAN.R-project.org/package=rseo</rdf:li><rdf:li>https://bart-turczynski.r-universe.dev/rseo</rdf:li><rdf:li>https://bart-turczynski.gitlab.io/seor/</rdf:li><rdf:li>https://doi.org/10.5281/zenodo.23136687</rdf:li></rdf:Bag></dc:relation>
 <dc:identifier>rseo</dc:identifier>
 <dc:format>image/svg+xml</dc:format>
 <dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language>
@@ -69,14 +69,14 @@
 <xmp:CreatorTool>Claude Design</xmp:CreatorTool>
 <xmp:Label>rseo fleet</xmp:Label>
 <xmp:Nickname>rseo logo</xmp:Nickname>
-<xmp:Identifier><rdf:Bag><rdf:li>https://gitlab.com/bart-turczynski/seor/-/raw/main/man/figures/logo.svg</rdf:li><rdf:li>https://gitlab.com/bart-turczynski/seor</rdf:li><rdf:li>https://github.com/bart-turczynski/seor</rdf:li><rdf:li>https://CRAN.R-project.org/package=rseo</rdf:li><rdf:li>https://bart-turczynski.r-universe.dev/seor</rdf:li><rdf:li>https://bart-turczynski.gitlab.io/seor/</rdf:li><rdf:li>https://doi.org/10.5281/zenodo.23136687</rdf:li></rdf:Bag></xmp:Identifier>
+<xmp:Identifier><rdf:Bag><rdf:li>https://gitlab.com/bart-turczynski/seor/-/raw/main/man/figures/logo.svg</rdf:li><rdf:li>https://gitlab.com/bart-turczynski/seor</rdf:li><rdf:li>https://github.com/bart-turczynski/seor</rdf:li><rdf:li>https://CRAN.R-project.org/package=rseo</rdf:li><rdf:li>https://bart-turczynski.r-universe.dev/rseo</rdf:li><rdf:li>https://bart-turczynski.gitlab.io/seor/</rdf:li><rdf:li>https://doi.org/10.5281/zenodo.23136687</rdf:li></rdf:Bag></xmp:Identifier>
 <xmpRights:Marked>True</xmpRights:Marked>
 <xmpRights:WebStatement>https://opensource.org/license/mit</xmpRights:WebStatement>
 <xmpRights:UsageTerms><rdf:Alt><rdf:li xml:lang="x-default">Licensed under the MIT License: https://opensource.org/license/mit</rdf:li></rdf:Alt></xmpRights:UsageTerms>
 <xmpRights:Owner><rdf:Bag><rdf:li>Bart Turczynski</rdf:li></rdf:Bag></xmpRights:Owner>
 <xmpMM:DocumentID>uuid:a6215a54-f899-5a90-81ce-a25b83d66733</xmpMM:DocumentID>
 <xmpMM:OriginalDocumentID>uuid:a6215a54-f899-5a90-81ce-a25b83d66733</xmpMM:OriginalDocumentID>
-<xmpMM:InstanceID>uuid:64306f46-a000-5c20-aef3-988dcf08910b</xmpMM:InstanceID>
+<xmpMM:InstanceID>uuid:7f582ea7-a377-56e3-ad5e-4a7247999d1e</xmpMM:InstanceID>
 <photoshop:Headline>rseo: SEO library for R</photoshop:Headline>
 <photoshop:Credit>Bart Turczynski</photoshop:Credit>
 <photoshop:Source>Bart Turczynski</photoshop:Source>

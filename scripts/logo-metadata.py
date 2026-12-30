@@ -108,8 +108,9 @@ PACKAGES = {
     "ssrfr": ("SSRF protection library for R", None),
 }
 HUB = "rseo"
-# The name a package has in its addresses, where that differs. rseo's projects
-# are renamed in a step of their own (ADR 0017); this goes with that step.
+# The name a package has in its GitLab, GitHub and site addresses, where that
+# differs. rseo's projects are renamed in a step of their own (ADR 0017); this
+# goes with that step. r-universe already uses the package's name.
 ADDRESS_NAMES = {"rseo": "seor"}
 REPO_FILES = ("logo.svg", "logo.png")
 # rseo's members: the members in its DESCRIPTION Imports (ARCHITECTURE.md).
@@ -231,7 +232,7 @@ class Facts:
         self.gitlab = f"https://gitlab.com/{NAMESPACE}/{address}"
         self.github = f"https://github.com/{NAMESPACE}/{address}"
         self.cran = f"https://CRAN.R-project.org/package={pkg}"
-        self.runiverse = f"https://{NAMESPACE}.r-universe.dev/{address}"
+        self.runiverse = f"https://{NAMESPACE}.r-universe.dev/{pkg}"
         self.site = f"https://{NAMESPACE}.gitlab.io/{address}/"
         self.doi = f"https://doi.org/{doi}" if doi else None
         self.sources = [self.gitlab, self.github, self.cran]
