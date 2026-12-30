@@ -65,11 +65,9 @@ variables:
 #   vignettes and no manual here), plus floor-check's own: on R 4.1 every
 #   dependency builds from source, igraph among them (libglpk-dev, libgmp-dev,
 #   libxml2-dev), and punycoder's configure looks for libidn2 with pkg-config.
-# - Only what the check needs is installed: the members, the test Suggests and
-#   rcmdcheck. rosv serves the OSV audit, whose test skips without it, so
-#   _R_CHECK_FORCE_SUGGESTS_=false lets --as-cran report it as a NOTE
-#   instead of stopping. The OSS Index audit's client needs curl (a hard
-#   dependency through ssrfr) and jsonlite (through rmarkdown).
+# - Only what the check needs is installed: the members, every Suggests package
+#   and rcmdcheck. _R_CHECK_FORCE_SUGGESTS_=false lets a missing Suggests
+#   package be a NOTE instead of stopping the check.
 # - Vignettes are neither built nor checked, and there is no manual, as in
 #   punycoder: the vignette attaches the same members the tests do.
 # - The check is --as-cran with CRAN incoming off (ADR 0004; and on a v* tag

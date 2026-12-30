@@ -42,8 +42,8 @@
 #
 # WHERE THIS RUNS, AND WHY THE PRECONDITIONS ARE NOT ALWAYS SKIPS.
 #
-# Everywhere ordinary -- a local `testthat::test_local()`, a plain
-# `R CMD check --as-cran` -- a missing precondition is a skip.
+# Everywhere ordinary, such as a local `testthat::test_local()`, a missing
+# precondition is a skip.
 # That is right: a developer without OSS Index credentials is not a security
 # regression.
 #
@@ -60,12 +60,12 @@
 # (which `.gitlab-ci.yml` includes) and nowhere else, so no other context
 # changes behavior.
 #
-# NOTE ON THE LOCAL GATE. `.fleet-ci.yml`'s `exclude_tests` drops this file
-# from the T1 gate, whose R CMD check runs with NOT_CRAN=true and fails on a
-# skip it does not allow: a developer without credentials would otherwise be
-# blocked, and this audit is the scheduled `security-audit` job's to run. The
-# offline allow-list tests are in test-security-allowlist.R, which the gate
-# does run.
+# NOTE ON THE LOCAL GATE. This file is not in the built package
+# (`.Rbuildignore`), so no R CMD check runs it, and `.fleet-ci.yml`'s
+# `exclude_tests` drops it from the T1 gate: it needs credentials that a
+# developer may lack, and it is the scheduled `security-audit` job's to run.
+# The gate runs the offline allow-list tests, test-security-allowlist.R,
+# through scripts/check-audit-tests.R.
 
 test_that("hard dependencies report only allow-listed OSS Index advisories", {
   # The dedicated, credentialed audit job. A precondition it cannot meet is a

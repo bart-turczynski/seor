@@ -37,11 +37,8 @@ Imports:
     ssrfr (>= 1.1.0),
     utils
 Suggests:
-    curl,
-    jsonlite,
     knitr,
     rmarkdown,
-    rosv,
     testthat (>= 3.0.0)
 Remotes:
     gitlab::bart-turczynski/pagerankr@2ecce3d102ac3a154e65161f0bb3c0a1e62e1243,
