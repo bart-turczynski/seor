@@ -34,8 +34,13 @@ There are no aliases under the old names. The next version stays 0.2.0, and the
 Zenodo concept DOI stays the same.
 
 **The addresses change in a step of their own.** The GitLab project, the GitHub
-mirror, the site and r-universe get the new name only after the redirects from
-the old addresses are ready, and one commit then changes every address here.
+mirror and the site get the new name only after the redirects from the old
+addresses are ready, and one commit then changes those addresses here.
+
+**r-universe goes first.** Its entry must carry the name in `DESCRIPTION`, so
+the entry changes right after the name lands on `main`. The links to its page
+follow once it has built rseo: until then the new page answers 404, and the URL
+check fails on that.
 
 **History keeps the name seor:** NEWS entries up to 0.1.0, accepted ADRs, ticket
 IDs (`SEOR-…`), issue references (`seor#25`), recorded measurements, and the
