@@ -65,14 +65,14 @@ cheap_gates:
   - Rscript scripts/check-urls.R
   - sh scripts/check-readme-drift.sh
   - sh scripts/check-news-version.sh
+  # The audits' offline tests: .Rbuildignore keeps them out of R CMD check.
+  - Rscript scripts/check-audit-tests.R
 
-# The gate runs R CMD check with NOT_CRAN=true, so skip_on_cran() no longer
-# keeps these out of it. T2 runs both, as osv-audit and security-audit. The
-# OSV test needs no credentials, so every T2 leg that runs the suite with
-# NOT_CRAN=true runs it too (not t2-ascran or x-floor, which leave NOT_CRAN
-# unset). The OSS Index audit skips outside security-audit: the template
-# drops its credentials in every other job of its own, and x-floor, which
-# keeps them, leaves NOT_CRAN unset (design/ci.md, "Gaps accepted").
+# The live audits. .Rbuildignore keeps them out of the built package, so
+# R CMD check doesn't run them anywhere; T2 and T3 run each from the source
+# tree in its own job, osv-audit and security-audit (design/ci.md, "Gaps
+# accepted"). They stay listed here because the gate exports the source tree,
+# which has them.
 exclude_tests:
   - path: tests/testthat/test-osv.R
     why: queries osv.dev over the network; the osv-audit job runs it in T2

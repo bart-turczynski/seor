@@ -16,7 +16,7 @@ hook (lintr plus `R CMD check --as-cran`) with `docs-drift`, `check-urls` and
 | --- | --- | --- |
 | hygiene hooks | pre-commit, at commit and at push | `.pre-commit-config.yaml`. At commit: the whitespace fixers (`.fleet-ci/` excluded), the large-file, merge-conflict, YAML and case-conflict checks, Air and codespell. At push: codespell again, `check-design.py`, the NEWS-terseness and toolchain checks, the `fleet-ci-hook-installed` check (refuses the push when fleet-ci's hook is not installed), and each shared fleet script's offline self-test when that script changes (`check-fleet-standard.py`, `check-news.py`, `bestpractices-url.py`, `check-citation.py`, `check-bugreports.py`, `check-citation-nonr.py`, `logo-metadata.py`, `refresh-mirror-token.py`, `check-docs-drift.R`, `check-urls.R`), and the tests of `tools/pins.py` |
 | T0 | every push whose diff against `main` is docs-only (every path on the classifier's `DOCS_ALLOWLIST`, `.fleet-ci/classify`, minus `.fleet-ci.yml`'s `docs_exclude`), locally, the pre-push hook | the gate's docs tier, `.fleet-ci/gate` in the fleet image (`fleet-r`): spelling, the pkgdown destination check and `pkgdown::check_pkgdown()` |
-| T1 | every other push, locally, the pre-push hook | the gate's full tier: T0's checks, then lintr, docs drift (`scripts/check-docs-drift.R`), the URL check (`scripts/check-urls.R`), README drift (`scripts/check-readme-drift.sh`), the NEWS heading (`scripts/check-news-version.sh`), and one `R CMD check --as-cran --no-manual` (`NOT_CRAN=true`, incoming checks off) that fails on an ERROR, a WARNING, a failed test or a skip not on `allowed_skips`. Before the container step, the citation, BugReports, logo-metadata and pins (`tools/pins.py check --offline`) checks run on the host as `host_gates`, in a worktree of the pushed commit |
+| T1 | every other push, locally, the pre-push hook | the gate's full tier: T0's checks, then lintr, docs drift (`scripts/check-docs-drift.R`), the URL check (`scripts/check-urls.R`), README drift (`scripts/check-readme-drift.sh`), the NEWS heading (`scripts/check-news-version.sh`), the audits' offline tests (`scripts/check-audit-tests.R`), and one `R CMD check --as-cran --no-manual` (`NOT_CRAN=true`, incoming checks off) that fails on an ERROR, a WARNING, a failed test or a skip not on `allowed_skips`. Before the container step, the citation, BugReports, logo-metadata and pins (`tools/pins.py check --offline`) checks run on the host as `host_gates`, in a worktree of the pushed commit |
 | T2 | the weekly `deep-check` schedule; every T3 run | `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `x-floor` (R 4.1.3, in place of `t2-floor`), `t2-locale` (`R CMD check` under `LC_ALL=C`), `t2-ascran` (incoming off: `FLEET_INCOMING: "false"`), `coverage` (fails below 95%), `osv-audit`, `security-audit`, `citation-version`, `x-fossa` |
 | T3 | a `RELEASE=1` web pipeline on `main`; a `v*` tag | all of T2 plus `t3-manual` (the PDF manual); the tag, or `RELEASE=1` on a tag, adds `pages` |
 
@@ -135,24 +135,19 @@ would inherit it.
   (`FLEET_INCOMING_REMOTE`) is left at the template's default, which
   `_R_CHECK_CRAN_INCOMING_=false` makes moot. `scripts/check-urls.R` in T1
   is rseo's only URL check.
-- **The live OSS Index audit runs only in `security-audit`; the OSV audit
-  runs in every suite-running job with `NOT_CRAN=true`.** The T2 check
-  legs set `NOT_CRAN=true`, where the former `verify` left it unset, so
-  `skip_on_cran()` no longer keeps the network tests out. The template
-  drops `OSSINDEX_USER` and `OSSINDEX_TOKEN` in every job of its own
-  except `security-audit`, the one job that sets
-  `OSSINDEX_AUDIT_REQUIRED`, so `test-security.R`'s audit skips in
-  `t2-check-release`, `t2-check-oldrel`, `t2-check-devel`, `t2-locale`
-  and `t3-manual`. rseo's `x-floor` extends `.t2-job`, which drops
-  nothing, so it keeps the credentials, but its `rcmdcheck` call leaves
-  `NOT_CRAN` unset, so `skip_on_cran()` skips both audits there, as in
-  `t2-ascran`, which unsets `NOT_CRAN`. The audit calls OSS Index
-  (Sonatype Guide's compatibility endpoint, through `helper-guide.R`'s
-  client since SEOR-xrxmvpnd) only in `security-audit`. `test-osv.R`
-  needs no credentials and calls osv.dev in the five legs above and in
-  `osv-audit`, so an osv.dev outage turns them red; a Guide outage, an
-  HTTP 429 or a new OSS Index advisory turns `security-audit` red. None of
-  them is `allow_failure`, so on a `v*` tag either outage blocks `pages`.
+- **Each live audit runs in one job only, from the source tree:
+  `test-osv.R` in `osv-audit`, `test-security.R` in `security-audit`.**
+  `.Rbuildignore` keeps both files, their helpers and their offline tests out
+  of the built package, so no `R CMD check` leg runs them, whatever its
+  `NOT_CRAN` (until 2026-12-30 every leg with `NOT_CRAN=true` called osv.dev;
+  seor#31). `coverage` runs the suite from the source tree with `NOT_CRAN`
+  unset, so `skip_on_cran()` skips both there. An osv.dev outage or a new OSV
+  advisory therefore turns only `osv-audit` red, and a Sonatype Guide outage,
+  an HTTP 429 or a new OSS Index advisory only `security-audit`. Neither job
+  has `allow_failure`, so in a `v*` tag pipeline that runs the audits either
+  one blocks `pages`. Before a merge the gate runs the offline tests,
+  `test-guide.R` and `test-security-allowlist.R`, through
+  `scripts/check-audit-tests.R`.
 - **No server-side drift checks.** The former `verify`, `citation-version`,
   `gates` and `docs-drift` jobs ran lintr, `R CMD check`, the citation,
   BugReports, logo-metadata and NEWS-terseness checks with their self-tests,
@@ -202,10 +197,6 @@ would inherit it.
   waits on every `check` job; if either fails, the site is not deployed.
   The recovery is a `PAGES=1` web pipeline on the tag, which runs `pages`
   alone.
-- **The audits have no no-skip or zero-result guard** (SEOR-hpodlopi): an
-  `osv-audit` or `security-audit` run that skips its test, or audits
-  nothing, passes green. This stays until fleet-ci fixes it and rseo
-  re-pins.
 - **Pandoc** comes from the fleet image (`.fleet-ci/toolchain`, 3.10), which
   reproduces the committed `README.md`. `scripts/check-toolchain.R` checks a
   local pandoc against it, so a local `build_readme()` writes what the gate
