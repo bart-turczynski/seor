@@ -105,6 +105,15 @@ class BadgePagesTest(unittest.TestCase):
         )
         self.assertEqual(self.run_with(page, FILE)[0], 1)
 
+    def test_null_in_the_file_is_no_answer(self):
+        code, out = self.run_with(PAGE, {**FILE, "governance_status": None})
+        self.assertEqual(code, 0, out)
+
+    def test_what_the_site_works_out_is_not_compared(self):
+        for value in ["?", "Unmet"]:
+            file = {**FILE, "achieve_passing_status": value}
+            self.assertEqual(badge.differences(PAGE, file), [])
+
     def test_a_general_field_counts_only_if_the_file_has_it(self):
         self.assertEqual(badge.differences(PAGE, {**FILE, "name": "rurl"}), [])
         self.assertEqual(
@@ -140,7 +149,9 @@ class BadgePagesTest(unittest.TestCase):
             ("another number", {**PAGE, "id": 1}, FILE),
             ("no answers", {"id": 13394, "repo_url": PAGE["repo_url"]}, FILE),
             ("another project", {**PAGE, "repo_url": "https://x.org/pslr"}, FILE),
-            ("not a text", PAGE, {**FILE, "hardening_status": None}),
+            ("not a text", PAGE, {**FILE, "hardening_status": 3}),
+            ("two names", PAGE, {**FILE, "OSPS-AC-01.01_status": "Unmet"}),
+            ("twice", PAGE, b'{"test_status": "Met", "test_status": "Unmet"}'),
         ]:
             with self.subTest(name):
                 code, out = self.run_with(page, file)
@@ -162,6 +173,15 @@ class BadgePagesTest(unittest.TestCase):
             PAGE, FILE, "rurl@release/4.0.0", branch="release/4.0.0"
         )
         self.assertEqual(code, 0, out)
+
+    def test_one_request_per_page(self):
+        code, out = self.run_with(PAGE, FILE, "rurl", "rurl@main", "rurl@other")
+        self.assertEqual(code, 2)
+        self.assertEqual(self.asked.count(PAGE_URL), 1)
+        self.assertIn("1 equal, 0 different, 1 couldn't be read", out)
+        # A page that is down isn't asked for again either.
+        self.run_with(urllib.error.URLError("down"), FILE, "rurl", "rurl@other")
+        self.assertEqual(self.asked.count(PAGE_URL), 1)
 
     def test_names(self):
         self.assertEqual(badge.wanted("rseo"), ("seor", "main"))

@@ -68,10 +68,18 @@ def fetch(url):
         return response.read()
 
 
+def once(pairs):
+    """A JSON object; json.loads would keep the last of two equal names."""
+    found = dict(pairs)
+    if len(found) < len(pairs):
+        raise ValueError("a field is there twice")
+    return found
+
+
 def read(what, url):
     """The JSON object at `url`."""
     try:
-        found = json.loads(fetch(url))
+        found = json.loads(fetch(url), object_pairs_hook=once)
     # HTTPException is not an OSError; a page that is no JSON is a ValueError.
     except (OSError, ValueError, http.client.HTTPException) as error:
         raise Unreadable(f"{what}: {error} ({url})") from error
@@ -94,7 +102,7 @@ def read_page(repository):
 def read_file(repository, branch):
     path = f"{repository}/-/raw/{urllib.parse.quote(branch)}/.bestpractices.json"
     file = read("the file", f"{FILES}/{path}")
-    wrong = [name for name, value in file.items() if not isinstance(value, str)]
+    wrong = [name for name, value in file.items() if not isinstance(value, str | None)]
     if wrong:
         raise Unreadable(f"the file: not a text: {', '.join(wrong)}")
     return file
@@ -110,11 +118,13 @@ def answers(source):
         if name.endswith("_status") and type(value) is int:
             value = NUMBERS.get(value, value)
         if value is None:
-            continue
+            value = ""
         value = str(value).replace("\r\n", "\n").strip()
-        if value and not (name.endswith("_status") and value == "?"):
-            found[name] = value
-    return found
+        if value == "?" and name.endswith("_status"):
+            value = ""
+        if found.setdefault(name, value) != value:
+            raise Unreadable(f"two different answers for {name}")
+    return {name: value for name, value in found.items() if value}
 
 
 def differences(page, file):
@@ -123,13 +133,12 @@ def differences(page, file):
     names = list(ours) + [
         name
         for name in theirs
-        if name not in ours
-        and (name in file or (ANSWER.fullmatch(name) and name not in BY_SITE))
+        if name not in ours and (name in file or ANSWER.fullmatch(name))
     ]
     return [
         (name, theirs.get(name), ours.get(name))
         for name in names
-        if theirs.get(name) != ours.get(name)
+        if name not in BY_SITE and theirs.get(name) != ours.get(name)
     ]
 
 
@@ -149,13 +158,21 @@ def wanted(text):
 
 
 def compare(packages):
-    different, unread = 0, 0
-    for number, (repository, branch) in enumerate(packages):
-        if number:
-            time.sleep(PAUSE)
+    different, unread, pages = 0, 0, {}
+    for repository, branch in packages:
+        if repository not in pages:
+            if pages:
+                time.sleep(PAUSE)
+            try:
+                pages[repository] = read_page(repository)
+            except Unreadable as error:
+                pages[repository] = error
+        page = pages[repository]
         title = f"{repository} (project {PAGES[repository]}, file on {branch})"
         try:
-            found = differences(read_page(repository), read_file(repository, branch))
+            if isinstance(page, Unreadable):
+                raise page
+            found = differences(page, read_file(repository, branch))
         except Unreadable as error:
             unread += 1
             print(f"{title}: COULDN'T READ {error}", flush=True)
@@ -175,7 +192,7 @@ def main(argv):
     )
     parser.add_argument("package", nargs="*", type=wanted, metavar="PACKAGE[@BRANCH]")
     chosen = parser.parse_args(argv).package
-    return compare(chosen or [(name, "main") for name in PAGES])
+    return compare(list(dict.fromkeys(chosen)) or [(name, "main") for name in PAGES])
 
 
 if __name__ == "__main__":
