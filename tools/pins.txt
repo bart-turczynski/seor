@@ -1,0 +1,14 @@
+# What tools/pins.py can't see for itself. Two kinds of rows:
+#
+#   branch|<package>|<branch>|<why>
+#     This release branch is the one that goes out. Needed when two branches
+#     have the same version, or when a lower one is meant.
+#
+#   behind|<package>|<commit>|<tip>|<why>
+#     All pins to the package stay at <commit>, although its branch is at <tip>.
+#     Both are full commits. The row ends when the branch moves on: look again
+#     whether the reason still holds, then write the new tip here.
+#
+# One row of each kind per package. Take a row out when it is no longer needed.
+
+branch|pslr|release/1.3.0-final|release/1.3.0 is an earlier attempt from 26 December 2026; pslr!132 releases this one (seor#1)

@@ -165,6 +165,16 @@ repos:
         pass_filenames: false
         files: ^scripts/logo-metadata\.py$
         stages: [pre-push]
+      # pins.py checks and moves the packages' pins (seor#36). Its tests build
+      # throwaway git repositories and need no network. The gate runs
+      # `pins.py check --offline` (a host_gate in .fleet-ci.yml).
+      - id: pins-tests
+        name: tests of tools/pins.py
+        entry: python3 tools/test-pins.py
+        language: system
+        pass_filenames: false
+        files: ^tools/(test-)?pins\.py$
+        stages: [pre-push]
       # check-fleet-standard.py tests a fleet package against
       # design/fleet-standard.md and reads GitLab and the web, so the hook runs
       # only its offline self-test, and only when an input of it changes: the

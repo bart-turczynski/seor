@@ -201,10 +201,12 @@ member's line goes when CRAN has published that release.
 | `robotstxtr` | 0.4.0   | `9f93f594` |
 | `ssrfr`      | 1.1.0   | `3411897a` |
 
-`ssrfr`'s release commit is `89e1f1b4`, but `sitemapr` and `robotstxtr` pin
-`3411897a`, so rseo does too. The two install the same code: they differ only in
-CI settings, agent instructions and one test file. `rurl`'s and `robotstxtr`'s
-pins also have to equal `sitemapr`'s.
+`tools/pins.py check` says whether all pins fit together, here and in the
+members, and `tools/pins.py move` plans and writes their next commits
+([`design/release-checklist.md`](design/release-checklist.md), "The pins"). A
+pin that is behind its release branch on purpose has its reason in
+`tools/pins.txt`. The local gate checks only that `Remotes:` and this table
+agree.
 
 The weekly `x-floor` job doesn't use these pins: it installs every member from
 r-universe, which builds their default branches.

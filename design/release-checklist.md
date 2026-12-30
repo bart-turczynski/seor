@@ -17,6 +17,32 @@ Who runs each step:
   this specific release. Never unattended (owner decision D4, SEOR-zfnbbujk).
 - **agent**: an agent, as ordinary slice work through a merge request.
 
+## The pins
+
+Until CRAN has the new versions, the packages install each other from exact
+commits in `Remotes:`. `tools/pins.py`, in rseo's clone, checks and moves them
+for the whole fleet; its header has the rules. A pin belongs at the tip: the
+newest commit of the package's release branch while there is one, otherwise of
+`main`. A pin that stays behind needs a reason in `tools/pins.txt`.
+
+**agent** Run `tools/pins.py check` by hand, because it reads GitLab and turns
+red when any package moves. The gate runs only `check --offline`. Run it:
+
+- after a merge into a release branch, or a new release branch;
+- when every release branch is final, before the release replay (step 2) and the
+  checks on all systems;
+- right before each submission, and after step 13.
+
+To move the pins:
+
+1. `tools/pins.py move` prints the rounds and the checks to repeat, and writes
+   nothing.
+2. For each package of round 1, make a worktree from its release branch and run
+   `tools/pins.py move --write <package>=<worktree>`. Commit and land it there.
+3. Run `move` again: the next round now has its commits. rseo comes last, on
+   `main`; its release branch then takes in `main`.
+4. When `check` exits 0, repeat the printed checks.
+
 ## Before submission
 
 1. **agent** Check that the release is due and installable. CRAN asks for no
