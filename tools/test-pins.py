@@ -235,6 +235,14 @@ class PinsTest(unittest.TestCase):
         self.rows(f"behind|robotstxtr|{self.robotstxtr}|{tip}|no time")
         self.expect(["move"], 1, "robotstxtr is kept by", "don't fit: ssrfr")
 
+    def test_reason_that_keeps_a_released_commit(self):
+        out = self.commit("ssrfr", "1.0.0", branch="release/1.0.x")
+        self.git(self.clone("ssrfr"), "tag", "v1.0.0")
+        self.git(self.clone("ssrfr"), "push", "-q", "origin", "v1.0.0")
+        self.rows(f"behind|ssrfr|{out}|{self.ssrfr}|a slip")
+        for command in ("check", "move"):
+            self.expect([command], 1, f"{out[:8]} in tools/pins.txt is released")
+
     def test_kept_package_whose_branch_has_a_bad_pin(self):
         tip = self.commit("robotstxtr", "0.4.0", {"ssrfr": NOWHERE}, "release/0.4.0")
         self.rows(f"behind|robotstxtr|{self.robotstxtr}|{tip}|no time")
@@ -337,6 +345,11 @@ class PinsTest(unittest.TestCase):
         other = self.worktree("sitemapr", "release/0.1.0")
         self.expect(["move", "--write", f"robotstxtr={other}"], 1, "holds sitemapr")
         self.expect(["move", "--write"], 2, "--write needs")
+        # A link out of the worktree must not carry the write into a clone.
+        linked = self.worktree("robotstxtr", "release/0.4.0")
+        (linked / "DESCRIPTION").unlink()
+        (linked / "DESCRIPTION").symlink_to(clone / "DESCRIPTION")
+        self.expect(["move", "--write", f"robotstxtr={linked}"], 1, "is a symbolic link")
         self.assertEqual(self.git(clone, "status", "--porcelain"), "")
 
 

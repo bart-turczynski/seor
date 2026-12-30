@@ -277,6 +277,11 @@ class Fleet:
                 self.wrong.append(
                     f"{package}: {commit[:8]} in tools/pins.txt is on no branch or tag"
                 )
+            elif self.is_released(package, commit):
+                self.wrong.append(
+                    f"{package}: {commit[:8]} in tools/pins.txt is released: its pins go "
+                    "(release-checklist.md, step 13)"
+                )
             else:
                 self.target[package], self.kept[package] = commit, why
 
@@ -447,6 +452,8 @@ def write(fleet, moves, worktrees):
         waiting = sorted(set(pins) & waits)
         if top != path or own == common:
             refused.append(f"{path} is not a linked worktree")
+        elif any((path / x).is_symlink() for x in ("DESCRIPTION", "ARCHITECTURE.md")):
+            refused.append(f"{path}: DESCRIPTION or ARCHITECTURE.md is a symbolic link")
         elif field(text, "Package") not in names:
             refused.append(f"{path} holds {field(text, 'Package')}, not {package}")
         elif not any(
