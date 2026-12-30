@@ -33,12 +33,15 @@
 # `vulnerabilities` list column, the shape oysteR returned, so
 # oss_index_reported() in helper-security.R reads either.
 #
-# PORTING. This file is self-contained: copy it, and test-guide.R, verbatim
-# into another package's tests/testthat/, and call guide_audit_description()
-# where the package's test-security.R called oysteR::audit_description().
-# .Rbuildignore keeps both out of the built package, so Suggests need not
-# name `curl` and `jsonlite`: fleet-ci's audit jobs install rosv, which needs
-# both.
+# PORTING. To another package go: this file, test-guide.R,
+# fixtures/guide-component-report.json and scripts/check-audit-tests.R.
+# test-guide.R also needs oss_index_reported() from helper-security.R.
+# Call guide_audit_description() where the package's test-security.R called
+# oysteR::audit_description(). Copy the last block of .Rbuildignore too: it
+# keeps the audit files out of the built package, so Suggests need not name
+# `curl` and `jsonlite`. fleet-ci's audit jobs install rosv, which needs both.
+# scripts/check-audit-tests.R then has to run as a gate in .fleet-ci.yml,
+# because R CMD check no longer runs these tests.
 
 guide_component_report_url <-
   "https://api.guide.sonatype.com/api/v3/component-report"
