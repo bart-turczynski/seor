@@ -179,6 +179,33 @@ criterion marked Met without a link, or N/A where N/A is not allowed. Use
 propose the project description. rseo went from 30% to passing this way on
 2026-09-26 (SEOR-oaqnafzs).
 
+#### All packages at once
+
+`tools/badge-pages.py`, in rseo's clone, shows for every package where its page
+differs from the file on its `main`, at all badge levels. It needs no login and
+never saves. Exit 0 means equal, 1 different, 2 that something couldn't be read.
+
+```sh
+tools/badge-pages.py                            # every package with a page
+tools/badge-pages.py robotstxtr@release/0.4.0   # one, with the file on a branch
+```
+
+Saving is the maintainer's step. What the site offers for it (its documentation
+and code, read on 2026-12-30):
+
+| Way | Login | For us |
+|---|---|---|
+| Edit links that fill in the form ([automation proposals](https://github.com/coreinfrastructure/best-practices-badge/blob/main/docs/automation-proposals.md)) | in the browser, with GitHub or a local account that may edit the page; the site asks for it and then returns to the link | the way to go: `scripts/bestpractices-url.py` makes the links, and nothing is saved before the click on Save |
+| `.bestpractices.json` in the repository, read by the site | the same, to save | not for GitLab repositories (above) |
+| A request that changes the page (`PATCH`, [api.md](https://github.com/coreinfrastructure/best-practices-badge/blob/main/docs/api.md)) | the session cookie of a logged-in browser, good for 48 hours; there is no API key | no: it saves without a review, and the site advises against it |
+
+So, to bring a page in line: run `tools/badge-pages.py`, correct the file first
+where the page is right, then run `scripts/bestpractices-url.py --open` in that
+package's clone, once with `--section passing` and once with `--section silver`,
+and save each link. Run `tools/badge-pages.py` again. raddr, robotstxtr and
+ssrfr don't have the script: run rseo's copy in their clone. The links can't
+empty a status: clear one in the form.
+
 The file and the badge are deliberately R-only. The R template targets public,
 CRAN-shaped libraries; the other templates may describe private applications,
 where the public-project self-assessment is not an appropriate default.

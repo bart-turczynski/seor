@@ -79,7 +79,9 @@ dependencies and (2) attach them all on `library(rseo)`.
   entry against the file. It reads the network, and only its offline
   `--self-test` runs from the hook. Like `check-citation.py`, it is vendored
   into the member packages, and its `IMPLEMENTATION_DIGEST` catches a copy
-  that drifts.
+  that drifts. `tools/badge-pages.py` compares the pages of all packages with
+  their files, and only reads
+  ([`design/badges.md`](design/badges.md#all-packages-at-once)).
   `check-citation-nonr.py` is the citation gate for the non-R repositories
   (cc-cream, cf-crawl, linklint, unbreak). rseo holds the reference copy
   they vendor, with a digest of its own, and runs only its offline

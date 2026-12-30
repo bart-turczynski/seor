@@ -175,6 +175,15 @@ repos:
         pass_filenames: false
         files: ^tools/(test-)?pins\.py$
         stages: [pre-push]
+      # badge-pages.py reads bestpractices.dev, so only its tests run here, on
+      # a made-up page and file. No gate depends on that site (seor#37).
+      - id: badge-pages-tests
+        name: tests of tools/badge-pages.py
+        entry: python3 tools/test-badge-pages.py
+        language: system
+        pass_filenames: false
+        files: ^tools/(test-)?badge-pages\.py$
+        stages: [pre-push]
       # check-fleet-standard.py tests a fleet package against
       # design/fleet-standard.md and reads GitLab and the web, so the hook runs
       # only its offline self-test, and only when an input of it changes: the
