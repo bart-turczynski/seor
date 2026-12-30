@@ -44,6 +44,9 @@ host_gates:
   - python3 scripts/check-citation.py
   - python3 scripts/check-bugreports.py
   - python3 scripts/logo-metadata.py --check rseo man/figures
+  # Only what this commit's own files say about the pins; without the network,
+  # so no other package can turn it red (seor#36).
+  - python3 tools/pins.py check --offline
 
 # T1, in the container after the dependency install, each run whatever the
 # others report. The former pre-push chain bar R CMD check (the gate's own),
