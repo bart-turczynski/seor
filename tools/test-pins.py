@@ -133,7 +133,7 @@ class PinsTest(unittest.TestCase):
     # check
 
     def test_pins_that_fit(self):
-        self.expect(["check"], 0, "All pins fit together.")
+        self.expect(["check"], 0, "All pins on GitLab fit together.")
         self.expect(["move"], 0, "Every pin is where it should be.")
 
     def test_two_commits_at_depth_two(self):
@@ -201,7 +201,8 @@ class PinsTest(unittest.TestCase):
         self.git(self.clone("ssrfr"), "push", "-q", "origin", "v1.1.0")
         self.commit("ssrfr", "1.1.0.9000")
         self.expect(["check"], 1, "pins ssrfr 1.1.0, which is released")
-        self.expect(["move"], 0, "Every pin is where it should be.")
+        out = self.expect(["move"], 1, "take the pin out first")
+        self.assertNotIn("Every pin is where", out)
 
     def test_two_branches_with_one_version(self):
         self.commit("ssrfr", "1.1.0", branch="release/1.1.0")
@@ -222,7 +223,7 @@ class PinsTest(unittest.TestCase):
         tip = self.commit("ssrfr", "1.1.0")
         self.expect(["check"], 1, ": behind by 1")
         self.rows(f"behind|ssrfr|{self.ssrfr}|{tip}|same installed code")
-        self.expect(["check"], 0, "(kept: same installed code)")
+        self.expect(["check"], 0, f"kept at {self.ssrfr}: same installed code")
         self.expect(["move"], 0, "Every pin is where it should be.")
         # The reason was for that tip. It says nothing about the next one.
         self.commit("ssrfr", "1.1.0")
@@ -232,7 +233,38 @@ class PinsTest(unittest.TestCase):
         self.commit("ssrfr", "1.1.0")
         tip = self.commit("robotstxtr", "0.4.0", {"ssrfr": self.ssrfr}, "release/0.4.0")
         self.rows(f"behind|robotstxtr|{self.robotstxtr}|{tip}|no time")
-        self.expect(["move"], 1, "robotstxtr is kept at", "whose own pins don't fit: ssrfr")
+        self.expect(["move"], 1, "robotstxtr is kept by", "don't fit: ssrfr")
+
+    def test_kept_package_whose_branch_has_a_bad_pin(self):
+        tip = self.commit("robotstxtr", "0.4.0", {"ssrfr": NOWHERE}, "release/0.4.0")
+        self.rows(f"behind|robotstxtr|{self.robotstxtr}|{tip}|no time")
+        self.expect(["check"], 1, f"ssrfr {NOWHERE} is on no branch or tag")
+        self.expect(["move"], 1, "robotstxtr is kept by", "don't fit: ssrfr")
+
+    def test_two_remotes_fields(self):
+        path = self.root / "DESCRIPTION"
+        path.write_text(
+            path.read_text() + f"Remotes: gitlab::{pins.OWNER}/ssrfr@{NOWHERE}\n"
+        )
+        self.expect(["check", "--offline"], 1, "more than one Remotes field")
+        self.git(self.root, "commit", "-qam", "x")
+        self.git(self.root, "push", "-q", "origin", "main")
+        for command in ("check", "move"):
+            self.expect([command], 1, "rseo main: DESCRIPTION has more than one Remotes")
+
+    def test_package_that_only_the_pins_name(self):
+        extra = self.commit("raddr", "0.2.0", {"ssrfr": self.ssrfr})
+        self.commit("rseo", "0.1.0.9000", self.all | {"raddr": extra})
+        self.commit("ssrfr", "1.1.0")
+        self.expect(["move"], 0, "  raddr, branch main\n    ssrfr:",
+                    f"    raddr: {extra[:8]} -> the new commit of main")  # fmt: skip
+
+    def test_pins_in_this_folder_that_no_branch_has(self):
+        for name in ("DESCRIPTION", "ARCHITECTURE.md"):
+            path = self.root / name
+            text = path.read_text().replace(self.ssrfr, NOWHERE)
+            path.write_text(text.replace(self.ssrfr[:8], NOWHERE[:8]))
+        self.expect(["check"], 0, "NOT CHECKED: the pins in")
 
     # The gate's part
 
@@ -291,7 +323,7 @@ class PinsTest(unittest.TestCase):
             self.assertIn(f"| `sitemapr`   | 0.1.0   | `{site_new[:8]}` |", page)
             self.assertEqual(pins.offline(here), [])
             self.land(here, branch)
-        self.expect(["check"], 0, "All pins fit together.")
+        self.expect(["check"], 0, "All pins on GitLab fit together.")
 
     def test_where_move_refuses_to_write(self):
         self.commit("ssrfr", "1.1.0")

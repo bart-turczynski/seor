@@ -28,7 +28,10 @@ has a v* tag), which should go (design/release-checklist.md, step 13).
 which the packages that pin it can only name once it is on the branch. It writes
 DESCRIPTION, and here also the table in ARCHITECTURE.md. It writes only in a
 linked worktree that contains the tip, and commits nothing. Run it again after
-each round.
+each round. It plans nothing while there is a pin to a released version.
+
+Both judge the branches on GitLab, not the files in this folder, except
+tools/pins.txt and the names in Imports.
 
 It uses copies of the repositories in a temporary folder and never touches the
 clones in ~/Projects. PINS_BASE replaces `git@gitlab.com:` (the tests use it).
@@ -87,6 +90,8 @@ def entries(description, name):
 def read_pins(description):
     """The pins as {package: commit}, and what is wrong with the field."""
     pins, wrong = {}, []
+    if len(re.findall(r"^Remotes:", description, re.M)) > 1:
+        wrong.append("DESCRIPTION has more than one Remotes field")
     for entry in entries(description, "Remotes"):
         found = PIN.fullmatch(entry)
         if not found:
@@ -196,24 +201,31 @@ class Fleet:
         imports = entries((root / "DESCRIPTION").read_text(), "Imports")
         todo = sorted({re.split(r"[\s(]", x)[0] for x in imports} - BASE_R)
         self.target, self.branch, self.kept = {}, {}, {}
-        # (package, branch, commit) of every place whose pins have to be right.
-        self.roots = []
+        # (package, branch, commit) of every branch whose pins have to be right,
+        # and the same for the commits that tools/pins.txt keeps.
+        self.roots, self.kept_roots = [], []
+        repo = self.repo(SELF)
+        own = [x for x in dict.fromkeys(["main", self.choose(SELF)]) if x]
+        for name in own:
+            todo += self.pins(SELF, repo.branches[name])
         while todo:
             package = todo.pop(0)
             if package in self.target:
                 continue
             self.settle(package)
-            commit = self.target[package]
+            branch, commit = self.branch[package], self.target[package]
             if commit:
-                self.roots.append((package, self.branch[package], commit))
-                todo += self.pins(package, commit)
+                tip = self.repo(package).branches[branch]
+                self.roots.append((package, branch, tip))
+                todo += self.pins(package, tip)
+                if package in self.kept:
+                    label = f"at the kept commit {commit[:8]}"
+                    self.kept_roots.append((package, label, commit))
+                    todo += self.pins(package, commit)
         for package in sorted((set(self.named) | set(self.behind)) - set(self.target)):
-            self.wrong.append(f"tools/pins.txt: nothing here is called {package}")
-        repo = self.repo(SELF)
-        branch = self.choose(SELF)
-        for name in dict.fromkeys(["main", branch]):
-            if name:
-                self.roots.append((SELF, name, repo.branches[name]))
+            if package != SELF:
+                self.wrong.append(f"tools/pins.txt: nothing here is called {package}")
+        self.roots += [(SELF, x, repo.branches[x]) for x in own]
 
     def repo(self, package):
         if package not in self.repos:
@@ -276,9 +288,9 @@ class Fleet:
 
     def check(self):
         wrong = list(self.wrong)
-        for package, branch, commit in self.roots:
+        for package, branch, commit in self.roots + self.kept_roots:
             for pinned, at in self.pins(package, commit).items():
-                goal = self.target.get(pinned) or self.settle_late(pinned, wrong)
+                goal = self.target[pinned]
                 repo = self.repo(pinned)
                 if not repo.has(at) or not goal:
                     continue
@@ -296,19 +308,10 @@ class Fleet:
                     )
         return wrong + self.walk()
 
-    def settle_late(self, pinned, wrong):
-        """For a package that only this repository's branches pin."""
-        if pinned in self.target:
-            return self.target[pinned]
-        known = len(self.wrong)
-        self.settle(pinned)
-        wrong += self.wrong[known:]
-        return self.target[pinned]
-
     def walk(self):
         """Follows each pin to the commit it names, and that commit's pins."""
         wrong, places, seen = [], {}, set()
-        todo = [(p, c, f"{p} {b}") for p, b, c in self.roots]
+        todo = [(p, c, f"{p} {b}") for p, b, c in self.roots + self.kept_roots]
         while todo:
             package, commit, label = todo.pop(0)
             if (package, commit) in seen:
@@ -337,18 +340,23 @@ class Fleet:
     def plan(self):
         """{(package, branch): (round, {pinned: old commit})}, and what stops it."""
         stops = list(self.wrong)
-        for package, branch, commit in self.roots:
-            faults = read_pins(self.repo(package).description(commit))[1]
+        for package, branch, commit in self.roots + self.kept_roots:
+            pins, faults = read_pins(self.repo(package).description(commit))
             stops += [f"{package} {branch}: {x}" for x in faults]
-        by_package = {p: (b, c) for p, b, c in self.roots if p != SELF}
+            stops += [
+                f"{package} {branch} pins {x}, which is released: take the pin out first "
+                "(release-checklist.md, step 13)"
+                for x, at in pins.items()
+                if self.is_released(x, at)
+            ]
         done, active = {}, []
 
         def changes(package, commit):
             """The round in which the package gets a new commit (0: never)."""
             level, old = 0, {}
             for pinned, at in self.pins(package, commit).items():
-                goal = self.target.get(pinned) or self.settle_late(pinned, stops)
-                if not goal or self.is_released(pinned, at):
+                goal = self.target[pinned]
+                if not goal:
                     continue
                 under = 0 if pinned in self.kept else round_of(pinned)
                 if under or at != goal:
@@ -360,20 +368,23 @@ class Fleet:
                 raise Stop(f"the pins go in a circle: {' > '.join([*active, package])}")
             if package not in done:
                 active.append(package)
-                branch = self.branch[package]
-                commit = by_package.get(package, (branch, self.target[package]))[1]
-                level, old = changes(package, commit)
-                if level and package in self.kept:
-                    stops.append(
-                        f"{package} is kept at {commit[:8]}, whose own pins don't fit: "
-                        f"{', '.join(old)}"
-                    )
-                done[package] = (level, old)
+                tip = self.repo(package).branches[self.branch[package]]
+                done[package] = changes(package, tip)
                 active.pop()
             return done[package][0]
 
-        for package in by_package:
-            round_of(package)
+        for package, _, _ in self.roots:
+            if package != SELF:
+                round_of(package)
+        # A new commit on its branch would end the row that keeps the package.
+        for package, branch, commit in self.roots + self.kept_roots:
+            if package in self.kept:
+                level, old = changes(package, commit)
+                if level:
+                    stops.append(
+                        f"{package} is kept by tools/pins.txt, but its pins {branch} "
+                        f"don't fit: {', '.join(old)}"
+                    )
         moves = {(p, self.branch[p]): x for p, x in done.items() if x[0]}
         for package, branch, commit in self.roots:
             if package == SELF:
@@ -524,13 +535,18 @@ def main(argv):
             parser.error(f"no such package: {', '.join(sorted(unknown))}")
         print("Tips:")
         for package, branch, commit in fleet.roots:
-            why = f" (kept: {fleet.kept[package]})" if package in fleet.kept else ""
+            why = ""
+            if package in fleet.kept:
+                why = f"\n    kept at {fleet.target[package]}: {fleet.kept[package]}"
             print(f"  {package}: {commit}, {branch}{why}")
+        here = read_pins((args.root / "DESCRIPTION").read_text())[0]
+        if all(here != fleet.pins(p, c) for p, _, c in fleet.roots if p == SELF):
+            print(f"\nNOT CHECKED: the pins in {args.root}, which no branch above has.")
         print()
         if args.command == "check":
             # `own` can repeat what the walk finds on main; say each thing once.
             wrong = list(dict.fromkeys(own + fleet.check()))
-            return report(wrong, "All pins fit together.")
+            return report(wrong, "All pins on GitLab fit together.")
         moves, stops = fleet.plan()
         if stops:
             return report(stops, "")
