@@ -25,7 +25,7 @@ repos:
     hooks:
       - id: check-added-large-files
         args: ['--maxkb=5120']
-      # .fleet-ci/ is fleet-ci's bin/vendor output, which seor's fleet
+      # .fleet-ci/ is fleet-ci's bin/vendor output, which rseo's fleet
       # checker requires byte for byte; re-run bin/vendor rather than
       # editing it, so no fixer or formatter touches it.
       - id: end-of-file-fixer
@@ -142,7 +142,7 @@ repos:
         stages: [pre-push]
       # check-citation-nonr.py is the citation gate for the non-R repositories
       # (package.json or git-tag version sources), vendored from here into
-      # them (ADR 0006). seor is an R package and keeps check-citation.py, so
+      # them (ADR 0006). rseo is an R package and keeps check-citation.py, so
       # only the offline self-test runs here, and only when the script
       # changes. It builds throwaway git repositories, so it needs git on PATH.
       - id: check-citation-nonr-self-test
@@ -155,7 +155,7 @@ repos:
       # logo-metadata.py writes the fleet's logo metadata, keywords copied from
       # DESCRIPTION's X-schema.org-keywords (SEOR-qoqmestu). Its offline
       # self-test runs when the script changes. Its --check, which fails when
-      # seor's own logo has drifted from DESCRIPTION (SEOR-zgsfwyjk), is a
+      # rseo's own logo has drifted from DESCRIPTION (SEOR-zgsfwyjk), is a
       # host_gate in .fleet-ci.yml, so the gate's full tier judges the pushed
       # commit with it.
       - id: logo-metadata-self-test
@@ -169,7 +169,7 @@ repos:
       # design/fleet-standard.md and reads GitLab and the web, so the hook runs
       # only its offline self-test, and only when an input of it changes: the
       # script (SEOR-myokihrl); logo-metadata.py, whose --check it runs
-      # (SEOR-seobtecv), and seor's own logos and DESCRIPTION, which that
+      # (SEOR-seobtecv), and rseo's own logos and DESCRIPTION, which that
       # self-test judges as an anchor; and check-docs-drift.R, the copy members
       # must match (SEOR-lyciowif). It does not run check-toolchain.R: the
       # pandoc pin is fleet-ci's image's, read from the Dockerfile at the
@@ -213,7 +213,7 @@ repos:
         always_run: true
         stages: [pre-push]
       # check-docs-drift.R is the one copy every package vendors
-      # (SEOR-lyciowif); the gate runs it on seor itself (a cheap gate in
+      # (SEOR-lyciowif); the gate runs it on rseo itself (a cheap gate in
       # .fleet-ci.yml). Its self-test runs it on throwaway fixture packages
       # (docs missing, changed, stale and in sync, with git on PATH and
       # without), only when the script changes; it takes seconds.

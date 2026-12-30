@@ -5,16 +5,6 @@ and a metapackage's hard dependencies must all be on CRAN. `Remotes:` pins every
 member to the version planned for its next release. Remove the field before the
 first CRAN submission.
 
-## Name clash with an archived package
-
-A package called `seoR` (author Daniel Schmeh) was on CRAN from 2018-01-29 to
-2018-06-02, when it was archived for uncorrected check problems. This package
-is unrelated. CRAN treats `seor` and `seoR` as the same name and does not free
-the names of archived packages, so the incoming check reports an ERROR:
-"Conflicting package names (submitted: seor, existing: seoR [CRAN archive])".
-CRAN has not yet been asked whether `seor` may be used. Quote its answer here
-before submitting; without a yes, the package needs another name (seor#25).
-
 ## BugReports
 
 `BugReports:` is `https://gitlab.com/bart-turczynski/seor/-/work_items`. The
@@ -28,8 +18,7 @@ submitting, and keep this paragraph in the submission comments (ADR 0011).
 
 ## R CMD check results
 
-Not measured yet for this submission. Expected: the ERROR about the name (above)
-and the NOTE for a new submission. Write down only results that were read from
+Not measured yet for this submission. Expected: the NOTE for a new submission. Write down only results that were read from
 a check of the submitted tarball.
 
 ## Test environments

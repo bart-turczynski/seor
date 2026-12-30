@@ -17,7 +17,7 @@ mkdocs/sphinx/docusaurus, handwritten publisher docs in a browser extension.
   records, frozen once shipped.
 - [`agent-workflow.md`](agent-workflow.md) — where files belong, the design
   checks, git hooks and the pages keep list.
-- [`ci.md`](ci.md) — seor's verification tiers: the local gate, what CI
+- [`ci.md`](ci.md) — rseo's verification tiers: the local gate, what CI
   runs, the project settings it depends on and the gaps the fleet-ci
   migration accepted.
 - [`fleet.md`](fleet.md) — the fleet tracker convention, the per-repository
@@ -27,14 +27,14 @@ mkdocs/sphinx/docusaurus, handwritten publisher docs in a browser extension.
   identities.
 - [`oss-index-advisories.md`](oss-index-advisories.md) — the shared libcurl
   facts behind every fleet repository's OSS Index allow-list rows for curl,
-  and the OpenSSL facts behind seor's one openssl row, one section per CVE;
+  and the OpenSSL facts behind rseo's one openssl row, one section per CVE;
   the rows cite it by anchor.
 - [`badges.md`](badges.md) — the README badge suite and its one-time setup.
 - [`github-mirror.md`](github-mirror.md) — playbook for the read-only GitHub
   mirror.
 - [`release-checklist.md`](release-checklist.md) — the fleet CRAN release
   checklist; each package's `design/release-deltas.md` adds its own deltas.
-- [`release-deltas.md`](release-deltas.md) — seor's own deltas to that
+- [`release-deltas.md`](release-deltas.md) — rseo's own deltas to that
   checklist.
 - [`stuck-pending-runbook.md`](stuck-pending-runbook.md) — what to do when
   fleet CI jobs sit in `pending` because the self-hosted runner is down.

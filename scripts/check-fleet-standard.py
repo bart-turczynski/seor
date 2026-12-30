@@ -79,15 +79,15 @@ WHAT IT CHECKS, by section of the standard.
   judged further; a file that does not load leaves both not judged and the
   run incomplete. The rest is under CI AND THE LOCAL GATE, below.
 * Local gate. fleet-ci's, as below. scripts/check-docs-drift.R is there and
-  matches seor's copy, line endings aside: one canonical copy, vendored byte
+  matches rseo's copy, line endings aside: one canonical copy, vendored byte
   for byte (check_docs_drift_copy(), SEOR-lyciowif). And the NEWS
   terseness check: a `.fleet-ci.yml` gate, or a hook that runs at pre-push
   (its `stages`, else `default_stages`, else every stage, as pre-commit
   decides) whose `entry` and `args` run scripts/check-news.py on NEWS.md,
   or call an R or shell script that does; its `--self-test` alone does not
   count (check_news_hook(), the `news-terse` hook, SEOR-mjrpwnqz). The port
-  is not compared with seor's copy. scripts/check-toolchain.R is not
-  compared with seor's copy, pending SEOR-bkwtrvhh.
+  is not compared with rseo's copy. scripts/check-toolchain.R is not
+  compared with rseo's copy, pending SEOR-bkwtrvhh.
 * Schedules. A `deep-check` schedule, and pagerankr's `rurl-devel`, each
   active, on `main`, with `SCHEDULE_KIND` set on the schedule itself; no
   schedule without a `SCHEDULE_KIND` or off `main`. A `dependency-audit`
@@ -124,7 +124,7 @@ ADR 0012's 13 job names, no fewer, no other; the switches and the incoming
 settings "true" or "false", FLEET_SANITIZERS off only without `src/`,
 FLEET_FLOOR or FLEET_MANUAL off only with a Markdown file naming it (a
 loose test of "a reason recorded"), FLEET_MANUAL never off on CRAN,
-FLEET_INCOMING off in seor alone and FLEET_INCOMING_REMOTE in pslr alone;
+FLEET_INCOMING off in rseo alone and FLEET_INCOMING_REMOTE in pslr alone;
 FLEET_LOCALE or FLEET_DEVEL off is listed as not judged, a review item;
 with FLEET_FLOOR "true", FLEET_FLOOR_R's minor is DESCRIPTION's R floor.
 `image/fleet-r/Dockerfile` at the SHA pins pandoc PANDOC_PIN (`ARG
@@ -135,7 +135,7 @@ contexts give ADR 0012's event table: no pipeline on a push to main or any
 schedule but deep-check and rurl-devel, T2 on deep-check, T2 and t3-manual
 on a RELEASE=1 run on main, all 13 on a v* tag, a switch's job aside when
 it is off, and coverage in rurl-devel's pipeline. FOSSA packages run
-`fossa analyze` in an x-* job, and every package carries seor's
+`fossa analyze` in an x-* job, and every package carries rseo's
 disposition-row audit test files. Each SHA is checked out from a shared
 clone in a temporary directory, never in the clone itself; that needs git,
 and rules-sim needs Ruby. A SHA the clone lacks, or a step that cannot
@@ -161,9 +161,9 @@ authenticated unless `--offline`. Every package needs git, Ruby and a
 fleet-ci clone. So do the self-test's CI and local-gate rows, which build
 a fixture fleet-ci from the clone's FLEET_CI_FIXTURE_BASE commit; without
 the clone, that commit or Ruby the self-test fails, naming the fix;
-SEOR_SKIP_FLEET_CI_SELFTEST=1 instead reports those rows SKIPPED, loudly,
+RSEO_SKIP_FLEET_CI_SELFTEST=1 instead reports those rows SKIPPED, loudly,
 and passes. The content rows (badges, README, logo, files, DESCRIPTION,
-seor's own logos) need no clone and run either way (ADR 0015).
+rseo's own logos) need no clone and run either way (ADR 0015).
 """
 
 from __future__ import annotations
@@ -195,8 +195,8 @@ except ImportError:  # main() says how to install it
     yaml = None
 
 OWNER = "bart-turczynski"
-FLEET = ("rurl", "pslr", "punycoder", "raddr", "ssrfr", "pagerankr", "sitemapr", "seor", "robotstxtr")
-FOSSA_PACKAGES = frozenset({"rurl", "ssrfr", "seor"})
+FLEET = ("rurl", "pslr", "punycoder", "raddr", "ssrfr", "pagerankr", "sitemapr", "rseo", "robotstxtr")
+FOSSA_PACKAGES = frozenset({"rurl", "ssrfr", "rseo"})
 # The account's FOSSA organization. `fossa analyze` with the API key uploads to
 # `custom+<org>/git+gitlab.com/<owner>/<pkg>`; the bare `git+gitlab.com/...`
 # locator answers 404 (rurl's first upload, 2026-10-03).
@@ -220,7 +220,7 @@ BANNED_HEADING_RE = re.compile(
 # Keyword tokens r-universe drops, so they never count and never belong.
 DROPPED_KEYWORDS = frozenset({"r", "rstats", "r-stats", "r-package"})
 MIN_KEYWORDS = 5
-USER_AGENT = "seor-check-fleet-standard"
+USER_AGENT = "rseo-check-fleet-standard"
 
 REQUIRED_FILES = (
     "README.Rmd",
@@ -597,7 +597,7 @@ def drop_opt_in_stages(text: str) -> str:
 
 
 PATH_TOKEN = re.compile(r"(?<![\w$/.-])((?:\.?[\w-]+/)+[\w.-]+)")
-# Python is not followed: seor's Python checks (check-citation,
+# Python is not followed: rseo's Python checks (check-citation,
 # check-bugreports, check-news) name other scripts and commands in their
 # prose, which would read as commands they run.
 SCRIPT_SUFFIXES = {"", ".R", ".r", ".sh", ".yml", ".yaml"}
@@ -1146,7 +1146,7 @@ def check_logo_metadata(pkg: str, source, report: Report) -> None:
     if not read_dcf(description).get("X-schema.org-keywords", "").strip(" ,\n"):
         return
     lm = logo_metadata()
-    regenerate = (f"regenerate with seor's `python3 scripts/logo-metadata.py {pkg} <the {pkg} checkout>/man/figures`, "
+    regenerate = (f"regenerate with rseo's `python3 scripts/logo-metadata.py {pkg} <the {pkg} checkout>/man/figures`, "
                   "then commit both logo files")
     try:
         verdicts, broken = lm.check_logos(pkg, raw_description, {Path(path).name: raw for path, raw in logos.items()})
@@ -1289,7 +1289,7 @@ def check_audit_files(source, report: Report) -> None:
     tree = source.tree()
     missing = [p for p in AUDIT_TEST_FILES if p not in tree]
     if missing:
-        report.gap("ci", f"audit jobs lack seor's disposition-row shape: missing {', '.join(missing)}")
+        report.gap("ci", f"audit jobs lack rseo's disposition-row shape: missing {', '.join(missing)}")
 
 
 class CIShape(Enum):
@@ -1347,7 +1347,7 @@ class FleetCIError(Exception):
 
 def git_env() -> dict[str, str]:
     """The environment without GIT_*: a pre-push hook runs this with GIT_DIR
-    and friends pointing at seor, and a git command here must read only the
+    and friends pointing at rseo, and a git command here must read only the
     repository it names."""
     return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
 
@@ -1533,7 +1533,7 @@ SWITCH_JOBS = {"FLEET_SANITIZERS": "t2-sanitizers", "FLEET_FLOOR": "t2-floor", "
                "FLEET_DEVEL": "t2-check-devel", "FLEET_MANUAL": "t3-manual"}
 # The two settings and the one package each may turn off (ADR 0004, carried
 # forward by ADR 0012).
-INCOMING_SETTINGS = {"FLEET_INCOMING": "seor", "FLEET_INCOMING_REMOTE": "pslr"}
+INCOMING_SETTINGS = {"FLEET_INCOMING": "rseo", "FLEET_INCOMING_REMOTE": "pslr"}
 # The schedules a consumer job may tie itself to, and who may use the one
 # exception.
 SCHEDULE_EXCEPTION = ("rurl-devel", "pagerankr")
@@ -1861,23 +1861,23 @@ def judge_ci_migrated(pkg: str, source, state: State, floor: str | None, text: s
 
 
 @cache
-def seor_docs_drift() -> str:
-    """seor's scripts/check-docs-drift.R, the copy beside this script, read once."""
+def rseo_docs_drift() -> str:
+    """rseo's scripts/check-docs-drift.R, the copy beside this script, read once."""
     return Path(__file__).resolve().with_name("check-docs-drift.R").read_text(encoding="utf-8", errors="replace")
 
 
 def check_docs_drift_copy(source, report: Report) -> None:
-    """A package's scripts/check-docs-drift.R is seor's: one canonical copy,
+    """A package's scripts/check-docs-drift.R is rseo's: one canonical copy,
     vendored byte for byte (SEOR-lyciowif). It takes the package directory
     as its one argument and nothing repository-specific. A missing copy is a
     gap of its own, whatever else in the local gate runs roxygen2 on an
     export."""
-    check_vendored_copy(source, report, "scripts/check-docs-drift.R", seor_docs_drift, "the canonical copy")
+    check_vendored_copy(source, report, "scripts/check-docs-drift.R", rseo_docs_drift, "the canonical copy")
 
 
-def check_vendored_copy(source, report: Report, path: str, seor_copy: Callable[[], str], role: str) -> None:
-    """A package's `path` is seor's copy of it (`seor_copy()`), vendored byte
-    for byte; `role` says what seor's copy is, in the gap. Compared as text
+def check_vendored_copy(source, report: Report, path: str, rseo_copy: Callable[[], str], role: str) -> None:
+    """A package's `path` is rseo's copy of it (`rseo_copy()`), vendored byte
+    for byte; `role` says what rseo's copy is, in the gap. Compared as text
     with line endings made LF, so a local and a GitLab read agree. A missing
     copy is a gap of its own."""
     try:
@@ -1886,16 +1886,16 @@ def check_vendored_copy(source, report: Report, path: str, seor_copy: Callable[[
         report.skip("local gate", f"could not read {path} ({error})", incomplete=True)
         return
     if member is None:
-        report.gap("local gate", f"no {path}; copy seor's, which every package vendors byte for byte")
+        report.gap("local gate", f"no {path}; copy rseo's, which every package vendors byte for byte")
         return
     try:
-        seor = seor_copy()
+        rseo = rseo_copy()
     except OSError as error:
-        report.skip("local gate", f"{path} not compared with seor's copy ({error})", incomplete=True)
+        report.skip("local gate", f"{path} not compared with rseo's copy ({error})", incomplete=True)
         return
-    if member.replace("\r\n", "\n") != seor.replace("\r\n", "\n"):
-        report.gap("local gate", f"{path} differs from seor's, {role} (it is vendored byte for byte); "
-                                 f"copy seor's {path} over it")
+    if member.replace("\r\n", "\n") != rseo.replace("\r\n", "\n"):
+        report.gap("local gate", f"{path} differs from rseo's, {role} (it is vendored byte for byte); "
+                                 f"copy rseo's {path} over it")
 
 
 FLEET_CI_CONFIG = ".fleet-ci.yml"
@@ -2164,7 +2164,7 @@ def check_news_hook(config: str, source, report: Report) -> None:
     or a comment is no check."""
     if pre_push_runs(config, source, runs_news_check, report) is False:
         report.gap("local gate", "no NEWS terseness check in the pre-push gate: a `news-terse` hook running "
-                                 "scripts/check-news.py NEWS.md at pre-push, ported from seor's")
+                                 "scripts/check-news.py NEWS.md at pre-push, ported from rseo's")
 
 
 def runs_toolchain_check(text: str) -> bool:
@@ -2190,12 +2190,12 @@ def check_toolchain_hook(config: str | None, source, report: Report) -> None:
         report.gap("local gate", want)
 
 
-TOOLCHAIN_PENDING = ("scripts/check-toolchain.R not compared with seor's copy: pending SEOR-bkwtrvhh "
+TOOLCHAIN_PENDING = ("scripts/check-toolchain.R not compared with rseo's copy: pending SEOR-bkwtrvhh "
                      "(check-toolchain reads the pin from fleet-ci)")
 
 
 def check_toolchain_copy(report: Report) -> None:
-    """A package's scripts/check-toolchain.R is not compared with seor's
+    """A package's scripts/check-toolchain.R is not compared with rseo's
     copy until check-toolchain.R reads the pin from fleet-ci
     (SEOR-bkwtrvhh): listed as not judged, leaving the run complete."""
     report.skip("local gate", TOOLCHAIN_PENDING, incomplete=False)
@@ -2400,8 +2400,8 @@ def fixture_files(pkg: str, ref: str, vendored: dict[str, bytes], on_cran: bool 
         ".Rbuildignore": "^.*\\.Rproj$\n^\\.fleet-ci$\n^\\.fleet-ci\\.yml$\n",
         ".gitlab/issue_templates/Bug.md": "x\n",
         ".gitlab/merge_request_templates/Default.md": "x\n",
-        # The docs-drift check every member vendors: seor's, byte for byte.
-        "scripts/check-docs-drift.R": seor_docs_drift(),
+        # The docs-drift check every member vendors: rseo's, byte for byte.
+        "scripts/check-docs-drift.R": rseo_docs_drift(),
     })
     # logo.svg and logo.png as logo-metadata.py writes them from the
     # DESCRIPTION above. A package it does not know gets placeholders.
@@ -2598,7 +2598,7 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
 
     With `base` None (no fleet-ci clone), only the content rows run: badges,
     README, logo, files, DESCRIPTION, the NEWS rule, the docs-drift copy,
-    schedules and seor's own logos, each judged by check_content() on a
+    schedules and rseo's own logos, each judged by check_content() on a
     fixture at CONTENT_FIXTURE_REF with no .fleet-ci/. The CI and local-gate
     rows need the clone and are left out; self_test() reports them."""
     failures: list[str] = []
@@ -2656,8 +2656,8 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
     expect_clean("conforming, on CRAN", "punycoder", cran, fixture_state())
 
     # POSITIVE: a conforming FOSSA package off CRAN, no Release, no DOI, no FOSSA project yet.
-    seor = fixture_repo("seor", on_cran=False, release=False, doi=None)
-    expect_clean("conforming, off CRAN", "seor", seor, fixture_state(on_cran=False, release=False, doi=False, fossa=False))
+    rseo = fixture_repo("rseo", on_cran=False, release=False, doi=None)
+    expect_clean("conforming, off CRAN", "rseo", rseo, fixture_state(on_cran=False, release=False, doi=False, fossa=False))
 
     # NEGATIVE: badges.
     expect_gap("badge dropped", "missing slot 5: GitLab pipeline", "punycoder",
@@ -2668,27 +2668,27 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
     swapped[4], swapped[5] = swapped[5], swapped[4]
     expect_gap("badge order", "order: shown", "punycoder",
                edit(cran, "README.Rmd", "\n".join(rows), "\n".join(swapped)), fixture_state())
-    expect_gap("CRAN badge off CRAN", "slot 1 CRAN version shown, but not on CRAN", "seor",
-               edit(seor, "README.Rmd", "<!-- badges: end -->",
-                    "[![CRAN status](https://www.r-pkg.org/badges/version/seor)](https://CRAN.R-project.org/package=seor)\n"
+    expect_gap("CRAN badge off CRAN", "slot 1 CRAN version shown, but not on CRAN", "rseo",
+               edit(rseo, "README.Rmd", "<!-- badges: end -->",
+                    "[![CRAN status](https://www.r-pkg.org/badges/version/rseo)](https://CRAN.R-project.org/package=rseo)\n"
                     "<!-- badges: end -->"),
                fixture_state(on_cran=False, release=False, doi=False, fossa=False))
-    expect_gap("release badge required", "missing slot 8: latest release", "seor", seor,
+    expect_gap("release badge required", "missing slot 8: latest release", "rseo", rseo,
                fixture_state(on_cran=False, release=True, doi=False, fossa=False))
-    expect_gap("FOSSA badges once the project exists", "missing slot 17: FOSSA license", "seor", seor,
+    expect_gap("FOSSA badges once the project exists", "missing slot 17: FOSSA license", "rseo", rseo,
                fixture_state(on_cran=False, release=False, doi=False, fossa=True))
     # FOSSA locator, pinned as literals: rurl's first upload (job 16914055629, 2026-10-03) landed under
     # custom+62973/git+gitlab.com/...; its badge answered 200, the bare git+gitlab.com form 404.
     fossa_new = (
         "[![FOSSA license](https://app.fossa.com/api/projects/custom%2B62973%2Fgit%2Bgitlab.com%2Fbart-turczynski"
-        "%2Fseor.svg?type=shield&issueType=license)](https://app.fossa.com/projects/custom%2B62973%2Fgit%2Bgitlab.com"
-        "%2Fbart-turczynski%2Fseor?ref=badge_shield&issueType=license)\n"
+        "%2Frseo.svg?type=shield&issueType=license)](https://app.fossa.com/projects/custom%2B62973%2Fgit%2Bgitlab.com"
+        "%2Fbart-turczynski%2Frseo?ref=badge_shield&issueType=license)\n"
         "[![FOSSA security](https://app.fossa.com/api/projects/custom%2B62973%2Fgit%2Bgitlab.com%2Fbart-turczynski"
-        "%2Fseor.svg?type=shield&issueType=security)](https://app.fossa.com/projects/custom%2B62973%2Fgit%2Bgitlab.com"
-        "%2Fbart-turczynski%2Fseor?ref=badge_shield&issueType=security)\n")
+        "%2Frseo.svg?type=shield&issueType=security)](https://app.fossa.com/projects/custom%2B62973%2Fgit%2Bgitlab.com"
+        "%2Fbart-turczynski%2Frseo?ref=badge_shield&issueType=security)\n")
     fossa_old = fossa_new.replace("custom%2B62973%2F", "")
-    expect_clean("FOSSA pair under the custom locator", "seor",
-                 edit(seor, "README.Rmd", "<!-- badges: end -->", fossa_new + "<!-- badges: end -->"),
+    expect_clean("FOSSA pair under the custom locator", "rseo",
+                 edit(rseo, "README.Rmd", "<!-- badges: end -->", fossa_new + "<!-- badges: end -->"),
                  fixture_state(on_cran=False, release=False, doi=False, fossa=True))
     def fossa_old_gaps(old_report: Report) -> None:
         for needle in ("slot 17 FOSSA license: link differs", "slot 18 FOSSA security: image URL differs",
@@ -2697,7 +2697,7 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
                 failures.append(f"FOSSA bare locator: expected a gap containing {needle!r}, got {old_report.gaps}")
 
     expect_gap("FOSSA pair under the bare git+gitlab.com locator", "slot 17 FOSSA license: image URL differs",
-               "seor", edit(seor, "README.Rmd", "<!-- badges: end -->", fossa_old + "<!-- badges: end -->"),
+               "rseo", edit(rseo, "README.Rmd", "<!-- badges: end -->", fossa_old + "<!-- badges: end -->"),
                fixture_state(on_cran=False, release=False, doi=False, fossa=True), then=fossa_old_gaps)
     if fossa_image("rurl", "license") != ("https://app.fossa.com/api/projects/custom%2B62973%2Fgit%2Bgitlab.com"
                                           "%2Fbart-turczynski%2Frurl.svg?type=shield&issueType=license"):
@@ -2795,8 +2795,8 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
     expect_gap("r-universe only in prose", "no r-universe install.packages()", "punycoder",
                edit(cran, "README.Rmd", f'repos = c("https://{OWNER}.r-universe.dev", ',
                     f'repos = NULL)\n# see https://{OWNER}.r-universe.dev\nc('), fixture_state())
-    expect_gap("CRAN command off CRAN", 'shows install.packages("seor"), but not on CRAN', "seor",
-               edit(seor, "README.Rmd", "```r\n", '```r\ninstall.packages("seor")\n'),
+    expect_gap("CRAN command off CRAN", 'shows install.packages("rseo"), but not on CRAN', "rseo",
+               edit(rseo, "README.Rmd", "```r\n", '```r\ninstall.packages("rseo")\n'),
                fixture_state(on_cran=False, release=False, doi=False, fossa=False))
     expect_gap("indented heading after inline triple backticks", "heading ## Verification is maintainer content",
                "punycoder", edit(cran, "README.Rmd", "See the vignettes.\n",
@@ -2850,14 +2850,14 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
     old_svg, old_png = fixture_logos("punycoder", drifted_description)
     expect_clean("logo.svg and logo.png as logo-metadata.py writes them", "punycoder", cran, fixture_state())
     # The fixtures above come from check_logos() itself, so they cannot catch
-    # a fault in it; seor's own committed logos, which logo-metadata.py
+    # a fault in it; rseo's own committed logos, which logo-metadata.py
     # --check passes, are the independent anchor.
-    seor_root = Path(__file__).resolve().parent.parent
-    own = Report("seor")
-    check_logo_metadata("seor", LocalSource(seor_root), own)
+    rseo_root = Path(__file__).resolve().parent.parent
+    own = Report("rseo")
+    check_logo_metadata("rseo", LocalSource(rseo_root), own)
     if own.gaps or own.unjudged:
-        failures.append(f"seor's own man/figures logos: expected no logo verdict, got {own.gaps} / {own.unjudged} "
-                        "(does `python3 scripts/logo-metadata.py --check seor man/figures` pass?)")
+        failures.append(f"rseo's own man/figures logos: expected no logo verdict, got {own.gaps} / {own.unjudged} "
+                        "(does `python3 scripts/logo-metadata.py --check rseo man/figures` pass?)")
 
     def only_logo_gap(path: str) -> Judge:
         def judge(report: Report) -> None:
@@ -3053,11 +3053,11 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
 
     # NEGATIVE: local gate and schedules.
     # check-docs-drift.R is vendored (SEOR-lyciowif): every member carries
-    # seor's copy, byte for byte. The fixture carries it.
+    # rseo's copy, byte for byte. The fixture carries it.
     docs_drift = "scripts/check-docs-drift.R"
-    expect_clean("a member's check-docs-drift.R identical to seor's", "punycoder", cran, fixture_state())
-    docs_drift_drifted = "scripts/check-docs-drift.R differs from seor's, the canonical copy"
-    docs_drift_missing = "no scripts/check-docs-drift.R; copy seor's, which every package vendors byte for byte"
+    expect_clean("a member's check-docs-drift.R identical to rseo's", "punycoder", cran, fixture_state())
+    docs_drift_drifted = "scripts/check-docs-drift.R differs from rseo's, the canonical copy"
+    docs_drift_missing = "no scripts/check-docs-drift.R; copy rseo's, which every package vendors byte for byte"
 
     def one_gap(needle: str) -> Judge:
         def judge(report: Report) -> None:
@@ -3065,10 +3065,10 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
                 failures.append(f"{needle}: expected its one gap, got {report.gaps}")
         return judge
 
-    expect_gap("a member's check-docs-drift.R drifted from seor's", docs_drift_drifted, "punycoder",
+    expect_gap("a member's check-docs-drift.R drifted from rseo's", docs_drift_drifted, "punycoder",
                dict(cran, **{docs_drift: cran[docs_drift] + "# a local edit\n"}), fixture_state(),
                then=one_gap(docs_drift_drifted))
-    expect_clean("a member's check-docs-drift.R identical to seor's but for CRLF line endings", "punycoder",
+    expect_clean("a member's check-docs-drift.R identical to rseo's but for CRLF line endings", "punycoder",
                  dict(cran, **{docs_drift: cran[docs_drift].replace("\n", "\r\n")}), fixture_state())
     # Missing: the other docs-drift rule still passes (.fleet-ci.yml's cheap
     # gate names the script), so the missing copy is the one gap.
@@ -3235,9 +3235,9 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
         migrated("migrated, pinned to the commit v1.0.0 points at", "punycoder", migrated_repo("punycoder"))
         migrated("migrated pagerankr with its rurl-devel suite", "pagerankr",
                  migrated_repo("pagerankr", jobs=FIXTURE_RURL_DEVEL_JOB))
-        migrated("migrated, FOSSA package with x-fossa", "seor", migrated_repo("seor", jobs=FIXTURE_FOSSA_JOB),
+        migrated("migrated, FOSSA package with x-fossa", "rseo", migrated_repo("rseo", jobs=FIXTURE_FOSSA_JOB),
                  absent="fossa analyze")
-        migrated("migrated, FOSSA package without x-fossa", "seor", migrated_repo("seor"),
+        migrated("migrated, FOSSA package without x-fossa", "rseo", migrated_repo("rseo"),
                  needles=("no x-* job runs `fossa analyze`",))
         # The pin: a SHA that a v* tag points at. A clone holding v* tags,
         # none of them at the SHA: a gap. A clone with no v* tag at all may
@@ -3325,12 +3325,12 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
         files["ARCHITECTURE.md"] = "FLEET_MANUAL is off: no reason good enough.\n"
         migrated("the manual off for a package on CRAN", "punycoder", files,
                  needles=('FLEET_MANUAL is "false" for a package on CRAN',))
-        # The incoming settings: FLEET_INCOMING off in seor alone, the remote
+        # The incoming settings: FLEET_INCOMING off in rseo alone, the remote
         # half in pslr alone (ADR 0004, carried forward).
         incoming_off = '  FLEET_INCOMING: "false"\n'
-        migrated("incoming off outside seor", "punycoder", migrated_repo("punycoder", variables=incoming_off),
+        migrated("incoming off outside rseo", "punycoder", migrated_repo("punycoder", variables=incoming_off),
                  needles=('FLEET_INCOMING is "false"',))
-        migrated("incoming off in seor", "seor", migrated_repo("seor", variables=incoming_off, jobs=FIXTURE_FOSSA_JOB),
+        migrated("incoming off in rseo", "rseo", migrated_repo("rseo", variables=incoming_off, jobs=FIXTURE_FOSSA_JOB),
                  absent="FLEET_INCOMING")
         remote_off = '  FLEET_INCOMING_REMOTE: "false"\n'
         migrated("remote incoming off outside pslr", "punycoder", migrated_repo("punycoder", variables=remote_off),
@@ -3402,7 +3402,7 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
                 failures.append(f"a migrated check-toolchain.R: expected {TOOLCHAIN_PENDING!r} not judged, got "
                                 f"{report.unjudged}")
 
-        migrated("migrated, check-toolchain.R not seor's copy", "punycoder", files, then=toolchain_pending)
+        migrated("migrated, check-toolchain.R not rseo's copy", "punycoder", files, then=toolchain_pending)
         files = migrated_repo("punycoder")
         files[FLEET_CI_CONFIG] = FIXTURE_FLEET_CI_YML.replace("  - Rscript scripts/check-urls.R\n", "")
         migrated("migrated, no URL check gate", "punycoder", files,
@@ -3433,15 +3433,15 @@ def self_test_rows(base: FleetCI | None, shas: dict[str, str] | None, fixture_di
         news_version = f"no {T1_GATES[1][1]} gate in {FLEET_CI_CONFIG}'s gates"
         migrated("migrated, only the NEWS terseness gate, no NEWS version gate", "punycoder", files,
                  needles=(news_version,), then=one_gap(news_version))
-        # seor's disposition-row audit test files (osv-audit, security-audit).
+        # rseo's disposition-row audit test files (osv-audit, security-audit).
         files = migrated_repo("punycoder")
         del files["tests/testthat/helper-security.R"]
-        audit_shape = "audit jobs lack seor's disposition-row shape: missing tests/testthat/helper-security.R"
+        audit_shape = "audit jobs lack rseo's disposition-row shape: missing tests/testthat/helper-security.R"
         migrated("audit shape", "punycoder", files, needles=(audit_shape,), then=one_gap(audit_shape))
         # The offline allow-list tests the local gate runs (SEOR-rinfkyed).
         files = migrated_repo("punycoder")
         del files["tests/testthat/test-security-allowlist.R"]
-        audit_shape = ("audit jobs lack seor's disposition-row shape: "
+        audit_shape = ("audit jobs lack rseo's disposition-row shape: "
                        "missing tests/testthat/test-security-allowlist.R")
         migrated("audit shape, no offline allow-list tests", "punycoder", files,
                  needles=(audit_shape,), then=one_gap(audit_shape))
@@ -3527,7 +3527,7 @@ def self_test(skipped: list[str] | None = None, tally: dict[str, int] | None = N
     fleet-ci clone (FLEET_CI: --fleet-ci, else FLEET_CI_DIR) holding
     FLEET_CI_FIXTURE_BASE, and Ruby; without any of them the content rows
     still run, judged by check_content(), and the self-test FAILS, naming
-    the fix, unless SEOR_SKIP_FLEET_CI_SELFTEST=1, which appends the CI and
+    the fix, unless RSEO_SKIP_FLEET_CI_SELFTEST=1, which appends the CI and
     local-gate rows to `skipped`, never to the failures. Everything from the
     fixture's temporary directory on runs inside one try/finally, which
     removes it. `tally` gets the number of repository rows judged ("rows")
@@ -3599,12 +3599,12 @@ def self_test(skipped: list[str] | None = None, tally: dict[str, int] | None = N
         else:
             # The content rows need no clone: they run either way.
             failures += self_test_rows(None, None, fixture_dir, fleets, tally)
-            if os.environ.get("SEOR_SKIP_FLEET_CI_SELFTEST") == "1":
+            if os.environ.get("RSEO_SKIP_FLEET_CI_SELFTEST") == "1":
                 skipped.append(f"the CI and local-gate rows, which need the fixture fleet-ci: {missing} "
-                               "(SEOR_SKIP_FLEET_CI_SELFTEST=1)")
+                               "(RSEO_SKIP_FLEET_CI_SELFTEST=1)")
             else:
                 failures.append(f"the CI and local-gate rows cannot run: {missing}. Fix that, or set "
-                                "SEOR_SKIP_FLEET_CI_SELFTEST=1 to skip them on this machine")
+                                "RSEO_SKIP_FLEET_CI_SELFTEST=1 to skip them on this machine")
     except Exception as error:  # noqa: BLE001 - a crash is a failure line, and the finally still cleans up
         failures.append(f"the self-test crashed: {type(error).__name__}: {error}")
     finally:

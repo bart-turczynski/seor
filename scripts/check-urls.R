@@ -9,9 +9,9 @@
 # Fetches every URL the package declares and fails on a dead one, which
 # nothing else in the gate does. `R CMD check --as-cran` fetches them too --
 # `checking CRAN incoming feasibility` calls this same check_url_db() -- but
-# only as a NOTE, and the gate's check runs with incoming off; seor's
-# t2-ascran turns it off as well (design/adr/0004, FLEET_INCOMING), so for
-# seor this is the only URL check anywhere.
+# only as a NOTE, and the gate's check runs with incoming off; rseo's
+# t2-ascran turns it off as well (design/adr/0017, FLEET_INCOMING), so for
+# rseo this is the only URL check anywhere.
 # The fleet standard adds this stage to every package
 # (design/fleet-standard.md, "Local pre-push gate"). Copied from punycoder's
 # scripts/check-urls.R, itself ported from sitemapr's `urls` stage in

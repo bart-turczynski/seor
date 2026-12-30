@@ -1,14 +1,15 @@
-R metapackage, tidyverse-style: installs member packages and attaches them on `library(seor)`; no analysis functions of its own.
+R metapackage, tidyverse-style: installs member packages and attaches them on `library(rseo)`; no analysis functions of its own.
 
 Gate: local
 Verify: .fleet-ci/gate auto
 
-- Issues: [seor GitLab Issues](https://gitlab.com/bart-turczynski/seor/-/work_items) for seor and cross-repository work; each member package has its own tracker.
+- Issues: [rseo GitLab Issues](https://gitlab.com/bart-turczynski/seor/-/work_items) for rseo and cross-repository work; each member package has its own tracker.
 - New issue: `confidential=true`; one status label, `status-todo` or `status-in-progress`.
 - fp: read-only archive; moved issues carry their fp ID.
 - Git follows the `agent-workflow` skill.
 - Branch pushes, MRs and pushes to `main` start no pipeline; an empty pipeline list is not a pass.
-- `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate (ADR 0004, carried forward by ADR 0012).
+- `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` stays until every member is on CRAN (ADR 0017).
+- The package was called seor until 0.1.0. Ticket IDs (`SEOR-…`), `seor#N` and other history keep that name (ADR 0017).
 - `_scratch/`, `tmp/`, `.fp/` stay uncommitted. `.fleet-ci/`: vendored by fleet-ci, re-vendored, never edited.
 
 For R style, tests, lints, roxygen, NEWS and a red gate on an untouched tree, see AGENTS_LANG.md.

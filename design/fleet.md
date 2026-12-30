@@ -1,6 +1,6 @@
 # Fleet conventions
 
-The nine R repositories (seor, punycoder, raddr, robotstxtr, sitemapr,
+The nine R repositories (rseo, punycoder, raddr, robotstxtr, sitemapr,
 pagerankr, rurl, pslr, ssrfr) share a git workflow and a tracker, not a
 template. Git follows the house `agent-workflow` skill. This file
 holds what is neither in the skills nor in any one repository: where fleet work
@@ -25,7 +25,7 @@ as the written source.
 
 - A repository's backlog holds work that changes that repository's files, or a
   decision only that repository cares about.
-- seor's backlog holds four kinds of issue:
+- rseo's backlog holds four kinds of issue:
   - **Cascades:** an ordering across repositories, one issue per step. Each
     carries only the order, the gate and the IDs of the repository issues
     doing the work.
@@ -42,9 +42,9 @@ as the written source.
     which the submission step depends on; a line that lands after acceptance
     goes to the package's catch-up issue. Either way it takes the sweep's
     acceptance checks with it. The sweep then closes as done, with a comment
-    naming where each held line went. A catch-up is the one seor issue that
+    naming where each held line went. A catch-up is the one rseo issue that
     carries one repository's implementation detail, because an issue in that
-    repository could not depend on the seor cascade step. Adopted in the
+    repository could not depend on the rseo cascade step. Adopted in the
     groom of 2026-10-06 (SEOR-cxetanvb).
   - **Owner-only settings across repositories:** one `[USER]` issue.
 - A repository issue that waits on another repository's issue names it
@@ -52,32 +52,32 @@ as the written source.
   between them; GitLab's links do not block. One that waits on another
   repository's release carries `[USER]` (label `maintainer-gated`): a CRAN
   release is owner-gated, so the marker is honest.
-- A repository issue never restates a seor ordering; it cites the SEOR id. A
-  seor issue never restates implementation detail.
+- A repository issue never restates an rseo ordering; it cites the SEOR id. A
+  rseo issue never restates implementation detail.
 - Non-coding work (articles, analyses, brainstorming) is `[PARKED]`.
 - A fleet request asks for a `NEWS.md` bullet only when the change meets the
-  NEWS rule in seor's `AGENTS_LANG.md` (SEOR-adoxkmgi). A housekeeping sweep (logos,
+  NEWS rule in rseo's `AGENTS_LANG.md` (SEOR-adoxkmgi). A housekeeping sweep (logos,
   metadata, README, CI, gates) says "No NEWS bullet".
 
 ### Session ownership
 
-Adopted by the owner on 2026-09-30, after the seor session shipped a punycoder
+Adopted by the owner on 2026-09-30, after the rseo session shipped a punycoder
 fix while the punycoder session held a release queue.
 
 - When a session is live in a repository's folder, it is the only one that
   writes to that repository: branches, MRs, pipeline triggers and that
   repository's issue tracker.
-- The seor session files and orders fleet sweeps, catch-ups and cascades. It
+- The rseo session files and orders fleet sweeps, catch-ups and cascades. It
   does the work itself only in repositories with no live session. For a
   repository that has one, it messages that session with the SEOR id and the
   checklist line, then ticks the line from the evidence that session reports
   back.
-- A seor `/burndown` run may write to every fleet repository (amended
+- An rseo `/burndown` run may write to every fleet repository (amended
   2026-10-03, SEOR-plnwieyf). Before each wave it checks `ListAgents` and
   skips any repository that has a live session, so the first rule above still
   holds.
 - A question about another repository goes to that repository's session, not
-  to seor.
+  to rseo.
 - Check who is live before writing: `ListAgents` names each session and its
   folder.
 
@@ -168,7 +168,7 @@ ssrfr's re-measured 2026-09-30 after its own gate landed (SSRF-bdeefzlj):
 
 | repo       | `AGENTS_LANG.md` | spelling gate                     | `.pre-commit-config.yaml` | pre-push verify entry                   | CRAN incoming in the gate | codespell hook          |
 |------------|------------------|-----------------------------------|---------------------------|-----------------------------------------|---------------------------|-------------------------|
-| seor       | yes              | yes (`.fleet-ci.yml` docs_gates)  | yes                       | `.fleet-ci/gate`                        | off: the named exception  | yes                     |
+| rseo       | yes              | yes (`.fleet-ci.yml` docs_gates)  | yes                       | `.fleet-ci/gate`                        | off: the named exception  | yes                     |
 | punycoder  | no               | yes (pre-commit `spelling` hook)  | yes                       | inline R                                | on                        | yes                     |
 | raddr      | no               | yes (`data-raw/verify.sh`)        | yes                       | `data-raw/verify.sh`                    | on                        | yes                     |
 | robotstxtr | no               | yes (`dev/gates.R spelling`)      | yes                       | `dev/verify.sh`                         | on                        | yes                     |
@@ -202,16 +202,17 @@ Notes the table cannot carry:
 ### The incoming decision
 
 CRAN incoming feasibility runs in every repository's verify gate except
-seor's: [ADR 0004](adr/0004-cran-incoming-runs-everywhere-except-seor.md). The
+rseo's: [ADR 0004](adr/0004-cran-incoming-runs-everywhere-except-seor.md). The
 reason is the 2026-09-22 finding: punycoder's gate, which runs incoming, was
-the only thing that noticed the fleet's `BugReports:` URLs returned 404. seor
-is exempt because incoming always errors there: CRAN takes its name for the
-archived `seoR`. ssrfr, added to the fleet after the ADR, complies.
+the only thing that noticed the fleet's `BugReports:` URLs returned 404. rseo
+is exempt until every member is on CRAN, because incoming warns about a
+dependency that is not ([ADR 0017](adr/0017-seor-becomes-rseo.md)). ssrfr, added
+to the fleet after ADR 0004, complies.
 
 [ADR 0012](adr/0012-verification-tiers-replace-per-push-ci.md) supersedes it
 and moves incoming out of the local gate into `t2-ascran`, in the weekly and
 release runs. The template sets the two variables from `FLEET_INCOMING` and
-`FLEET_INCOMING_REMOTE`, both `"true"` by default: seor sets
+`FLEET_INCOMING_REMOTE`, both `"true"` by default: rseo sets
 `FLEET_INCOMING="false"` (its named exception) and pslr
 `FLEET_INCOMING_REMOTE="false"` (its grandfathered remote suppression). The
 table above is the gates as measured before the tiers.
@@ -240,7 +241,7 @@ Schedules live in each project's settings (Build > Pipeline schedules), not in
 
 Under the verification tiers
 ([ADR 0012](adr/0012-verification-tiers-replace-per-push-ci.md)) the
-`deep-check` schedule runs T2, which includes the audits and, in rurl, seor
+`deep-check` schedule runs T2, which includes the audits and, in rurl, rseo
 and ssrfr, `x-fossa`; `rurl-devel` runs pagerankr's suite against rurl's
 `main` plus `coverage`; a `dependency-audit` schedule creates no pipeline,
 and the owner deleted all nine on 2026-10-30 (SEOR-uldurjev). fleet-ci is
@@ -273,7 +274,7 @@ runs beyond that set.
 | robotstxtr | deep-check | t2-sanitizers, x-floor, x-macos                          | Mon 21:00     | Mon 21:07     | 4472810 | 3075683946 | 176 min, red |
 | sitemapr   | deep-check | x-floor, x-robotstxtr-head                               | Tue 21:00     | due Tue 21:00 | 4472811 | 3051678334 | 48 min      |
 | pslr       | deep-check | t2-floor, t2-sanitizers, x-sanitizers-gcc, x-check-idn2  | Wed 21:00     | due Wed 21:00 | 4472812 | 3056414348 | 88 min      |
-| seor       | deep-check | x-floor, x-fossa                                         | Thu 21:00     | Thu 21:06     | 4467484 | 3061522199 | 74 min      |
+| rseo       | deep-check | x-floor, x-fossa                                         | Thu 21:00     | Thu 21:06     | 4467484 | 3061522199 | 74 min      |
 | rurl       | deep-check | t2-floor, x-check-idn2, x-fossa                          | Fri 21:00     | Fri 21:07     | 4472809 | 3066390204 | 147 min     |
 | raddr      | deep-check | x-floor                                                  | Sat 21:00     | Sat 21:07     | 4467064 | 3068919973 | 61 min      |
 | punycoder  | deep-check | t2-floor, t2-sanitizers                                  | Sat 22:30     | Sat 22:35     | 4466444 | 3069048848 | 180 min     |

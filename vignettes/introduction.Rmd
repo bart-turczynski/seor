@@ -1,8 +1,8 @@
 ---
-title: "Introduction to seor"
+title: "Introduction to rseo"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Introduction to seor}
+  %\VignetteIndexEntry{Introduction to rseo}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -14,18 +14,18 @@ knitr::opts_chunk$set(
 )
 ```
 
-`seor` is a *metapackage*: it bundles a suite of focused SEO and web-developer
+`rseo` is a *metapackage*: it bundles a suite of focused SEO and web-developer
 packages so you can install and load them in one step, the same way the
 `tidyverse` package works.
 
 ```{r setup}
-library(seor)
+library(rseo)
 ```
 
-Attaching `seor` puts every member package on the search path. The members are:
+Attaching `rseo` puts every member package on the search path. The members are:
 
 ```{r}
-seor_packages()
+rseo_packages()
 ```
 
 | Package      | Purpose                                        |
@@ -39,9 +39,9 @@ seor_packages()
 | `robotstxtr` | `robots.txt` parsing                           |
 | `ssrfr`      | Server-side request forgery guard for fetches  |
 
-If two attached packages export the same name, `seor_conflicts()` reports which
+If two attached packages export the same name, `rseo_conflicts()` reports which
 package wins on the search path:
 
 ```{r}
-seor_conflicts()
+rseo_conflicts()
 ```

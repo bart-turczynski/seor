@@ -10,7 +10,7 @@
 #   2  rurl 4.0.0, after both; raddr 0.2.0 and robotstxtr 0.4.0, after ssrfr
 #   3  pslr 1.3.0, after rurl; sitemapr 0.1.0, after robotstxtr and rurl
 #   4  punycoder, after rurl and pslr
-# seor goes last and has no row. Each block checks the package being released,
+# rseo goes last and has no row. Each block checks the package being released,
 # then the ones already out that depend on it. raddr can be late: no other
 # package waits for it.
 #

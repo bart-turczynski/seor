@@ -1,4 +1,4 @@
-test_that("seor_packages() returns every member", {
+test_that("rseo_packages() returns every member", {
   members <- c(
     "rurl",
     "punycoder",
@@ -9,17 +9,17 @@ test_that("seor_packages() returns every member", {
     "robotstxtr",
     "ssrfr"
   )
-  expect_setequal(seor_packages(), members)
+  expect_setequal(rseo_packages(), members)
 })
 
 test_that("include_optional no longer changes the member set", {
-  expect_identical(seor_packages(include_optional = TRUE), seor_packages())
-  expect_identical(seor_packages(include_optional = FALSE), seor_packages())
+  expect_identical(rseo_packages(include_optional = TRUE), rseo_packages())
+  expect_identical(rseo_packages(include_optional = FALSE), rseo_packages())
 })
 
 test_that("every member is a hard dependency in DESCRIPTION", {
   desc <- read.dcf(
-    system.file("DESCRIPTION", package = "seor"),
+    system.file("DESCRIPTION", package = "rseo"),
     fields = c("Imports", "Suggests")
   )
   deps <- function(field) {
@@ -31,52 +31,52 @@ test_that("every member is a hard dependency in DESCRIPTION", {
     sub("[[:space:]]*\\(.*$", "", x)
   }
   # Every hard dependency but base R's utils is a member, and attached.
-  expect_setequal(seor_packages(), setdiff(deps("Imports"), "utils"))
-  expect_length(intersect(seor_packages(), deps("Suggests")), 0L)
+  expect_setequal(rseo_packages(), setdiff(deps("Imports"), "utils"))
+  expect_length(intersect(rseo_packages(), deps("Suggests")), 0L)
 })
 
 test_that("DESCRIPTION gives each member a version, and NAMESPACE imports it", {
   imports <- read.dcf(
-    system.file("DESCRIPTION", package = "seor"),
+    system.file("DESCRIPTION", package = "rseo"),
     fields = "Imports"
   )[[1]]
   imports <- trimws(strsplit(imports, ",", fixed = TRUE)[[1]])
   versioned <- grep("[(]>= [0-9.]+[)]$", imports, value = TRUE)
-  expect_setequal(sub(" .*$", "", versioned), seor_packages())
+  expect_setequal(sub(" .*$", "", versioned), rseo_packages())
 
   # Without the import, R loads a member late and never checks its version.
-  imported <- names(getNamespaceImports("seor"))
-  expect_setequal(intersect(imported, seor_packages()), seor_packages())
+  imported <- names(getNamespaceImports("rseo"))
+  expect_setequal(intersect(imported, rseo_packages()), rseo_packages())
 })
 
 test_that("the attach banner names every package with a version", {
-  msg <- seor_attach_message("utils")
-  expect_match(msg, "Attaching seor packages")
+  msg <- rseo_attach_message("utils")
+  expect_match(msg, "Attaching rseo packages")
   expect_match(msg, "utils")
 })
 
 test_that("detach_all() takes off what it is given and nothing else", {
   before <- search()
   # nolint start: attach_detach_linter.
-  attach(list(), name = "package:seorfake1", warn.conflicts = FALSE)
-  attach(list(), name = "package:seorfake2", warn.conflicts = FALSE)
+  attach(list(), name = "package:rseofake1", warn.conflicts = FALSE)
+  attach(list(), name = "package:rseofake2", warn.conflicts = FALSE)
   # nolint end
   detach_all(setdiff(search(), before))
   expect_identical(search(), before)
 })
 
-test_that("library(seor) attaches every member, above seor", {
+test_that("library(rseo) attaches every member, above rseo", {
   out <- run_r(
-    "library(seor)",
-    "found <- match(paste0('package:', seor_packages()), search())",
-    "cat('below seor:', any(found > match('package:seor', search())), '\\n')"
+    "library(rseo)",
+    "found <- match(paste0('package:', rseo_packages()), search())",
+    "cat('below rseo:', any(found > match('package:rseo', search())), '\\n')"
   )
   expect_identical(out$status, 0L)
-  expect_match(out$text, "Attaching seor packages")
-  expect_match(out$text, "below seor: FALSE")
+  expect_match(out$text, "Attaching rseo packages")
+  expect_match(out$text, "below rseo: FALSE")
 })
 
-test_that("a member that does not load stops library(seor), every time", {
+test_that("a member that does not load stops library(rseo), every time", {
   # A folder that holds a DESCRIPTION and nothing else: a broken installation.
   lib <- new_lib()
   dir.create(file.path(lib, "pagerankr"))
@@ -87,7 +87,7 @@ test_that("a member that does not load stops library(seor), every time", {
   out <- run_r(
     "before <- search()",
     "for (i in 1:2) {",
-    "  try(library(seor))",
+    "  try(library(rseo))",
     "  cat('try', i, 'attached nothing:', identical(search(), before), '\\n')",
     "}",
     lib = lib
@@ -95,14 +95,14 @@ test_that("a member that does not load stops library(seor), every time", {
   expect_match(out$text, "pagerankr")
   expect_match(out$text, "try 1 attached nothing: TRUE")
   expect_match(out$text, "try 2 attached nothing: TRUE")
-  expect_no_match(out$text, "Attaching seor packages")
+  expect_no_match(out$text, "Attaching rseo packages")
 })
 
-test_that("a member that is too old stops library(seor) and is named", {
+test_that("a member that is too old stops library(rseo) and is named", {
   lib <- fake_member("pagerankr", version = "0.0.1")
   out <- run_r(
     "before <- search()",
-    "try(library(seor))",
+    "try(library(rseo))",
     "cat('attached nothing:', identical(search(), before), '\\n')",
     lib = lib
   )
@@ -121,12 +121,12 @@ test_that("a member that fails while it attaches leaves nothing attached", {
     "library(rurl)",
     "before <- search()",
     "for (i in 1:2) {",
-    "  try(library(seor))",
+    "  try(library(rseo))",
     "  cat('try', i, 'attached nothing:', identical(search(), before), '\\n')",
     "}",
     "options(fake.repaired = TRUE)",
-    "library(seor)",
-    "all_there <- all(paste0('package:', seor_packages()) %in% search())",
+    "library(rseo)",
+    "all_there <- all(paste0('package:', rseo_packages()) %in% search())",
     "cat('after the repair:', all_there, '\\n')",
     lib = lib
   )
@@ -146,7 +146,7 @@ test_that("a member's start-up message reaches the user", {
   out <- run_r(
     "options(pslr.config_dir = tempfile(), pslr.cache_dir = tempfile())",
     "pslr::psl_reminder(enable = TRUE)",
-    "library(seor)"
+    "library(rseo)"
   )
   expect_match(out$text, "psl_reminder(enable = FALSE)", fixed = TRUE)
 
@@ -155,7 +155,7 @@ test_that("a member's start-up message reaches the user", {
     version = "99.0.0",
     on_attach = "packageStartupMessage('fake notice')"
   )
-  out <- run_r("library(seor)", lib = lib)
+  out <- run_r("library(rseo)", lib = lib)
   expect_match(out$text, "fake notice")
 })
 
@@ -164,7 +164,7 @@ test_that("punycoder's greeting stays silent", {
   skip_on_os("windows")
   out <- run_r("library(punycoder)", args = "--interactive")
   skip_if_not(grepl("vignette('punycoder-intro')", out$text, fixed = TRUE))
-  out <- run_r("library(seor)", args = "--interactive")
-  expect_match(out$text, "Attaching seor packages")
+  out <- run_r("library(rseo)", args = "--interactive")
+  expect_match(out$text, "Attaching rseo packages")
   expect_no_match(out$text, "punycoder-intro")
 })

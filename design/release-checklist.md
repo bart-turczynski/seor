@@ -33,7 +33,7 @@ Who runs each step:
    shows up before the submission. Run it on the comparison servers
    (`agent-workflow`, machines.md). On 28 December 2026, 26 steps took about
    15 minutes there, and the other 10 took 9 and 16 minutes in two jobs. Name
-   the steps, or leave them out to run all. From seor's clone:
+   the steps, or leave them out to run all. From rseo's clone:
 
    ```sh
    tools/release-replay.sh pack tmp/replay/fleet    # the packages' sources
@@ -176,12 +176,12 @@ commit means a new run.
     the GitLab project badges: the r-universe badge in slot 1 becomes the
     three CRAN badges (version, downloads, checks), r-universe moves to slot
     4, and the dependencies badge appears ([`fleet-standard.md`](fleet-standard.md)).
-13. **agent** Downstream, through a seor cascade issue (`fleet.md`): drop this
-    package's `Remotes:` entries in the other fleet packages (seor's
+13. **agent** Downstream, through an rseo cascade issue (`fleet.md`): drop this
+    package's `Remotes:` entries in the other fleet packages (rseo's
     `DESCRIPTION` and its `ARCHITECTURE.md` CRAN table; sitemapr's pin on
-    robotstxtr), and raise any floor that waited on this release. seor's own
+    robotstxtr), and raise any floor that waited on this release. rseo's own
     floor for the package always moves, to the version CRAN now serves. A member
-    pin that moves or goes moves seor's matching pin in the same sweep
+    pin that moves or goes moves rseo's matching pin in the same sweep
     (`ARCHITECTURE.md`, "Membership and CRAN status").
 14. **Archive the release on Zenodo and record its version DOI.** Zenodo
     deposits on a GitHub Release on the read-only mirror, not on the tag.

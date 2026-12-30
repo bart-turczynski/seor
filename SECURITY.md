@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are made against the latest released version of `seor` and the
+Security fixes are made against the latest released version of `rseo` and the
 development version on `main`. Please upgrade to the most recent release
 before reporting.
 
@@ -42,15 +42,15 @@ report, an issue, a merge request or a log. A minimal reproduction is enough.
 
 ## Scope
 
-`seor` is a metapackage: installing it installs its member packages,
-`library(seor)` attaches them, and it has no analysis functions of its own.
+`rseo` is a metapackage: installing it installs its member packages,
+`library(rseo)` attaches them, and it has no analysis functions of its own.
 
 ### What is in scope
 
-- Code in `seor` itself: the attach logic, `seor_packages()` and
-  `seor_conflicts()`, doing something other than attaching the declared
+- Code in `rseo` itself: the attach logic, `rseo_packages()` and
+  `rseo_conflicts()`, doing something other than attaching the declared
   members and reporting name conflicts.
-- A `DESCRIPTION` dependency or `Remotes:` entry that makes installing `seor`
+- A `DESCRIPTION` dependency or `Remotes:` entry that makes installing `rseo`
   fetch a package from a source other than the one it declares.
 
 ### What is out of scope

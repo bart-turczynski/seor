@@ -1,22 +1,22 @@
-#' Report function-name conflicts involving seor packages
+#' Report function-name conflicts involving rseo packages
 #'
-#' Lists the functions that a `seor` member and another attached package both
-#' export, or two members do, and says which package wins. `library(seor)`
+#' Lists the functions that an `rseo` member and another attached package both
+#' export, or two members do, and says which package wins. `library(rseo)`
 #' shows the same list when there is anything in it.
 #'
 #' It mirrors `tidyverse::tidyverse_conflicts()`: only functions count, and the
 #' same function exported by two packages is not a conflict.
 #'
-#' @return A named list of class `seor_conflicts`, which prints one line per
+#' @return A named list of class `rseo_conflicts`, which prints one line per
 #'   conflict. Each name is a function and each value is the character vector
 #'   of attached packages that export a different function of that name, ordered
 #'   as they appear on the search path (earliest = winner).
 #'
 #' @examples
-#' seor_conflicts()
+#' rseo_conflicts()
 #'
 #' @export
-seor_conflicts <- function() {
+rseo_conflicts <- function() {
   pkgs <- sub("^package:", "", grep("^package:", search(), value = TRUE))
   exports <- lapply(pkgs, \(pkg) ls(package_env(pkg)))
   owners <- split(
@@ -27,7 +27,7 @@ seor_conflicts <- function() {
   shared <- Filter(\(x) length(x) > 1L && any(x %in% core), owners)
   distinct <- Map(distinct_owners, shared, names(shared))
   conflicts <- Filter(\(x) length(x) > 1L && any(x %in% core), distinct)
-  structure(conflicts, class = "seor_conflicts")
+  structure(conflicts, class = "rseo_conflicts")
 }
 
 package_env <- function(pkg) {
@@ -36,7 +36,7 @@ package_env <- function(pkg) {
 
 # The packages in `pkgs`, which export the name `fun`, that export different
 # functions under it. Packages that share one function count once, under the
-# seor member's name if it is one of them.
+# rseo member's name if it is one of them.
 distinct_owners <- function(pkgs, fun) {
   is_fun <- \(pkg) {
     exists(fun, envir = package_env(pkg), mode = "function", inherits = FALSE)
@@ -57,17 +57,17 @@ distinct_owners <- function(pkgs, fun) {
 }
 
 #' @export
-print.seor_conflicts <- function(x, ...) {
+print.rseo_conflicts <- function(x, ...) {
   if (length(x) == 0L) {
-    cat("No conflicts between seor packages and other attached packages.\n")
+    cat("No conflicts between rseo packages and other attached packages.\n")
   } else {
-    cat(seor_conflict_message(x), "\n", sep = "")
+    cat(rseo_conflict_message(x), "\n", sep = "")
   }
   invisible(x)
 }
 
 # One line per conflict: "  x winner::f() masks other::f()".
-seor_conflict_message <- function(conflicts) {
+rseo_conflict_message <- function(conflicts) {
   calls <- Map(
     \(pkgs, fun) paste0(pkgs, "::", fun, "()"),
     conflicts,
@@ -77,7 +77,7 @@ seor_conflict_message <- function(conflicts) {
   masked <- vapply(calls, \(x) toString(x[-1L]), character(1))
   paste(
     c(
-      "-- Conflicts ------------------ seor_conflicts() --",
+      "-- Conflicts ------------------ rseo_conflicts() --",
       paste0("  x ", format(winners), " masks ", masked)
     ),
     collapse = "\n"

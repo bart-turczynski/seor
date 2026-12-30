@@ -9,16 +9,16 @@
 # credentials, the hard dependency closure was 12 packages and reported zero
 # advisories, so the list started empty.
 #
-# That clean result was an artifact of who is on CRAN, not of seor being
+# That clean result was an artifact of who is on CRAN, not of rseo being
 # unexposed. The audit (then oysteR::audit_description(), now
 # guide_audit_description() in helper-guide.R) expands the dependency closure
 # from CRAN metadata, so a member that is not on CRAN is reported as a single
 # leaf component with its own subtree invisible. robotstxtr reached CRAN on
 # 2026-10-24 (0.3.1), and the audit expanded `robotstxtr -> httr2 -> curl`:
-# seor's T2 of 2026-10-30 reported six advisories against curl 8.1.0
+# rseo's T2 of 2026-10-30 reported six advisories against curl 8.1.0
 # (SEOR-dtsibbuo). ssrfr reached CRAN on 2026-11-23 (1.0.0), so the audit now
 # expands `ssrfr -> curl` as well. In CRAN's dependency metadata of 2026-12-13
-# ssrfr and httr2 are the only packages in seor's hard tree that import curl,
+# ssrfr and httr2 are the only packages in rseo's hard tree that import curl,
 # and robotstxtr the only one that imports httr2, so ssrfr and robotstxtr are
 # the two callers each row argues from. sitemapr is not on CRAN and is still a
 # leaf here; it fetches only through ssrfr, and its own helper-security.R
@@ -71,15 +71,15 @@
 #
 # The reference implementation is `sitemapr/tests/testthat/helper-security.R`.
 #
-# Each row's reason cites its CVE's section in seor's
+# Each row's reason cites its CVE's section in rseo's
 # design/oss-index-advisories.md, which holds the libcurl facts shared across
 # the fleet (weakness, affected range, prerequisites, why R's curl can or cannot
-# reach it), and argues only seor's own routes to curl. robotstxtr and ssrfr
+# reach it), and argues only rseo's own routes to curl. robotstxtr and ssrfr
 # facts are read from their CRAN releases, v0.3.1 and v1.0.0, because the audit
 # resolves CRAN metadata, not the development version that a `Remotes:` entry
 # may install.
 #
-# One row is not about curl: openssl, which seor's audit reaches through
+# One row is not about curl: openssl, which rseo's audit reaches through
 # robotstxtr 0.3.1 -> httr2. Its OpenSSL facts are in the same design file
 # (#20).
 
@@ -90,8 +90,8 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-18924.",
-      "seor reaches curl only through ssrfr 1.0.0 and through robotstxtr",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-18924.",
+      "rseo reaches curl only through ssrfr 1.0.0 and through robotstxtr",
       "0.3.1 -> httr2. Like any R caller, neither can set",
       "CURLMOPT_PUSHFUNCTION, so server push stays off. Re-check the",
       "record's two curl calls before renewing this row."
@@ -103,9 +103,9 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-3783.",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-3783.",
       "The leak is in libcurl's own redirect following, which neither of",
-      "seor's routes to curl uses. robotstxtr 0.3.1's build_fetch_request()",
+      "rseo's routes to curl uses. robotstxtr 0.3.1's build_fetch_request()",
       "(R/fetch-policy.R) sets followlocation = FALSE and follows redirects",
       "manually, one fresh request per hop, and sends no bearer token. ssrfr",
       "1.0.0 sets followlocation = 0 and netrc = 0 on every transfer",
@@ -119,8 +119,8 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86410.",
-      "The flaw is in the curl command-line tool. seor's two routes to curl,",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-86410.",
+      "The flaw is in the curl command-line tool. rseo's two routes to curl,",
       "ssrfr 1.0.0 and robotstxtr 0.3.1 through httr2, drive libcurl and",
       "never run the tool. Re-check both with a search for system2()/processx",
       "calls to curl before renewing this row."
@@ -132,8 +132,8 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-86414.",
-      "Of seor's two routes to curl, ssrfr 1.0.0 is closed: it sets",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-86414.",
+      "Of rseo's two routes to curl, ssrfr 1.0.0 is closed: it sets",
       "proxy = \"\" and netrc = 0 on every transfer (fixed_transport_options,",
       "R/transport.R). robotstxtr 0.3.1 sets no auth option, and its first",
       "request carries no userinfo (robots_origin() drops it); a redirect",
@@ -155,8 +155,8 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87864.",
-      "Neither of seor's routes to curl uploads, sets crlf or makes an IMAP",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-87864.",
+      "Neither of rseo's routes to curl uploads, sets crlf or makes an IMAP",
       "request. robotstxtr 0.3.1 builds only http(s) robots URLs",
       "(robots_origin()) and refuses non-http(s) redirect targets; ssrfr",
       "1.0.0 limits protocols and redir_protocols to http,https",
@@ -170,9 +170,9 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87865.",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-87865.",
       "The SSH key callback cannot be set from R. Independently, neither of",
-      "seor's routes to curl sets an SSH option or opens an SSH transfer:",
+      "rseo's routes to curl sets an SSH option or opens an SSH transfer:",
       "robotstxtr 0.3.1 requests http(s) robots URLs only, and ssrfr 1.0.0",
       "limits protocols to http,https (R/transport.R). Re-check the record's",
       "handle_setopt() rejection before renewing this row."
@@ -185,9 +185,9 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-87863.",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-87863.",
       "The flaw needs an HSTS cache file (CURLOPT_HSTS), which libcurl",
-      "never writes by default. Neither of seor's routes to curl sets one or",
+      "never writes by default. Neither of rseo's routes to curl sets one or",
       "lets its caller add one. robotstxtr 0.3.1's build_fetch_request()",
       "(R/fetch-policy.R) sets a user agent, a timeout and followlocation",
       "only; ssrfr 1.0.0 lists hsts and hsts_ctrl among the options it never",
@@ -202,8 +202,8 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-111482.",
-      "The flaw needs an SFTP or SCP transfer, and neither of seor's routes",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-111482.",
+      "The flaw needs an SFTP or SCP transfer, and neither of rseo's routes",
       "to curl opens one. robotstxtr 0.3.1 builds only http(s) robots URLs",
       "(robots_origin()) and refuses non-http(s) redirect targets",
       "(R/fetch-policy.R); ssrfr 1.0.0 limits protocols and redir_protocols",
@@ -218,9 +218,9 @@ oss_index_allowlist <- list(
     version_seen = "8.3.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "libcurl facts: seor design/oss-index-advisories.md#cve-2026-125700.",
+      "libcurl facts: rseo design/oss-index-advisories.md#cve-2026-125700.",
       "The flaw needs a mail sent over SMTP or IMAP and then a duplicated",
-      "handle. Neither of seor's routes to curl sends mail: robotstxtr 0.3.1",
+      "handle. Neither of rseo's routes to curl sends mail: robotstxtr 0.3.1",
       "makes only GET requests for http(s) robots URLs (R/fetch-policy.R),",
       "and ssrfr 1.0.0 limits protocols to http,https (R/transport.R). Nor",
       "can either duplicate a handle: R curl 8.3.0 never calls",
@@ -236,10 +236,10 @@ oss_index_allowlist <- list(
     version_seen = "3.0.0",
     review = as.Date("2027-03-01"),
     reason = paste(
-      "OpenSSL facts: seor design/oss-index-advisories.md#cve-2026-77696.",
+      "OpenSSL facts: rseo design/oss-index-advisories.md#cve-2026-77696.",
       "Sonatype flags R openssl at exactly 3.0.0, matching the version",
       "string against the C library's; R openssl has no SM2 key type or",
-      "code path, whatever OpenSSL it links. seor reaches openssl only",
+      "code path, whatever OpenSSL it links. rseo reaches openssl only",
       "through robotstxtr 0.3.1 -> httr2 1.3.0, which uses it for hashes,",
       "base64, random bytes and AES and signs nothing. Delete this row once",
       "no audited library holds openssl 3.0.0, or once robotstxtr's next",

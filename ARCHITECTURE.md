@@ -1,4 +1,4 @@
-# seor architecture
+# rseo architecture
 
 The living map of how this project is put together: directories, responsibilities,
 seams, and invariants. Unlike a spec, this file must be true *right now* — it
@@ -14,19 +14,19 @@ see [`design/specs/`](design/specs/).
 
 ## Overview
 
-`seor` is a **metapackage** in the style of `tidyverse`. It defines no analysis
+`rseo` is a **metapackage** in the style of `tidyverse`. It defines no analysis
 functions of its own. Its job is to (1) install the member packages as
-dependencies and (2) attach them all on `library(seor)`.
+dependencies and (2) attach them all on `library(rseo)`.
 
 - `Imports:` in `DESCRIPTION` is what makes the member packages get *installed*
-  with `seor`. `Remotes:` supplies a GitLab source for members not on CRAN yet
+  with `rseo`. `Remotes:` supplies a GitLab source for members not on CRAN yet
   and any deliberate pinned-member exceptions, today all eight (see "Membership
   and CRAN status" below). A missing entry breaks the direct-from-GitLab
   install; an unintended leftover entry for a published member silently
   overrides CRAN and hands every user a development build.
 - `NAMESPACE` imports one function from each member. That makes R load all eight
   before anything is attached, and check each against the version `Imports:`
-  asks for, so a missing, broken or old member stops `library(seor)` early.
+  asks for, so a missing, broken or old member stops `library(rseo)` early.
 - `.onAttach()` in `R/attach.R` is what makes them get *attached* (put on the
   search path). It calls `library()` on each member, then prints a banner and
   the conflicts. If one fails, it takes off again what it had attached.
@@ -34,7 +34,7 @@ dependencies and (2) attach them all on `library(seor)`.
 ## Layout
 
 - `R/` — the package source. `attach.R` owns membership and the attach banner;
-  `conflicts.R` owns search-path collision reporting; `seor-package.R` is the
+  `conflicts.R` owns search-path collision reporting; `rseo-package.R` is the
   package-level roxygen block.
 - `man/`, `NAMESPACE` — roxygen2 output. Never edited by hand; regenerate with
   `devtools::document()`.
@@ -43,7 +43,7 @@ dependencies and (2) attach them all on `library(seor)`.
 - `inst/` — files that ship inside the installed package (`CITATION`, `WORDLIST`).
 - `design/`, `ARCHITECTURE.md` — durable project context. Kept out of the CRAN
   tarball via `.Rbuildignore`. Two documents here are fleet-wide rather than
-  seor-specific, because seor is where fleet decisions are recorded:
+  rseo-specific, because rseo is where fleet decisions are recorded:
   [`design/github-mirror.md`](design/github-mirror.md), the procedure for
   mirroring a GitLab repo to GitHub as proven on the eight R packages, and
   [`design/badges.md`](design/badges.md). What every member carries (badges,
@@ -56,7 +56,7 @@ dependencies and (2) attach them all on `library(seor)`.
   private, so its template and images need authenticated reads.
 - `.gitlab-ci.yml`, `.fleet-ci.yml`, `.fleet-ci/` — CI and the local gate
   ([`design/ci.md`](design/ci.md)). `.gitlab-ci.yml` includes fleet-ci's
-  template at a pinned SHA and sets only seor's switches and its `x-*` jobs;
+  template at a pinned SHA and sets only rseo's switches and its `x-*` jobs;
   `.fleet-ci.yml` holds the local gate's settings; `.fleet-ci/` is fleet-ci's
   vendored gate, rewritten only by fleet-ci's `bin/vendor`.
 - `scripts/` — repository hygiene checks that run from the pre-push hooks and
@@ -81,7 +81,7 @@ dependencies and (2) attach them all on `library(seor)`.
   into the member packages, and its `IMPLEMENTATION_DIGEST` catches a copy
   that drifts.
   `check-citation-nonr.py` is the citation gate for the non-R repositories
-  (cc-cream, cf-crawl, linklint, unbreak). seor holds the reference copy
+  (cc-cream, cf-crawl, linklint, unbreak). rseo holds the reference copy
   they vendor, with a digest of its own, and runs only its offline
   `--self-test`, from the hook, when the script changes. Each repository
   declares where its release version lives (`--source package-json` or
@@ -102,8 +102,8 @@ dependencies and (2) attach them all on `library(seor)`.
   `export` or `readonly`, or a comment
   ([ADR 0010](design/adr/0010-check-toolchain-allows-shell-mentions-it-reads.md)).
   `logo-metadata.py` writes every member's logo metadata, keywords copied
-  from `DESCRIPTION`. Its `--self-test` and `--check seor man/figures`, which
-  fails when seor's own logo has drifted from `DESCRIPTION`, run from the
+  from `DESCRIPTION`. Its `--self-test` and `--check rseo man/figures`, which
+  fails when rseo's own logo has drifted from `DESCRIPTION`, run from the
   pre-push hooks.
 - `CITATION.cff`, `.zenodo.json` — publication metadata, kept out of the CRAN
   tarball via `.Rbuildignore`. The version they carry is governed by
@@ -122,7 +122,7 @@ dependencies and (2) attach them all on `library(seor)`.
   the `@importFrom` lines below it.** A member missing from `Imports:` fails to
   install, one missing from `core` fails to attach, and one without an import
   is loaded late and at any version. `test-attach.R` compares the three.
-- **Members are attached, never re-exported.** `seor` puts each member on the
+- **Members are attached, never re-exported.** `rseo` puts each member on the
   search path rather than re-exporting its functions, so every member stays a
   fully independent, standalone package usable without the umbrella. This
   matches `tidyverse`.
@@ -132,24 +132,25 @@ dependencies and (2) attach them all on `library(seor)`.
   member has an off switch
   ([ADR 0016](design/adr/0016-one-fetch-safety-model.md)). The packages adopt it
   before robotstxtr 0.4.0 and sitemapr 0.1.0.
-- **`library(seor)` attaches all members or none.** After a failure nothing of
-  seor's stays on the search path, so the next call tries again. A member's
+- **`library(rseo)` attaches all members or none.** After a failure nothing of
+  rseo's stays on the search path, so the next call tries again. A member's
   start-up message reaches the user, except punycoder's greeting.
-- **seor's `t2-ascran` runs with CRAN incoming feasibility off, and only
-  seor's.** Incoming always ERRORs for seor's name ("Name history" below), so
-  `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is deliberate and is
-  not to be removed to fix a red pipeline. Every other repository in the fleet
+- **rseo's `t2-ascran` runs with CRAN incoming feasibility off, and only
+  rseo's, until every member is on CRAN.** Incoming reports a WARNING for a
+  member that is off CRAN, so `FLEET_INCOMING: "false"` in `.gitlab-ci.yml` is
+  deliberate. It goes with the last `Remotes:` line, before the first
+  submission. Every other repository in the fleet
   runs the check there, because it is what surfaces dead `URL:`/`BugReports:`
-  links; for seor, the local gate's `check-urls.R` is the only URL check. The
-  exception was decided in
-  [ADR 0004](design/adr/0004-cran-incoming-runs-everywhere-except-seor.md),
-  now superseded by
-  [ADR 0012](design/adr/0012-verification-tiers-replace-per-push-ci.md), which
-  carries it forward. The local gate runs no incoming check for any package.
-- **CI is fleet-ci's template, not jobs of seor's own.** A push to `main`, a
+  links; for rseo, the local gate's `check-urls.R` is the only URL check until
+  then. [ADR 0017](design/adr/0017-seor-becomes-rseo.md) says when the exception
+  ends; it came from
+  [ADR 0004](design/adr/0004-cran-incoming-runs-everywhere-except-seor.md) by way
+  of [ADR 0012](design/adr/0012-verification-tiers-replace-per-push-ci.md). The
+  local gate runs no incoming check for any package.
+- **CI is fleet-ci's template, not jobs of rseo's own.** A push to `main`, a
   branch push and a merge request create no pipeline; the merge gate is the
   local gate, and CI runs only T2 (the weekly `deep-check` schedule) and T3
-  (release runs). seor adds only `x-floor` and `x-fossa`, and never writes
+  (release runs). rseo adds only `x-floor` and `x-fossa`, and never writes
   `rules`, `when` or `workflow` (ADR 0012). ADR 0005's rule that a job
   carrying its own `image:` cannot be folded into one that does not still
   holds for those two.
@@ -158,9 +159,9 @@ dependencies and (2) attach them all on `library(seor)`.
 
 The `On CRAN` column normally governs the `Declared in` column: a member on CRAN
 is declared in `Imports:` only, and a member off CRAN is additionally declared
-in `Remotes:`. Exceptions stay in `Remotes:` while `seor` pins a member's coming
+in `Remotes:`. Exceptions stay in `Remotes:` while `rseo` pins a member's coming
 release or follows a member's pin (below). Every member is core: installing
-`seor` installs all of them, and `library(seor)` attaches them (owner,
+`rseo` installs all of them, and `library(rseo)` attaches them (owner,
 2026-10-21; `ssrfr` joined on 2026-10-22).
 
 **Every member has a floor in `Imports:`: the version CRAN serves.** For
@@ -169,24 +170,24 @@ is already 1.1.0, which r-universe serves too and `sitemapr` and `robotstxtr`
 need. The pins in `Remotes:` don't raise a floor: r-universe builds the members'
 `main`, and most of those versions are still below the coming releases. Without
 floors,
-`install.packages("seor")` keeps whatever old members a user already has
-(seor#23). Never write a version that the source doesn't serve yet: seor would
+`install.packages("rseo")` keeps whatever old members a user already has
+(seor#23). Never write a version that the source doesn't serve yet: rseo would
 no longer install. The floor moves in the change that follows the member's
-release (release checklist, step 13), so when seor itself is released, last, its
+release (release checklist, step 13), so when rseo itself is released, last, its
 floors are the set that was tested together
 ([`design/release-deltas.md`](design/release-deltas.md), step 1).
 
-seor follows its members' pins (owner, 2026-11-18, SEOR-speqvpss). When a
+rseo follows its members' pins (owner, 2026-11-18, SEOR-speqvpss). When a
 member's `Remotes:` pins a package it takes through `Imports`, `Depends` or
-`LinkingTo`, and seor's `Remotes:` names that package too, seor names the same
-ref, and the change that moves the member's pin moves seor's in the same sweep
+`LinkingTo`, and rseo's `Remotes:` names that package too, rseo names the same
+ref, and the change that moves the member's pin moves rseo's in the same sweep
 (release checklist, step 13). Two refs for one package make pak stop at
-dependency resolution ("dependency conflict"), and seor's gate with it, whatever
+dependency resolution ("dependency conflict"), and rseo's gate with it, whatever
 version either ref carries. A pin on a `Suggests` dependency is not copied: pak
 does not follow a dependency's `Suggests`.
 
 **Today `Remotes:` pins all eight members to the versions planned for their next
-releases** (seor#26), so that seor is tested with the set that goes to CRAN. A
+releases** (seor#26), so that rseo is tested with the set that goes to CRAN. A
 member's line goes when CRAN has published that release.
 
 | Package      | Release | Commit |
@@ -201,7 +202,7 @@ member's line goes when CRAN has published that release.
 | `ssrfr`      | 1.1.0   | `3411897a` |
 
 `ssrfr`'s release commit is `89e1f1b4`, but `sitemapr` and `robotstxtr` pin
-`3411897a`, so seor does too. The two install the same code: they differ only in
+`3411897a`, so rseo does too. The two install the same code: they differ only in
 CI settings, agent instructions and one test file. `rurl`'s and `robotstxtr`'s
 pins also have to equal `sitemapr`'s.
 
@@ -221,15 +222,16 @@ r-universe, which builds their default branches.
 
 **Key constraint:** a metapackage cannot be submitted to CRAN while any hard
 dependency is off CRAN. Until `sitemapr` is published, and the other members'
-coming releases with it, `seor` stays forge-only.
+coming releases with it, `rseo` stays forge-only.
 `Remotes:` must be absent from a CRAN tarball, so the last entries go at the
 first submission.
 
 ## Name history
 
-`seoR` (author Daniel Schmeh) was on CRAN 2018-01-29, archived 2018-06-02 for
-uncorrected check problems. CRAN's policy forbids a name that differs only in
-case from "any current or past CRAN package", so the name is not free: the
-incoming check reports the clash as an ERROR, also once every member is on CRAN.
-Only CRAN can allow it. The question and the names to fall back on are in
-[seor#25](https://gitlab.com/bart-turczynski/seor/-/work_items/25).
+The package was called `seor` until 0.1.0, which was never on CRAN. CRAN counts
+that name as taken: `seoR`, archived in 2018, differs from it only in case.
+Asked for an exception, CRAN said to choose another name, and on 29 December
+2026 the owner chose `rseo`
+([seor#25](https://gitlab.com/bart-turczynski/seor/-/work_items/25)).
+[ADR 0017](design/adr/0017-seor-becomes-rseo.md) says what changed its name and
+what keeps the old one.

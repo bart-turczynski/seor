@@ -27,7 +27,7 @@ test_that("runtime dependencies have no known OSV vulnerabilities", {
   priority <- db[, "Priority"]
   base_pkgs <- rownames(db)[!is.na(priority) & priority == "base"]
   closure <- tools::package_dependencies(
-    "seor",
+    "rseo",
     db = db,
     which = c("Depends", "Imports"),
     recursive = TRUE

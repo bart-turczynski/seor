@@ -1,14 +1,15 @@
-# seor (development version)
+# rseo (development version)
 
-* `library(seor)` attaches all members or none: after a failure nothing stays attached, and the next call tries again (#24).
-* `library(seor)` stops when a member is older than the version seor asks for, and installing seor updates such members (#23).
-* `library(seor)` lists the functions that a member and another attached package both export, and `seor_conflicts()` now prints that list (#24).
-* `seor_conflicts()` reports only functions, and only when they differ; its result has class `seor_conflicts` (#24).
-* `library(seor)` no longer hides the members' start-up messages, such as the reminder that `pslr::psl_reminder()` turns on (#24).
-* Installing seor from GitLab now takes every member in the version planned for its next release, not from CRAN or a development branch (#26).
-* Installing seor from GitLab with pak no longer stops on a dependency conflict over `ssrfr` (SEOR-speqvpss).
-* seor now installs `robotstxtr` and `ssrfr` too, and `library(seor)` attaches them, so installing seor needs libcurl >= 7.73.0; `seor_packages()` lists them and ignores `include_optional` (SEOR-qhpzspww).
-* `citation("seor")` carries the Zenodo concept DOI, `10.5281/zenodo.23136687` (SEOR-dvbdsvuq).
+* The package is now called rseo, not seor, because CRAN doesn't accept the old name; its functions are now `rseo_packages()` and `rseo_conflicts()` (seor#25).
+* `library(rseo)` attaches all members or none: after a failure nothing stays attached, and the next call tries again (#24).
+* `library(rseo)` stops when a member is older than the version rseo asks for, and installing rseo updates such members (#23).
+* `library(rseo)` lists the functions that a member and another attached package both export, and `rseo_conflicts()` now prints that list (#24).
+* `rseo_conflicts()` reports only functions, and only when they differ; its result has class `rseo_conflicts` (#24).
+* `library(rseo)` no longer hides the members' start-up messages, such as the reminder that `pslr::psl_reminder()` turns on (#24).
+* Installing rseo from GitLab now takes every member in the version planned for its next release, not from CRAN or a development branch (#26).
+* Installing rseo from GitLab with pak no longer stops on a dependency conflict over `ssrfr` (SEOR-speqvpss).
+* rseo now installs `robotstxtr` and `ssrfr` too, and `library(rseo)` attaches them, so installing rseo needs libcurl >= 7.73.0; `rseo_packages()` lists them and ignores `include_optional` (SEOR-qhpzspww).
+* `citation("rseo")` carries the Zenodo concept DOI, `10.5281/zenodo.23136687` (SEOR-dvbdsvuq).
 
 # seor 0.1.0
 

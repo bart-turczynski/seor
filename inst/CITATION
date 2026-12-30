@@ -1,4 +1,4 @@
-citHeader("To cite the seor package in publications, use:")
+citHeader("To cite the rseo package in publications, use:")
 
 # meta is the parsed DESCRIPTION of the installed package. A fresh scaffold has
 # no Date field, so fall back to the current year rather than emit "NA".
@@ -10,7 +10,7 @@ note <- sprintf("R package version %s", meta$Version)
 
 bibentry(
   bibtype = "Manual",
-  title   = "{seor}: Easily Install and Load the 'seor' SEO and Developer Tools",
+  title   = "{rseo}: Easily Install and Load the 'rseo' SEO and Developer Tools",
   author  = person("Bart", "Turczynski",
                    comment = c(ORCID = "0000-0002-8788-7980")),
   year    = year,

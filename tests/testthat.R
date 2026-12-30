@@ -1,4 +1,4 @@
 library(testthat)
-library(seor)
+library(rseo)
 
-test_check("seor")
+test_check("rseo")

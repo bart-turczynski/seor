@@ -1,7 +1,7 @@
-# What library(seor) does to a session shows only in a fresh one.
+# What library(rseo) does to a session shows only in a fresh one.
 
 new_lib <- function(env = parent.frame()) {
-  lib <- tempfile("seor-lib")
+  lib <- tempfile("rseo-lib")
   dir.create(lib)
   lib
 }
@@ -10,15 +10,15 @@ new_lib <- function(env = parent.frame()) {
 # session's libraries. Returns the exit status, and output and messages as one
 # string.
 run_r <- function(..., lib = character(), args = character()) {
-  seor_path <- getNamespaceInfo("seor", "path")
+  rseo_path <- getNamespaceInfo("rseo", "path")
   testthat::skip_if_not(
-    file.exists(file.path(seor_path, "Meta", "package.rds")),
-    "seor is loaded from its source, not installed"
+    file.exists(file.path(rseo_path, "Meta", "package.rds")),
+    "rseo is loaded from its source, not installed"
   )
   script <- tempfile(fileext = ".R")
   out_file <- tempfile(fileext = ".txt")
   on.exit(unlink(c(script, out_file)))
-  libs <- c(lib, dirname(seor_path), .libPaths())
+  libs <- c(lib, dirname(rseo_path), .libPaths())
   writeLines(
     c(
       sprintf(".libPaths(%s)", deparse1(libs)),
@@ -39,22 +39,22 @@ run_r <- function(..., lib = character(), args = character()) {
   )
 }
 
-# Installs a stand-in for a member that seor imports one function from.
+# Installs a stand-in for a member that rseo imports one function from.
 # Returns its library.
 fake_member <- function(name, version, on_attach = "NULL") {
   testthat::skip_on_cran()
-  fun <- as.character(unlist(getNamespaceImports("seor")[name]))
-  src <- file.path(tempfile("seor-src"), name)
+  fun <- as.character(unlist(getNamespaceImports("rseo")[name]))
+  src <- file.path(tempfile("rseo-src"), name)
   dir.create(file.path(src, "R"), recursive = TRUE)
   writeLines(
     c(
       paste("Package:", name),
       paste("Version:", version),
       "Title: Stand-In for a Member",
-      "Description: Used by the tests of seor.",
+      "Description: Used by the tests of rseo.",
       "License: MIT",
-      "Author: seor",
-      "Maintainer: seor <seor@example.invalid>"
+      "Author: rseo",
+      "Maintainer: rseo <rseo@example.invalid>"
     ),
     file.path(src, "DESCRIPTION")
   )

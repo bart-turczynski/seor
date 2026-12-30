@@ -1,14 +1,14 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# seor <img src="man/figures/logo.png" align="right" height="139" alt="hex logo, white on black" />
+# rseo <img src="man/figures/logo.png" align="right" height="139" alt="hex logo, white on black" />
 
 <!-- badges: start -->
 
-<!-- The row follows design/fleet-standard.md, "Badge row". seor is off CRAN,
+<!-- The row follows design/fleet-standard.md, "Badge row". rseo is off CRAN,
      so r-universe takes slot 1 and the CRAN and dependencies badges are left
      out until it is accepted (design/release-checklist.md). The FOSSA pair
-     is slot 17: seor is one of the three FOSSA packages, and its project is
+     is slot 17: rseo is one of the three FOSSA packages, and its project is
      created by the first `fossa analyze` run on main. Setup for OpenSSF Best
      Practices: design/badges.md. -->
 
@@ -35,20 +35,20 @@ license](https://app.fossa.com/api/projects/custom%2B62973%2Fgit%2Bgitlab.com%2F
 security](https://app.fossa.com/api/projects/custom%2B62973%2Fgit%2Bgitlab.com%2Fbart-turczynski%2Fseor.svg?type=shield&issueType=security)](https://app.fossa.com/projects/custom%2B62973%2Fgit%2Bgitlab.com%2Fbart-turczynski%2Fseor?ref=badge_shield&issueType=security)
 <!-- badges: end -->
 
-`seor` bundles a suite of focused R packages for SEO and web-developer
-workflows into a single metapackage. Installing `seor` installs every
-member; `library(seor)` attaches them all at once, in the style of the
+`rseo` bundles a suite of focused R packages for SEO and web-developer
+workflows into a single metapackage. Installing `rseo` installs every
+member; `library(rseo)` attaches them all at once, in the style of the
 `tidyverse` metapackage.
 
 ## Installation
 
-`seor` is not on CRAN yet: a metapackage can go there only once all of
+`rseo` is not on CRAN yet: a metapackage can go there only once all of
 its hard dependencies have. Install it, with every member, from
 r-universe:
 
 ``` r
 install.packages(
-  "seor",
+  "rseo",
   repos = c("https://bart-turczynski.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
@@ -69,14 +69,14 @@ C++17 compiler. `ssrfr` needs `libcurl` 7.73.0 or later.
 ## Usage
 
 ``` r
-library(seor)
-#> -- Attaching seor packages --
+library(rseo)
+#> -- Attaching rseo packages --
 #>   v rurl      ...
 #>   v punycoder ...
 #>   ...
 
-seor_packages()    # the member packages
-seor_conflicts()   # name collisions among attached packages
+rseo_packages()    # the member packages
+rseo_conflicts()   # name collisions among attached packages
 ```
 
 ## Members
@@ -97,6 +97,6 @@ Each member has its own site, and an `llms.txt` there for agents.
 ## Learn more
 
 - The site: <https://bart-turczynski.gitlab.io/seor/>
-- Getting started: `vignette("introduction", package = "seor")`
+- Getting started: `vignette("introduction", package = "rseo")`
 - Contributing, including the development setup and the local gate:
   [`CONTRIBUTING.md`](https://gitlab.com/bart-turczynski/seor/-/blob/main/CONTRIBUTING.md)
