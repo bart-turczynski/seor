@@ -201,8 +201,8 @@ and code, read on 2026-12-30):
 
 So, to bring a page in line: run `tools/badge-pages.py`, correct the file first
 where the page is right, then run `scripts/bestpractices-url.py --open` in that
-package's clone, once with `--section passing` and once with `--section silver`,
-and save each link. Run `tools/badge-pages.py` again. raddr, robotstxtr and
+package's clone for each level that differs (`--section passing`, `silver` or
+`gold`), and save each link. Run `tools/badge-pages.py` again. raddr, robotstxtr and
 ssrfr don't have the script: run rseo's copy in their clone. The links can't
 empty a status: clear one in the form.
 
