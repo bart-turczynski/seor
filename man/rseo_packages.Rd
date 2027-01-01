@@ -15,7 +15,7 @@ existing calls keep working.}
 A character vector of package names.
 }
 \description{
-The member packages of the rseo suite
+The packages that \code{library(rseo)} attaches, in that order.
 }
 \examples{
 rseo_packages()

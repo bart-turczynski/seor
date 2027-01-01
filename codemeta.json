@@ -2,8 +2,8 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "rseo",
-  "description": "The 'rseo' suite bundles a set of focused R packages for search engine optimization and web-developer workflows: URL parsing, punycode and internationalized-domain conversion, public suffix list lookups, IP address parsing and classification, XML sitemap parsing, 'robots.txt' parsing, PageRank estimation, and a guard against server-side request forgery for outbound requests. Installing 'rseo' installs the member packages, and library(rseo) attaches all of them at once, in the style of the 'tidyverse' metapackage.",
-  "name": "rseo: Easily Install and Load the 'rseo' SEO and Developer Tools",
+  "description": "A metapackage for search engine optimization and web development. Installing it also installs 'rurl' (URLs), 'punycoder' (internationalized domain names), 'pslr' (the Public Suffix List), 'raddr' (IP addresses), 'sitemapr' (XML sitemaps), 'robotstxtr' ('robots.txt' files), 'pagerankr' (PageRank) and 'ssrfr' (protection of outbound requests against server-side request forgery). Attaching it attaches all of them, stops if one is missing or too old, and lists functions whose names clash with those of other attached packages.",
+  "name": "rseo: Install and Load Packages for Search Engine Optimization",
   "relatedLink": [
     "https://bart-turczynski.gitlab.io/seor/",
     "https://bart-turczynski.r-universe.dev/rseo"
@@ -192,7 +192,7 @@
           "@id": "https://orcid.org/0000-0002-8788-7980"
         }
       ],
-      "name": "{rseo}: Easily Install and Load the 'rseo' SEO and Developer Tools",
+      "name": "{rseo}: Install and Load Packages for Search Engine Optimization",
       "identifier": "10.5281/zenodo.23136687",
       "url": "https://gitlab.com/bart-turczynski/seor",
       "description": "R package version 0.1.0",

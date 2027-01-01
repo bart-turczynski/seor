@@ -142,7 +142,23 @@ test_that("a member that fails while it attaches leaves nothing attached", {
   expect_match(out$text, "after the repair: TRUE")
 })
 
+test_that("DESCRIPTION's Description names every member", {
+  text <- read.dcf(
+    system.file("DESCRIPTION", package = "rseo"),
+    fields = "Description"
+  )[[1]]
+  named <- vapply(
+    sprintf("'%s' (", rseo_packages()),
+    grepl,
+    logical(1),
+    x = text,
+    fixed = TRUE
+  )
+  expect_identical(rseo_packages()[!named], character())
+})
+
 test_that("a member's start-up message reaches the user", {
+  skip_on_cran()
   out <- run_r(
     "options(pslr.config_dir = tempfile(), pslr.cache_dir = tempfile())",
     "pslr::psl_reminder(enable = TRUE)",

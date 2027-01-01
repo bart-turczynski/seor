@@ -1,4 +1,4 @@
-#' rseo: install and load the SEO and developer tool suite
+#' rseo: install and load packages for search engine optimization
 #'
 #' `rseo` is a metapackage. It does not define analysis functions of its own;
 #' instead it bundles a curated set of focused packages so that a single

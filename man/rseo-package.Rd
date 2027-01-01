@@ -4,7 +4,7 @@
 \name{rseo-package}
 \alias{rseo}
 \alias{rseo-package}
-\title{rseo: install and load the SEO and developer tool suite}
+\title{rseo: install and load packages for search engine optimization}
 \description{
 \code{rseo} is a metapackage. It does not define analysis functions of its own;
 instead it bundles a curated set of focused packages so that a single
