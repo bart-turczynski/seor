@@ -5,7 +5,6 @@
 
 <!-- badges: start -->
 
-
 [![r-universe](https://bart-turczynski.r-universe.dev/rseo/badges/version)](https://bart-turczynski.r-universe.dev/rseo)
 [![Pipeline](https://gitlab.com/bart-turczynski/seor/badges/main/pipeline.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)
 [![Coverage](https://gitlab.com/bart-turczynski/seor/badges/main/coverage.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)

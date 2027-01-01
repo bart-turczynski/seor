@@ -147,6 +147,7 @@ test_that("DESCRIPTION's Description names every member", {
     system.file("DESCRIPTION", package = "rseo"),
     fields = "Description"
   )[[1]]
+  text <- gsub("[[:space:]]+", " ", text)
   named <- vapply(
     sprintf("'%s' (", rseo_packages()),
     grepl,

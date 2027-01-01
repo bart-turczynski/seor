@@ -41,11 +41,10 @@ rseo_packages()
 
 ## Using them together
 
-The packages take plain character vectors and return them, so the result of one
-goes straight into the next. Here `get_host()` from `rurl` takes the host out of
-a URL, and `registrable_domain()` from `pslr` finds the part of it that somebody
-registered. That takes the Public Suffix List, because names are registered
-under `co.uk`, not under `uk`:
+The result of one package can be the input of another. Here `get_host()` from
+`rurl` takes the host out of a URL, and `registrable_domain()` from `pslr` finds
+the part of it that somebody registered. The Public Suffix List tells it that
+`co.uk` is not such a name itself:
 
 ```{r}
 host <- get_host("https://www.Bücher.example.co.uk/a?b=1")
