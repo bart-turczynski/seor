@@ -67,13 +67,26 @@ fake_member <- function(name, version, on_attach = "NULL") {
     file.path(src, "R", "code.R")
   )
   lib <- new_lib()
-  utils::install.packages(
-    src,
-    lib = lib,
-    repos = NULL,
-    type = "source",
-    quiet = TRUE,
-    INSTALL_opts = c("--no-docs", "--no-test-load")
+  # Not install.packages(): on Windows it skips a package that is attached here.
+  log <- tempfile(fileext = ".txt")
+  status <- system2(
+    file.path(R.home("bin"), "R"),
+    c(
+      "CMD",
+      "INSTALL",
+      "--no-docs",
+      "--no-test-load",
+      paste0("--library=", shQuote(lib)),
+      shQuote(src)
+    ),
+    stdout = log,
+    stderr = log
   )
+  if (status != 0L) {
+    stop(
+      "could not install the stand-in:\n",
+      paste(readLines(log), collapse = "\n")
+    )
+  }
   lib
 }
