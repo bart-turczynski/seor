@@ -48,7 +48,7 @@ registered. The Public Suffix List tells it that `co.uk` is not such a name
 itself:
 
 ```{r}
-host <- get_host("https://www.Bücher.example.co.uk/a?b=1")
+host <- get_host("https://www.B\u00fccher.example.co.uk/a?b=1")
 host
 registrable_domain(host)
 ```
