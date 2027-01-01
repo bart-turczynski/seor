@@ -13,6 +13,8 @@ core <- c(
 
 #' The member packages of the rseo suite
 #'
+#' The packages that `library(rseo)` attaches, in that order.
+#'
 #' @param include_optional Ignored. Every member is a hard dependency, so
 #'   there are no optional members left to include; the argument stays so
 #'   existing calls keep working.

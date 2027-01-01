@@ -5,13 +5,6 @@
 
 <!-- badges: start -->
 
-<!-- The row follows design/fleet-standard.md, "Badge row". rseo is off CRAN,
-     so r-universe takes slot 1 and the CRAN and dependencies badges are left
-     out until it is accepted (design/release-checklist.md). The FOSSA pair
-     is slot 17: rseo is one of the three FOSSA packages, and its project is
-     created by the first `fossa analyze` run on main. Setup for OpenSSF Best
-     Practices: design/badges.md. -->
-
 [![r-universe](https://bart-turczynski.r-universe.dev/rseo/badges/version)](https://bart-turczynski.r-universe.dev/rseo)
 [![Pipeline](https://gitlab.com/bart-turczynski/seor/badges/main/pipeline.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)
 [![Coverage](https://gitlab.com/bart-turczynski/seor/badges/main/coverage.svg)](https://gitlab.com/bart-turczynski/seor/-/pipelines)
@@ -23,7 +16,6 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![Project Status:
 Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23136687.svg)](https://doi.org/10.5281/zenodo.23136687)
-[![Zenodo](https://img.shields.io/badge/Zenodo-all_software-1682D4?logo=zenodo&logoColor=white)](https://zenodo.org/search?q=metadata.creators.person_or_org.identifiers.identifier:0000-0002-8788-7980)
 [![OpenSSF Best
 Practices](https://www.bestpractices.dev/projects/14932/badge)](https://www.bestpractices.dev/projects/14932)
 [![License](https://img.shields.io/gitlab/license/bart-turczynski%2Fseor)](https://gitlab.com/bart-turczynski/seor/-/blob/main/LICENSE.md)
@@ -53,9 +45,8 @@ install.packages(
 )
 ```
 
-Or the development version from GitLab. `pak` reads the `Remotes:` field
-in `DESCRIPTION`, so members tracked from GitLab (including those not
-yet on CRAN) are fetched too:
+Or from GitLab. `pak` reads the `Remotes:` field in `DESCRIPTION`, so it
+also fetches the members in the versions that rseo names there:
 
 ``` r
 # install.packages("pak")

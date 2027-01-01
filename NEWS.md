@@ -1,5 +1,6 @@
 # rseo (development version)
 
+* `citation("rseo")` gives the year in which the installed version was published or built, not the year in which you call it (#41).
 * The package is now called rseo, not seor, because CRAN doesn't accept the old name; its functions are now `rseo_packages()` and `rseo_conflicts()` (seor#25).
 * `library(rseo)` attaches all members or none: after a failure nothing stays attached, and the next call tries again (#24).
 * `library(rseo)` stops when a member is older than the version rseo asks for, and installing rseo updates such members (#23).

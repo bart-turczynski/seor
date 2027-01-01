@@ -39,6 +39,22 @@ rseo_packages()
 | `robotstxtr` | `robots.txt` parsing                           |
 | `ssrfr`      | Server-side request forgery guard for fetches  |
 
+## Using them together
+
+The result of one package can be the input of another. Here `get_host()` from
+`rurl` takes the host out of a URL and writes it in Punycode, and
+`registrable_domain()` from `pslr` finds the part of it that somebody
+registered. The Public Suffix List tells it that `co.uk` is not such a name
+itself:
+
+```{r}
+host <- get_host("https://www.B\u00fccher.example.co.uk/a?b=1")
+host
+registrable_domain(host)
+```
+
+## Name clashes
+
 If two attached packages export the same name, `rseo_conflicts()` reports which
 package wins on the search path:
 

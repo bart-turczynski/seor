@@ -1,18 +1,18 @@
 Package: rseo
 Type: Package
-Title: Easily Install and Load the 'rseo' SEO and Developer Tools
+Title: Install and Load Packages for Search Engine Optimization
 Version: 0.1.0.9000
 Authors@R:
     person("Bart", "Turczynski", , "bartek@turczynski.pl", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-8788-7980"))
-Description: The 'rseo' suite bundles a set of focused R packages for search
-    engine optimization and web-developer workflows: URL parsing, punycode and
-    internationalized-domain conversion, public suffix list lookups, IP address
-    parsing and classification, XML sitemap parsing, 'robots.txt' parsing,
-    PageRank estimation, and a guard against server-side request forgery for
-    outbound requests. Installing 'rseo' installs the member packages, and
-    library(rseo) attaches all of them at once, in the style of the 'tidyverse'
-    metapackage.
+Description: A metapackage for search engine optimization and web development.
+    Installing it also installs 'rurl' (URLs), 'punycoder' (internationalized
+    domain names), 'pslr' (the Public Suffix List), 'raddr' (IP addresses),
+    'sitemapr' (XML sitemaps), 'robotstxtr' ('robots.txt' files), 'pagerankr'
+    (PageRank) and 'ssrfr' (protection of outbound requests against server-side
+    request forgery). Attaching it attaches all of them, stops if one is missing
+    or too old, and lists functions whose names clash with those of other
+    attached packages.
 URL: https://bart-turczynski.gitlab.io/seor/,
     https://gitlab.com/bart-turczynski/seor,
     https://bart-turczynski.r-universe.dev/rseo

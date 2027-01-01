@@ -39,7 +39,22 @@ as confirm-first stays confirm-first.
 Every README carries the badges below, in this order, between the
 `<!-- badges: start -->` and `<!-- badges: end -->` markers of `README.Rmd`.
 The GitLab project badges (Settings > Badges, or the `projects/:id/badges`
-API) carry the same set, with the same image and link URLs.
+API) carry the same set, with the same image and link URLs, and slot 12 besides.
+
+**Slot 12 is not in the README** ([ADR 0018](adr/0018-zenodo-search-leaves-the-readme.md),
+seor#40). CRAN checks every link in a README, and Zenodo's search page often
+refuses such requests (429). The website has the link instead, in `_pkgdown.yml`:
+
+```yaml
+home:
+  links:
+  - text: All software on Zenodo
+    href: https://zenodo.org/search?q=metadata.creators.person_or_org.identifiers.identifier:0000-0002-8788-7980
+```
+
+Notes on the row, for maintainers, go into a chunk of `README.Rmd` with
+`include = FALSE`, not into an HTML comment: `README.md` is in the package that
+CRAN gets, comments included.
 
 | #  | badge                          | shown when                                    |
 |----|--------------------------------|-----------------------------------------------|
@@ -54,7 +69,7 @@ API) carry the same set, with the same image and link URLs.
 | 9  | lifecycle                      | always                                        |
 | 10 | repostatus                     | always                                        |
 | 11 | DOI                            | once a concept DOI exists and doi.org resolves it |
-| 12 | Zenodo "all software"          | always                                        |
+| 12 | Zenodo "all software"          | GitLab project badges only, not in the README |
 | 13 | OpenSSF Best Practices         | always                                        |
 | 14 | license                        | always                                        |
 | 15 | dependencies (tinyverse)       | on CRAN                                       |
@@ -162,7 +177,10 @@ raddr's `llms.txt` carried its Setup and Verification sections on 2026-10-04.
    paragraph or two.
 4. `## Installation`, with copy-paste commands:
    - `install.packages("<pkg>")` once the package is on CRAN;
-   - the r-universe command, always:
+   - the r-universe command, always, below that and after this sentence:
+
+     ````markdown
+     To try a fix or a feature before its release, install the development version from r-universe:
 
      ```r
      install.packages(
@@ -170,6 +188,16 @@ raddr's `llms.txt` carried its Setup and Verification sections on 2026-10-04.
        repos = c("https://bart-turczynski.r-universe.dev", "https://cloud.r-project.org")
      )
      ```
+     ````
+
+     [CRAN's policy](https://cran.r-project.org/web/packages/policies.html) asks
+     packages not to recommend development versions of themselves, so the
+     sentence says what the block is for and recommends nothing (seor#40). A
+     command that installs from GitLab, here or in a vignette, falls under the
+     same rule. rseo has a sentence of its own, because installing it from
+     r-universe doesn't bring its members' fixes: "To install rseo from
+     r-universe before a release:". While a package is off CRAN, the block
+     comes first, and the text says that it isn't on CRAN yet;
 
    - the system requirements a source install needs, such as libidn2 for
      punycoder's native backend or a C++17 toolchain for robotstxtr.
@@ -594,7 +622,7 @@ The owner decided these on 2026-10-03 (SEOR-tahlljtx):
   the same name, is used only for the read-only mirror, Zenodo (DOIs through
   mirror releases) and the r-universe registry; no badge reads from it. One
   account per service, reused for every package.
-- **ORCID:** 0000-0002-8788-7980. The Zenodo "all software" badge searches on
+- **ORCID:** 0000-0002-8788-7980. The Zenodo "all software" link searches on
   it.
 - **Docs URL:** the GitLab Pages site, `https://bart-turczynski.gitlab.io/<pkg>/`.
 - **r-universe:** `https://bart-turczynski.r-universe.dev`.

@@ -54,6 +54,8 @@ dependencies and (2) attach them all on `library(rseo)`.
   shared template, pinned by SHA.
   [ADR 0013](design/adr/0013-fleet-ci-is-private.md) amends it: fleet-ci is
   private, so its template and images need authenticated reads.
+  [ADR 0018](design/adr/0018-zenodo-search-leaves-the-readme.md) takes the
+  Zenodo search badge out of the READMEs.
 - `.gitlab-ci.yml`, `.fleet-ci.yml`, `.fleet-ci/` — CI and the local gate
   ([`design/ci.md`](design/ci.md)). `.gitlab-ci.yml` includes fleet-ci's
   template at a pinned SHA and sets only rseo's switches and its `x-*` jobs;
@@ -123,7 +125,10 @@ dependencies and (2) attach them all on `library(rseo)`.
   membership, and must stay in sync with `Imports:` in `DESCRIPTION` and with
   the `@importFrom` lines below it.** A member missing from `Imports:` fails to
   install, one missing from `core` fails to attach, and one without an import
-  is loaded late and at any version. `test-attach.R` compares the three.
+  is loaded late and at any version. A new member must also be named in
+  `Description:`, with a word on what it is for; CRAN shows that text, and so
+  do `CITATION.cff`, `.zenodo.json` and `codemeta.json`. `test-attach.R`
+  compares `DESCRIPTION`, `NAMESPACE` and `core`.
 - **Members are attached, never re-exported.** `rseo` puts each member on the
   search path rather than re-exporting its functions, so every member stays a
   fully independent, standalone package usable without the umbrella. This
